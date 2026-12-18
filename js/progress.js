@@ -29,6 +29,7 @@
     rank: 0,
     settings: { ...DEFAULT_SETTINGS },
     tutorialDone: false,
+    introSeen: false,              // the opening story has been shown once
     name: '',
     pending: [],                   // leaderboard scores waiting for a connection
     lastFlightId: 0,
@@ -66,6 +67,7 @@
       if (typeof d === 'number' && typeof v === 'number' && v >= 0 && v <= 1) s.settings[k] = v;
     }
     s.tutorialDone = raw.tutorialDone === true;
+    s.introSeen = raw.introSeen === true;
     if (typeof raw.name === 'string') s.name = raw.name.slice(0, 16);
     if (Array.isArray(raw.pending)) s.pending = raw.pending.filter(p => p && typeof p.score === 'number').slice(-20);
     s.lastFlightId = num(raw.lastFlightId, 0);

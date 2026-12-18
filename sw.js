@@ -1,6 +1,6 @@
 // Keeps Amphora Flight playable offline: every file is cached on the first visit.
 // Bump VERSION whenever a file changes, so phones fetch the new copy.
-const VERSION = 'amphora-flight-v19';
+const VERSION = 'amphora-flight-v21';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cinzel.woff2', 'marcellus.woff2', 'js/data.js', 'js/progress.js', 'js/save.js', 'js/services.js', 'js/artefacts.js', 'js/audio.js', 'audio/artefact.mp3', 'audio/choir-immortality.mp3', 'audio/flap.mp3', 'audio/laurel.mp3', 'audio/meteor-impact.mp3', 'audio/meteor-whoosh-final.mp3', 'audio/meteor-whoosh.mp3', 'audio/pillar-hit.mp3', 'audio/rain-loop.mp3', 'audio/stone-gate.mp3', 'audio/thunder-close.mp3', 'audio/thunder-distant-a.mp3', 'audio/thunder-distant-b.mp3', 'audio/wind-gust.mp3', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
