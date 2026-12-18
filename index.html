@@ -236,8 +236,8 @@ const CFG = {
   wreaths: { chance: 0.25, points: 2 },                                   // share of gaps with a laurel wreath
   winds: { speedMul: 1.05, rampSec: 4, particles: 18, streakSpeed: [330, 470] }, // streaks overtake Pegasus from behind (a tailwind)                  // 50
   narrow: { gapMul: 0.925 },                                              // 100: new pillars only
-  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [8, 14], flash: 0.05, boltAlpha: 0.75, thunderDelaySec: [0.4, 1.3] }, // 150
-  gates: { everyByLevel: [0, 0, 0, 0, 4, 3, 2], amp: 26, periodSec: 3.6 }, // 200: 1 in 4 pairs move, 1 in 3 from 250, 1 in 2 from 300
+  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [8, 14], flash: 0.05, boltAlpha: 0.75, thunderDelaySec: [0.1, 0.4] }, // 150
+  gates: { everyByLevel: [0, 0, 0, 0, 2, 2, 2], amp: 26, periodSec: 3.6 }, // from 200: every second pair of columns moves
   meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 250
   immortal: { partSec: 3, goldSec: 4, transformSec: 1.6, beamSec: 4.5 }, // 300
   fair: { climbPerSec: 240, margin: 30 },   // the next gap is never higher than Pegasus can climb in time
@@ -384,6 +384,11 @@ const gateTop = c => c.amp ? c.base + c.amp * Math.sin(c.age * TAU / CFG.gates.p
 const midAt = (c, age) => (c.amp ? c.base + c.amp * Math.sin(age * TAU / CFG.gates.periodSec) : c.base) + c.gap / 2;
 
 const hitRect = (rx, ry, rw, rh) => { const nx = Math.max(rx, Math.min(peg.x, rx + rw)), ny = Math.max(ry, Math.min(peg.y, ry + rh)); return (peg.x - nx) ** 2 + (peg.y - ny) ** 2 < (peg.r - 2) ** 2; };
+// A meteor hits Pegasus anywhere it is drawn: body, neck, head and the raised wing (circles in his own frame, tilted
+// with him). Columns keep the smaller, forgiving circle.
+const PEG_SHAPE = [[-7, 1, 8], [6, 1, 8], [13, -9, 5], [21, -18, 6], [-9, -17, 10]];
+const pegHit = (x, y, r) => { const a = Math.max(-.45, Math.min(.7, peg.vy / 800)), ca = Math.cos(a), sa = Math.sin(a);
+  return PEG_SHAPE.some(([px, py, pr]) => { const wx = peg.x + px * ca - py * sa, wy = peg.y + px * sa + py * ca; return (x - wx) ** 2 + (y - wy) ** 2 < (pr + r) ** 2; }); };
 const hit = c => hitRect(c.x - 7, -60, c.w + 14, c.top + 60) || hitRect(c.x - 7, c.top + c.gap, c.w + 14, H);
 
 // Meteors: planned so they cross Pegasus's path in the open air halfway between two columns, never inside a
@@ -547,7 +552,7 @@ const step = dt => {
     if (!m.whoosh && m.t >= m.crossAt - (m.final ? 0.99 : 0.65)) { m.whoosh = true; snd(m.final ? 'finalWhoosh' : 'meteorWhoosh'); }
     if (m.live) {
       const s = (m.t - m.warn) * m.v; m.x = m.sx + m.dx * s; m.y = m.sy + m.dy * s;
-      if (!(m.final && F.harmless) && (m.x - peg.x) ** 2 + (m.y - peg.y) ** 2 < (peg.r - 2 + m.R) ** 2) return die('meteor');
+      if (!(m.final && F.harmless) && pegHit(m.x, m.y, m.R + 1)) return die('meteor');
       if (!m.passed && m.x < peg.x - 24) { m.passed = true; snd(m.final ? 'finalPass' : 'meteorPass'); AU.duck(false); if (fl) { fl.meteors++; liveCheck(); } }
       if (m.final && Math.random() < dt * 40) dust.push({ x: m.x - m.dx * rnd(6, 30), y: m.y - m.dy * rnd(6, 30), vx: rnd(-40, 40), vy: rnd(-30, 50), l: .8, fire: true, ember: true });
       if (m.x < -40 || m.y > H + 40) {

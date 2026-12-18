@@ -143,15 +143,18 @@
     gates: { pr: 2, fn: () => { chime(); if (clip('stoneGate', { at: .3 })) return; burst(1.6, { type: 'bandpass', f: 160, f2: 120, q: 2.2, vol: .14, a: .25, brown: true, flight: true }); burst(1.6, { type: 'bandpass', f: 700, f2: 420, q: 3, vol: .025, a: .2, flight: true }); } },
     fire: { pr: 2, fn: () => { chime(); burst(2.4, { type: 'lowpass', f: 110, vol: .2, a: .8, brown: true, flight: true }); } },
     // the choir, once, as Olympus turns gold; it fades by itself. Built-in bells only if the recording is missing.
-    immortality: { pr: 3, fn: () => { if (clip('choir')) { bell(1568, .1, .012, 2, .8); bell(2349, .4, .008, 2, .8); return; } celestial(); } },
+    // shortened: the choir swells, then fades out from 3 s and is gone by 4.5 s
+    immortality: { pr: 3, fn: () => { const v = clip('choir'); if (v) { const t = now(); v.g.gain.setValueAtTime(v.g.gain.value, t + 3); v.g.gain.linearRampToValueAtTime(0.0001, t + 4.5); v.s.stop(t + 4.6); bell(1568, .1, .012, 2, .8); bell(2349, .4, .008, 2, .8); return; } celestial(); } },
     gate: { pr: 2, gap: .4, fn: () => { if (!clip('stoneGate', { rate: rnd(.96, 1.04) })) burst(1.1, { type: 'bandpass', f: 150, f2: 110, q: 2.2, vol: .14, a: .25, brown: true, flight: true }); } },
 
     // storm
     // with lightning: usually a rumble, now and then (never twice within 25 s, never over a hazard warning) the close crack
-    thunder: { pr: 1, fn: o => {
-      const at = o ? o.at || 0 : 0, t = now();
-      if (has('thunderClose') && t - lastCrack > 25 && t > hazardUntil && Math.random() < .4) { lastCrack = t; clip('thunderClose', { at, rate: rnd(.94, 1.04) }); return; }
-      if (clip(pick(['thunderFar1', 'thunderFar2']), { at, rate: rnd(.9, 1.05), gain: t < hazardUntil ? .45 : 1.1 })) return;   // under a meteor warning, only a far-off rumble
+    // every visible lightning bolt gets thunder: never dropped for lack of voices (pr 2), a close crack most of the time,
+    // otherwise a far roll; quieter, not silent, while a meteor warning plays
+    thunder: { pr: 2, fn: o => {
+      const t = now(), at = (o && o.at) || 0, under = t < hazardUntil;
+      if (has('thunderClose') && !under && t - lastCrack > 6 && Math.random() < .7) { lastCrack = t; clip('thunderClose', { at, rate: rnd(.94, 1.04), gain: 1.15 }); return; }
+      if (clip(pick(['thunderFar2', 'thunderFar2', 'thunderFar1']), { at, rate: rnd(.92, 1.05), gain: under ? .7 : 1.15 })) return;
       thunder(at, o && o.v); } },
     distantThunder: { pr: 1, fn: () => { if (clip(pick(['thunderFar1', 'thunderFar2']), { rate: rnd(.85, 1.02), gain: .6, pan: rnd(-.5, .5) })) return; burst(rnd(3.5, 5), { type: 'lowpass', f: rnd(160, 230), f2: 60, vol: rnd(.06, .09), a: rnd(.4, .9), brown: true, flight: true, curve: 'target' }); } },
 
