@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Amphora Flight</title>
-<meta name="description" content="Amphora Flight is a one-button arcade game in the style of an ancient Greek black-figure vase: tap, click or press space to beat the wings of a winged horse flying between Doric columns over a terracotta sky. Each gap passed scores a point, laurel wreaths give a bonus, and the best score is remembered on this device. It is a tap-to-fly endless side-scroller with a Greek key border, temples on the hills and a setting sun.">
+<meta name="description" content="Amphora Flight is a one-button arcade game in the style of an ancient Greek black-figure vase: tap, click or press space to beat the wings of a winged horse flying between Doric columns over a terracotta sky. Each gap passed scores a point, laurel wreaths give a bonus, and there is a Daily Flight with the same course for everyone each day and a button to share your score. The best score is remembered on this device. It is a tap-to-fly endless side-scroller with a Greek key border, temples on the hills and a setting sun.">
 <meta name="theme-color" content="#150d08">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,6 +36,7 @@ h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spaci
 #new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
 button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
+.btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#150d08;border-radius:999px;padding:8px 16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
 </style>
@@ -44,17 +45,23 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <main>
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
   <div id="hud"><div id="score" aria-live="polite">0</div></div>
+  <div id="toast" role="status"></div>
   <div id="panel">
     <div class="card">
       <h1 id="ptitle">Amphora Flight</h1>
+      <p id="day"></p>
       <p id="psub">Beat your wings to rise. Fly between the columns and take the laurels.</p>
       <div class="nums" id="nums" hidden>
         <div><small>Score</small><b id="last">0</b></div>
-        <div><small>Best</small><b id="best2">0</b></div>
+        <div><small id="bestlabel">Best</small><b id="best2">0</b></div>
       </div>
       <div id="new" hidden>A new record, worthy of Olympus</div>
-      <button id="go" type="button">Take flight</button>
-      <p class="keys">Best: <span id="best">0</span> · space or tap to flap</p>
+      <div class="btns">
+        <button id="share" type="button" hidden>Share score</button>
+        <button id="daily" type="button">Daily Flight</button>
+        <button id="free" type="button" class="alt">Free flight</button>
+      </div>
+      <p class="keys" id="info"></p>
     </div>
   </div>
 </main>
@@ -71,7 +78,14 @@ let best = 0;
 try { best = +localStorage.getItem('skyhoof.best') || 0; } catch (e) {}
 const saveBest = () => { try { localStorage.setItem('skyhoof.best', best); } catch (e) {} };
 
+// Daily Flight: the same columns and laurels for everyone on the same date.
+const today = () => { const d = new Date(); return { key: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), n: Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 18)) / 864e5) + 1, label: d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) }; };
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+let rng = Math.random, run = 'daily', lastNew = false;
+const dailyBest = () => { try { const d = JSON.parse(localStorage.getItem('amphora.daily') || 'null'); return d && d.key === today().key ? d.best : 0; } catch (e) { return 0; } };
+const saveDaily = v => { try { localStorage.setItem('amphora.daily', JSON.stringify({ key: today().key, best: v })); } catch (e) {} };
 const rnd = (a, b) => a + Math.random() * (b - a);
+const rngIn = (a, b) => a + rng() * (b - a);
 const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
@@ -90,15 +104,16 @@ const tone = (f = 440, d = .12, type = 'triangle', vol = .05) => {
   } catch (e) {}
 };
 
-const start = () => { reset(); mode = 'play'; $('panel').hidden = true; flap(); };
+const start = (m = run) => { run = m; rng = m === 'daily' ? mulberry(today().key * 2654435761) : Math.random; reset(); mode = 'play'; $('panel').hidden = true; flap(); };
 const flap = () => { peg.vy = -390; flapT = 1; tone(330, .06, 'triangle', .035); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
 const press = () => { if (mode === 'play') flap(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 const addCol = () => {
   const gap = Math.max(132, 172 - score * 1.4);
-  const top = TOPB + 70 + Math.random() * (H - BAND - TOPB - 160 - gap);
+  const top = TOPB + 70 + rng() * (H - BAND - TOPB - 160 - gap);
   cols.push({ x: W + 10, w: 50, top, gap, passed: false });
-  if (Math.random() < .5) wreaths.push({ x: W + 10 + 25, y: top + gap / 2 + rnd(-gap / 4, gap / 4), got: false });
+  const w = rng(), wy = rngIn(-gap / 4, gap / 4);
+  if (w < .5) wreaths.push({ x: W + 10 + 25, y: top + gap / 2 + wy, got: false });
 };
 
 const hitRect = (rx, ry, rw, rh) => { const nx = Math.max(rx, Math.min(peg.x, rx + rw)), ny = Math.max(ry, Math.min(peg.y, ry + rh)); return (peg.x - nx) ** 2 + (peg.y - ny) ** 2 < (peg.r - 2) ** 2; };
@@ -108,11 +123,19 @@ const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise agai
 const die = () => {
   mode = 'over'; overAt = performance.now(); shake = 1; tone(110, .35, 'sawtooth', .03);
   const isNew = score > best; if (isNew) { best = score; saveBest(); }
+  const db = dailyBest(), newDay = run === 'daily' && score > db; if (newDay) saveDaily(score);
+  lastNew = isNew || newDay;
   $('ptitle').textContent = 'Fallen';
   $('psub').textContent = LINES.filter(l => score >= l[0]).pop()[1];
-  $('nums').hidden = false; $('last').textContent = score; $('best2').textContent = best;
-  $('new').hidden = !isNew || !score; $('go').textContent = 'Fly again'; $('best').textContent = best;
-  setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('go').focus({ preventScroll: true }); } }, 380);
+  $('nums').hidden = false; $('last').textContent = score;
+  $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, score) : best;
+  $('new').hidden = !(run === 'daily' ? newDay : isNew) || !score;
+  $('share').hidden = false;
+  $('daily').textContent = run === 'daily' ? 'Fly Daily again' : 'Daily Flight';
+  $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
+  $('daily').className = run === 'daily' ? '' : 'alt'; $('free').className = run === 'free' ? '' : 'alt';
+  info();
+  setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('share').focus({ preventScroll: true }); } }, 380);
 };
 
 const step = dt => {
@@ -270,10 +293,22 @@ let last = performance.now();
 const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
-$('best').textContent = best;
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
+info();
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
+const URL_ = 'https://ag47stack.github.io/amphoraflight/';
+const share = async () => {
+  const d = today(), pts = score + (score === 1 ? ' point' : ' points');
+  const text = run === 'daily' ? 'Amphora Flight · Daily #' + d.n + ' (' + d.label + ')\n' + pts + ' \u{1F3DB}\uFE0F Beat that: ' + URL_
+    : 'I scored ' + pts + ' in Amphora Flight \u{1F3DB}\uFE0F Beat that: ' + URL_;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it in your chat'); } catch (e) { toast('Could not copy on this device'); }
+};
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-$('panel').addEventListener('pointerdown', e => { if (e.target.id !== 'go') { e.preventDefault(); press(); } });
-$('go').addEventListener('click', () => start());
+$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('button')) { e.preventDefault(); press(); } });
+$('daily').addEventListener('click', () => start('daily'));
+$('free').addEventListener('click', () => start('free'));
+$('share').addEventListener('click', share);
 addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
