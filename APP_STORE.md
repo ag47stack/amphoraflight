@@ -5,8 +5,8 @@ here, and the owner asked to review before the first build. Nothing in this file
 
 **Before the first build, three things stay open on purpose:**
 - **Build tools:** use **Xcode 26 or later with the iOS 26 SDK**. Apple rejects uploads built with older SDKs.
-- **Adverts:** AdMob stays in **test mode** (Google's test IDs, `testing: true`) until your AdMob account is
-  verified.
+- **Adverts:** Unity LevelPlay, in **test mode** (`testing: true`), until the payout checks pass and real adverts
+  are approved (section 3).
 - **App Privacy answers** (section 6) are **provisional** until the final advert and leaderboard setup is
   verified. The sound licences (section 9) are also still to be matched against your ZapSplat Premium download
   records.
@@ -17,14 +17,14 @@ Each gate needs the owner's own go-ahead. An approval for one gate does not cove
 
 | Gate | Status | What it allows |
 |---|---|---|
-| **A. Local iPhone build** | **Paused: waiting for the owner's go-ahead** | A Debug build from Xcode onto the owner's own iPhone. It uses the StoreKit test prices in `ios/App/AmphoraFlight.storekit` and Google's demo adverts. Nothing is sent to Apple, and no real money or real adverts are involved. |
+| **A. Local iPhone build** | **Paused: waiting for the owner's go-ahead** | A Debug build from Xcode onto the owner's own iPhone. It uses the StoreKit test prices in `ios/App/AmphoraFlight.storekit` and LevelPlay test adverts. Nothing is sent to Apple, and no real money or real adverts are involved. |
 | **B. Upload to Apple** (archive, App Store Connect, TestFlight) | **Not approved: needs a separate go-ahead**, after gate A | Archive and upload of build 1.0 (1). Never done on the strength of gate A. |
 | **C. Submit for App Review** | Not approved | Only once every item below is done. |
 
 **Gate A, when approved, does only this:**
 1. `npm install`, `npm run ios:sync`, and open `ios/App/App.xcodeproj` (Xcode 26 or later, iOS 26 SDK).
 2. Set the scheme's StoreKit Configuration to `AmphoraFlight.storekit` (Run, then Options). Keep the test prices.
-3. Leave `js/config.js` at `testing: true` with Google's demo IDs.
+3. Leave `js/config.js` at `testing: true` (LevelPlay test mode), with your iPhone registered as a LevelPlay test device.
 4. Build and run on the owner's iPhone (signing team 4DMUMF3F7P), then report what works and any errors.
 
 It does not archive, upload, create products in App Store Connect, or change prices or advert IDs. It needs the
@@ -36,9 +36,9 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 |---|---|---|
 | Final prices for the four laurel packs and Remove Adverts | Open (test prices: £0.99 / £2.49 / £4.99 / £9.99 / £2.99) | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact email | Open | Section 5 |
-| Live AdMob: account verified, real app and ad unit IDs, consent message, G rating, full SKAdNetwork list, `app-ads.txt` | Open (demo adverts until then) | Section 3 |
+| Live adverts (LevelPlay): payout checks (BVI, USD wire, SMS to +1 284), COPPA choice confirmed, UK/EU consent position confirmed, `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | Open | Section 9, `audio/README.md` |
-| App Privacy answers, once AdMob and the leaderboard setup are final | Provisional | Section 6 |
+| App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
 
 ## 1. The app's identity (set in the project)
@@ -94,46 +94,49 @@ to `AmphoraFlight.storekit`. Then try:
 - a failed transaction;
 - an interrupted one (Debug, then StoreKit, then Manage Transactions).
 
-## 3. Adverts: what is needed from you
+## 3. Adverts: Unity LevelPlay (test mode)
 
-**Unity LevelPlay (the likely replacement for AdMob, set up 18 December 2026; not in the app yet):**
+**Status (18 December 2026): the app uses Unity LevelPlay, in test mode.** AdMob was dropped because Google would
+not verify the owner's +1 284 phone number. The reasons for the choice are in the advert network research PDF
+from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
 
-| LevelPlay item | Value |
-|---|---|
-| App | Amphora Flight, iOS, "Not live yet" |
-| App key | `2ab6b00dd` |
-| Rewarded ad unit (reward "Reward" × 1; the game sets the real reward) | `4brh1ynz3zaruuzj` |
-| Interstitial ad unit | `zedbnl6vk4tixv0p` |
+| LevelPlay item | Value | Where in the project |
+|---|---|---|
+| App | Amphora Flight, iOS, "Not live yet" | LevelPlay dashboard |
+| App key | `2ab6b00dd` | `js/config.js` |
+| Rewarded ad unit (reward "Reward" × 1; the game sets the real reward) | `4brh1ynz3zaruuzj` | `js/config.js` |
+| Interstitial ad unit | `zedbnl6vk4tixv0p` | `js/config.js` |
+| Plugin | `capacitor-levelplay-ads` 1.1.1 (exact), LevelPlay SDK 9.8 by Swift Package Manager, iOS 15 | `package.json` |
+| Demand | Unity Ads adapter (Swift package trait `unityads`) plus LevelPlay's own; ironSource Ads stops serving on 31 Dec 2026 | `capacitor.config.json` |
+| Info.plist | `LevelPlayCMPProvider` = custom; SKAdNetwork IDs `su67r6k2v3` (ironSource) and `4dzt52r2t5` (Unity Ads); a tracking description that is never shown, because the game never asks | `ios/App/App/Info.plist` |
 
-Still open: the COPPA choice made in the dashboard, and the payout check (a BVI individual, USD wire, and whether
-Tipalti's SMS code reaches +1 284). The game stays on AdMob test IDs until the owner says to switch. Research and
-the reasons for the choice: see the advert network research PDF from 18 December 2026.
+**How it behaves:**
+- **Non-personalised for everyone.** Before LevelPlay starts, the game records "no consent to personalisation"
+  (contextual adverts), sets "do not sell or share" for every player, and never shows Apple's tracking prompt.
+  There is no consent form, because nothing is personalised. Settings says so.
+- **COPPA:** the game sends child-directed = true, the cautious setting, until you confirm which option you chose
+  in the dashboard. Then `childDirected` in `js/config.js` must match it.
+- **Rewards:** laurels only when LevelPlay reports the reward. A reward that arrives up to 1.5 s after the advert
+  closes still counts; an advert closed early, or one that fails to show, gives nothing.
+- **Test mode** (`testing: true`): turns on LevelPlay's integration test suite, opened from Settings, then
+  "Advert test suite" (test versions only).
+- **Offline:** if LevelPlay can't start, no advert is offered and the game carries on; it tries again when the
+  phone is back online.
 
-**Status: test mode, on purpose.** AdMob stays on Google's public test IDs with `testing: true` until you have
-finished AdMob account verification. The TestFlight builds show only Google's test adverts. Do not switch to real
-IDs until the account is verified and you send them.
+**For test adverts on your iPhone** (dashboard steps, not yet confirmed against Unity's current pages):
+- In the LevelPlay dashboard, add your iPhone under Ads, then Setup, then **Test devices**.
+- In the Unity Ads part of the dashboard, turn **test mode** on for the iOS game, so real adverts are never served
+  to you while testing.
+- Check that **Unity Ads** is set up as a network for the app in LevelPlay's mediation setup.
 
-No advert network was set up before this. I wired in **Google AdMob**, as recommended: it works with
-non-personalised adverts and has Google's UK/EU consent form built in. It is set up with **Google's public
-test IDs**, which only ever show test adverts.
-
-To go live, create an AdMob account and an iOS app for `com.amphoraflight.game`, then send me:
-
-| Needed | Test value in the project now |
-|---|---|
-| AdMob iOS app ID (`ca-app-pub-…~…`) | `ca-app-pub-3940256099942544~1458002511` (Info.plist GADApplicationIdentifier and `js/config.js`) |
-| Rewarded ad unit ID | `ca-app-pub-3940256099942544/1712485313` |
-| Interstitial ad unit ID | `ca-app-pub-3940256099942544/4411468910` |
-
-Once your account is verified and you send these, I set `testing: false` in `js/config.js` and update
-`Info.plist`. Until then, nothing changes.
-
-**Also in AdMob:**
-- Create the **GDPR consent message** (Privacy and messaging), or the UK/EU consent form will not appear.
-- Set the maximum ad content rating to **G**.
-- Add `app-ads.txt` to a website you own. A GitHub Pages project site can't serve it at the domain root.
-- Google's full SKAdNetwork list belongs in `Info.plist`. Only Google's own entry is there now; paste the full
-  list from Google's iOS quick-start page.
+**Before real adverts:**
+- Finish the payout checks: individual payee, BVI, USD wire, and the Tipalti SMS code on +1 284.
+- Confirm the COPPA choice.
+- Check the UK and EU position with Unity. The game shows contextual adverts without asking for consent. If
+  Unity or the law needs a consent form even for that, add a certified consent provider (the plugin supports
+  Usercentrics).
+- Set `testing: false`, remove the test devices, and add `app-ads.txt` to a website you own, if LevelPlay asks
+  for it.
 
 **The placements**, all agreed in MONETISATION.md:
 - **Rewarded:**
@@ -149,14 +152,13 @@ Once your account is verified and you send these, I set `testing: false` in `js/
 If no advert is ready, or there is no signal, the buttons say so or stay hidden, and the game carries on.
 
 **Tracking:**
-- Non-personalised adverts only.
-- The game never asks for App Tracking Transparency, so `NSUserTrackingUsageDescription` is not set and the
-  IDFA is not used.
-- Google's consent form appears first where the law requires it, and "Advert privacy choices" is in Settings.
+- Non-personalised adverts only, for every player.
+- The game never asks for App Tracking Transparency, so the IDFA is not used. `NSUserTrackingUsageDescription` is
+  set only because the LevelPlay SDK refers to Apple's tracking framework; the prompt is never shown.
 - Adverts start only after the player's first flight.
 
 **If you ever choose the Kids category:**
-- AdMob would have to run as child-directed, and Apple requires an adult check before any advert opens a link.
+- LevelPlay would have to run as child-directed (contextual adverts only), and Apple requires an adult check before any advert opens a link.
 - Interstitials and links out (Wikipedia, email) would need that adult check too.
 - Purchases would need a parental gate.
 
@@ -180,8 +182,9 @@ later, the planned leaderboard IDs are `amphoraflight.daily`, `amphoraflight.wee
 ## 6. App Privacy (the "nutrition label"): PROVISIONAL
 
 **Provisional: do not submit these answers yet.** They are a draft until both of these are verified:
-- **the final AdMob setup:** real IDs, the consent message and the content rating, checked against Google's
-  disclosure guidance;
+- **the final LevelPlay setup:** real adverts approved, the COPPA choice, and the UK/EU consent position, checked
+  against Unity's App Store privacy guidance for LevelPlay and Unity Ads (not yet read: Unity's pages were not
+  reachable from the build environment);
 - **the final leaderboard setup:** what the server stores and logs (score, nickname, day, and whether IP
   addresses appear in the host's logs).
 
@@ -194,14 +197,15 @@ Draft answers: **"Yes, we collect data"**, then:
 |---|---|---|---|---|
 | Gameplay Content (Daily Flight score) | the game | No | No | App Functionality |
 | Other User Content (leaderboard nickname) | the game | No | No | App Functionality |
-| Device ID (Google's per-app identifier, not the IDFA) | AdMob | No | No | Third-Party Advertising, Analytics |
-| Product Interaction (advert interactions) | AdMob | No | No | Third-Party Advertising, Analytics |
-| Advertising Data | AdMob | No | No | Third-Party Advertising |
-| Coarse Location (from the IP address) | AdMob | No | No | Third-Party Advertising |
-| Crash Data / Performance Data | AdMob | No | No | Analytics |
+| Device ID (an identifier for this app on this device, not the IDFA) | LevelPlay / Unity Ads | No | No | Third-Party Advertising, Analytics |
+| Product Interaction (advert interactions) | LevelPlay / Unity Ads | No | No | Third-Party Advertising, Analytics |
+| Advertising Data | LevelPlay / Unity Ads | No | No | Third-Party Advertising |
+| Coarse Location (from the IP address) | LevelPlay / Unity Ads | No | No | Third-Party Advertising |
+| Crash Data / Performance Data | LevelPlay / Unity Ads | No | No | Analytics |
 
-**Still to confirm, with the rest of this section:** check against Google's current guidance ("Prepare for Apple's App Store data disclosure
-requirements") once your AdMob settings are final. Purchases are handled by Apple; the game sends no
+**Still to confirm, with the rest of this section:** check every LevelPlay and Unity Ads row against Unity's
+current App Store privacy guidance once the setup is final; the rows above are carried over from the AdMob draft.
+The SDKs ship their own privacy manifests, which Xcode combines into the app's privacy report. Purchases are handled by Apple; the game sends no
 purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/PrivacyInfo.xcprivacy`).
 
 ## 7. The rest of the App Store Connect listing
@@ -223,7 +227,7 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
   - Suggested shots: the title screen, a flight in the storm, the Treasury, the Stables, Immortality.
   - Take them from the simulator or TestFlight.
 - **Review notes (draft):** "Amphora Flight is a one-tap game. Tap to fly between the columns. The laurel
-  shop is in the Stables (Get laurels). Purchases use StoreKit. Adverts are Google AdMob,
+  shop is in the Stables (Get laurels). Purchases use StoreKit. Adverts are Unity LevelPlay,
   non-personalised, and start after the first flight. No account or sign-in is needed."
 - **Agreements, Tax and Banking** (Business, in App Store Connect):
   - accept the Paid Apps agreement;
@@ -253,7 +257,8 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
 0. Check Xcode, then About Xcode shows 26 or later, and run `xcodebuild -showsdks`: it must list iOS 26.
 1. `npm install`, then `npm run ios:sync`. This builds `dist/` and copies it into the app.
 2. Open `ios/App/App.xcodeproj` in Xcode.
-3. Xcode downloads the Swift packages (Capacitor, AdMob, UMP) the first time.
+3. Xcode downloads the Swift packages (Capacitor, LevelPlay, the Unity Ads adapter) the first time. They need
+   Swift tools 6.1, which Xcode 26 has.
 4. Signing and Capabilities: confirm team 4DMUMF3F7P, then add the **In-App Purchase** capability.
 5. Build and run on a simulator, then on your iPhone. The StoreKit plugin's first compile happens here: tell
    me any error.

@@ -1316,8 +1316,9 @@ const openSettings = () => {
     + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
     + tog('reducedParticles', 'Reduced particles', 'Less rain, dust and trail.') + '</ul>'
     + (NATIVE ? '<h2>Purchases and adverts</h2><ul class="setl"><li><button type="button" class="alt mini" id="srestore">Restore purchases</button><span class="note" id="srestmsg">Brings back "Remove adverts" on a new phone. Laurel packs are used up when bought.</span></li>'
-      + (AmphoraAdverts.privacyChoicesNeeded() ? '<li><button type="button" class="alt mini" id="sadpriv">Advert privacy choices</button><span class="note">Change what you agreed to for adverts.</span></li>' : '') + '</ul>' : '')
-    + '<h2>About</h2><ul class="setl"><li><a class="lnk" href="privacy.html">Privacy</a><span class="note">No accounts and no tracking. Only your nickname and Daily Flight score are sent to the leaderboard' + (NATIVE ? '; adverts are shown by Google without personalising them' : '') + '.</span></li>'
+      + '<li><div class="lab">Adverts</div><span class="note">Adverts are never personalised, and the game never asks to track you.</span></li>'
+      + (AmphoraAdverts.testSuiteAvailable() ? '<li><button type="button" class="alt mini" id="sadtest">Advert test suite</button><span class="note">Test version only: checks the advert setup.</span></li>' : '') + '</ul>' : '')
+    + '<h2>About</h2><ul class="setl"><li><a class="lnk" href="privacy.html">Privacy</a><span class="note">No accounts and no tracking. Only your nickname and Daily Flight score are sent to the leaderboard' + (NATIVE ? '; adverts are shown by Unity without personalising them' : '') + '.</span></li>'
     + '<li><a class="lnk" href="support.html">Help and support</a><span class="note">Questions, or a name to remove from the leaderboard: <a class="lnk" href="mailto:amphoraflight@gmail.com">amphoraflight@gmail.com</a></span></li>'
     + '<li><div class="lab">Credits</div><span class="note"><b>Pictures:</b> every picture is drawn by the game itself, in the style of Greek black-figure vase painting.</span>'
     + '<span class="note"><b>Stories:</b> retold from ancient writers including Homer, Hesiod, Ovid, Pindar, Apollodorus, Herodotus, Plutarch and Pausanias. Each artefact names its source in the Treasury.</span>'
@@ -1332,7 +1333,7 @@ $('tset').addEventListener('click', () => { openSettings(); $('settings').scroll
 $('settings').addEventListener('click', async e => {
   if (e.target.closest('#gback')) return closeSettings();
   if (e.target.closest('#srestore')) { const m = $('srestmsg'); m.textContent = 'Checking with the App Store…'; const r = await AmphoraStore.restore(); m.textContent = r.message; return; }
-  if (e.target.closest('#sadpriv')) return AmphoraAdverts.showPrivacyChoices();
+  if (e.target.closest('#sadtest')) return AmphoraAdverts.showTestSuite();
   const t = e.target.closest('.tog'); if (!t) return;
   const z = SET(), k = t.dataset.k, inv = !!t.dataset.inv; z[k] = !z[k];
   t.setAttribute('aria-checked', String(inv ? !z[k] : z[k])); saveSettings();

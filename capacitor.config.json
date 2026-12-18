@@ -8,5 +8,17 @@
     "backgroundColor": "#150d08",
     "scrollEnabled": false,
     "allowsLinkPreview": false
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageTraits": {
+          "capacitor-levelplay-ads": [
+            "unityads"
+          ]
+        }
+      }
+    }
   }
 }

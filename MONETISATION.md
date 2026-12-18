@@ -52,5 +52,6 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 
 ## Still to decide before building
 
-- The advert network: Google AdMob is wired in with test IDs (APP_STORE.md); confirm it and send the real IDs.
+- The advert network: Unity LevelPlay is wired in, in test mode (APP_STORE.md, section 3). Before real adverts:
+  the payout checks, the COPPA choice, and the UK/EU consent position.
 - Final pack prices, and the price of Remove Adverts.

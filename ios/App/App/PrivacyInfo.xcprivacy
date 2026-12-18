@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Amphora Flight's own privacy manifest. Google's AdMob SDK and Capacitor ship their own manifests. -->
+<!-- Amphora Flight's own privacy manifest. The LevelPlay and Unity Ads SDKs and Capacitor ship their own manifests. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

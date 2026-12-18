@@ -63,13 +63,19 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>LevelPlayCMPProvider</key>
+	<string>custom</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Amphora Flight does not track you and never asks to. Adverts in the game are not personalised.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
 			<key>SKAdNetworkIdentifier</key>
-			<string>cstr6suwn9.skadnetwork</string>
+			<string>su67r6k2v3.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>4dzt52r2t5.skadnetwork</string>
 		</dict>
 	</array>
 </dict>

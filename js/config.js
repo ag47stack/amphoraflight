@@ -4,21 +4,30 @@
   root.AMPHORA_CONFIG = {
     bundleId: 'com.amphoraflight.game',
 
-    // Google AdMob. These are Google's public TEST IDs: they always show test adverts and earn nothing.
-    // Before the App Store release, replace them with the real IDs from the AdMob account (APP_STORE.md, "Adverts"),
-    // set testing to false, and put the real app ID in ios/App/App/Info.plist (GADApplicationIdentifier).
+    // Unity LevelPlay (Unity Ads demand). Set up in the LevelPlay dashboard on 18 December 2026 (APP_STORE.md, "Adverts").
+    // The app key and ad unit IDs are not secret: they are built into every copy of the app.
+    // testing: true turns on LevelPlay's integration test suite (a button in Settings) and keeps the
+    // owner's own phone on test adverts once it is registered as a test device in the dashboard. Set it to
+    // false only for the release build, once real adverts are approved.
     ads: {
+      provider: 'levelplay',
       testing: true,
-      appId: 'ca-app-pub-3940256099942544~1458002511',              // TEST
+      appKey: '2ab6b00dd',
       units: {
-        rewarded: 'ca-app-pub-3940256099942544/1712485313',            // TEST rewarded video
-        interstitial: 'ca-app-pub-3940256099942544/4411468910',        // TEST interstitial
+        rewarded: '4brh1ynz3zaruuzj',       // one unit for all three rewards; the game sets the real reward
+        interstitial: 'zedbnl6vk4tixv0p',
       },
-      npa: true,                       // non-personalised adverts only: no tracking, no Apple tracking prompt
-      maxAdContentRating: 'General',   // suitable for all ages (the game is rated 9+)
+      // Non-personalised adverts only, everywhere: no consent for personalisation is asked for or assumed,
+      // "do not sell or share" is set for every player, and the Apple tracking prompt is never shown.
+      personalised: false,
+      // COPPA: must match the choice made in the LevelPlay dashboard. OWNER TO CONFIRM. Until then it is
+      // true, the cautious setting (child-directed: contextual adverts only).
+      childDirected: true,
       // Gentle full-screen adverts (MONETISATION.md): none in the first 5 flights; at most one every
       // 3 game overs and every 3 minutes; never after a new record, an artefact or an unlock.
       interstitial: { firstAfterFlights: 5, everyGameOvers: 3, minGapSec: 180 },
+      // A reward that arrives just after the advert closes still counts, if it comes within this time.
+      lateRewardMs: 1500,
     },
 
     // In-app purchases (StoreKit). Create products with exactly these IDs in App Store Connect.

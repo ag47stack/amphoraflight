@@ -76,44 +76,55 @@
   };
 
   // ---------- Adverts ----------
-  // Google AdMob in the App Store build (settings in js/config.js; MONETISATION.md for the rules).
-  // On the web there are none: available() is false and rewarded() resolves false, so nothing is granted.
-  // Non-personalised adverts only, so no Apple tracking prompt. In the UK and EU, Google's consent form is
-  // shown first where the law needs it. Any failure (offline, no advert to show) just means no advert.
+  // Unity LevelPlay in the App Store build (capacitor-levelplay-ads; settings in js/config.js; MONETISATION.md
+  // for the rules). On the web there are none: available() is false and rewarded() resolves false.
+  // Non-personalised adverts only, for every player: the game records "no consent to personalisation" with
+  // LevelPlay (contextual adverts), sets "do not sell or share", and never shows Apple's tracking prompt.
+  // Laurels are given only when LevelPlay reports the reward. Any failure (offline, no advert) means no advert.
+  const GDPR_REGIONS = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
+  const inGdprRegion = () => {
+    try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (/^Europe\//.test(tz) || tz === 'Atlantic/Reykjavik' || tz === 'Atlantic/Canary' || tz === 'Atlantic/Madeira') return true; } catch (e) {}
+    const langs = (root.navigator && (root.navigator.languages || [root.navigator.language])) || [];
+    return langs.some(l => { const m = /[-_]([A-Za-z]{2})\b/.exec(l || ''); return !!m && GDPR_REGIONS.includes(m[1].toUpperCase()); });
+  };
   const Adverts = {
-    ready: false, rewardedLoaded: false, interLoaded: false, consent: null, lastInterAt: 0, starting: null,
-    plugin() { return isNative() && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob; },
+    ready: false, rewardedLoaded: false, interLoaded: false, lastInterAt: 0, starting: null,
+    plugin() { return isNative() && root.Capacitor.Plugins && root.Capacitor.Plugins.LevelPlayAds; },
     cfg() { return (root.AMPHORA_CONFIG && root.AMPHORA_CONFIG.ads) || null; },
-    opts(unit) { const c = this.cfg(); return { adId: c.units[unit], isTesting: !!c.testing, npa: c.npa !== false }; },
     init() { return this.starting || (this.starting = this.start().finally(() => { this.starting = null; })); },
+    // The privacy settings LevelPlay keeps only in memory, so they are applied on every start, before init.
+    async applyPrivacy() {
+      const A = this.plugin(), c = this.cfg(), gdpr = inGdprRegion();
+      const keys = gdpr ? { IABTCF_gdprApplies: 1, IABTCF_PurposeConsents: '0000000000' } : { IABTCF_gdprApplies: 0 };
+      await A.persistConsent({ granted: false, keys, networkConsents: { UnityAds: false, IronSource: false }, consentedServiceIds: [] });
+      await A.setCCPAConsent({ doNotSell: true });
+      await A.setChildDirected({ isChildDirected: !!c.childDirected });
+    },
     async start() {
       const A = this.plugin(), c = this.cfg(); if (!A || !c || this.ready) return;
-      try {
-        let ci = await A.requestConsentInfo({});
-        if (ci && ci.status === 'REQUIRED' && ci.isConsentFormAvailable) ci = await A.showConsentForm();
-        this.consent = ci;
-      } catch (e) { this.consent = null; }                      // offline: try again when back online
-      if (!this.consent || this.consent.canRequestAds === false) return;
-      try { await A.initialize({ initializeForTesting: !!c.testing, maxAdContentRating: c.maxAdContentRating, tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false }); }
-      catch (e) { return; }
+      try { await this.applyPrivacy(); await A.initialize({ appKey: c.appKey, isTesting: !!c.testing }); }
+      catch (e) { return; }                                     // offline: try again when back online
       this.ready = true; this.loadRewarded(); this.loadInterstitial();
     },
-    async loadRewarded() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.prepareRewardVideoAd(this.opts('rewarded')); this.rewardedLoaded = true; } catch (e) { this.rewardedLoaded = false; } },
-    async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.prepareInterstitial(this.opts('interstitial')); this.interLoaded = true; } catch (e) { this.interLoaded = false; } },
+    async loadRewarded() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.loadRewarded({ adUnitId: this.cfg().units.rewarded }); this.rewardedLoaded = true; } catch (e) { this.rewardedLoaded = false; } },
+    async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.loadInterstitial({ adUnitId: this.cfg().units.interstitial }); this.interLoaded = true; } catch (e) { this.interLoaded = false; } },
     available() { return this.ready && this.rewardedLoaded; },
-    // Resolves true only when the player watched to the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'
+    // Resolves true only when LevelPlay reported the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'.
+    // The game decides what the reward is; LevelPlay's reward name and amount are ignored.
     async rewarded(placement) {
       const A = this.plugin(); if (!this.available()) return false;
       this.rewardedLoaded = false;
-      const handles = []; let earned = false, finish;
+      const late = Math.max(0, +this.cfg().lateRewardMs || 0);
+      const handles = []; let earned = false, closed = false, finish, lateTimer = null;
       const done = new Promise(r => { finish = r; });
       try {
-        handles.push(await A.addListener('onRewardedVideoAdReward', () => { earned = true; }));
-        handles.push(await A.addListener('onRewardedVideoAdDismissed', () => finish()));
-        handles.push(await A.addListener('onRewardedVideoAdFailedToShow', () => finish()));
-        A.showRewardVideoAd().catch(() => finish());
+        handles.push(await A.addListener('onRewardedAdRewarded', () => { earned = true; if (closed) finish(); }));
+        handles.push(await A.addListener('onRewardedAdClosed', () => { closed = true; if (earned) finish(); else lateTimer = setTimeout(finish, late); }));
+        handles.push(await A.addListener('onRewardedAdDisplayFailed', () => finish()));
+        A.showRewarded().catch(() => finish());
         await done;
       } catch (e) {}
+      if (lateTimer) clearTimeout(lateTimer);
       handles.forEach(h => { try { h.remove(); } catch (e) {} });
       this.loadRewarded();
       return earned;
@@ -127,8 +138,8 @@
       this.interLoaded = false; this.lastInterAt = Date.now();
       const handles = []; let finish; const done = new Promise(res => { finish = res; });
       try {
-        handles.push(await A.addListener('interstitialAdDismissed', () => finish()));
-        handles.push(await A.addListener('interstitialAdFailedToShow', () => finish()));
+        handles.push(await A.addListener('onInterstitialAdClosed', () => finish()));
+        handles.push(await A.addListener('onInterstitialAdDisplayFailed', () => finish()));
         A.showInterstitial().catch(() => finish());
         await done;
       } catch (e) {}
@@ -136,9 +147,12 @@
       this.loadInterstitial();
       return true;
     },
-    // UK/EU: the player can change their advert consent later (Settings, "Advert privacy choices").
-    privacyChoicesNeeded() { return !!(this.consent && this.consent.privacyOptionsRequirementStatus === 'REQUIRED'); },
-    async showPrivacyChoices() { const A = this.plugin(); if (!A) return; try { await A.showPrivacyOptionsForm(); this.consent = await A.requestConsentInfo({}); } catch (e) {} },
+    // No consent form: adverts are never personalised, so there is nothing to choose.
+    privacyChoicesNeeded() { return false; },
+    async showPrivacyChoices() {},
+    // Test builds only (config testing: true): LevelPlay's integration test suite, from Settings.
+    testSuiteAvailable() { const c = this.cfg(); return !!(this.plugin() && c && c.testing && this.ready); },
+    async showTestSuite() { const A = this.plugin(); if (!A || !this.testSuiteAvailable()) return; try { await A.launchTestSuite(); } catch (e) {} },
   };
   root.addEventListener && root.addEventListener('online', () => { if (Adverts.plugin() && !Adverts.ready) Adverts.init(); else if (Adverts.ready) { if (!Adverts.rewardedLoaded) Adverts.loadRewarded(); if (!Adverts.interLoaded) Adverts.loadInterstitial(); } });
 

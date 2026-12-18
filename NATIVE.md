@@ -9,10 +9,10 @@ What was set up:
   - `@capacitor/preferences` (saving);
   - `@capacitor/haptics`;
   - `@capacitor/app`;
-  - `@capacitor-community/admob` 8.5.1 (adverts);
+  - `capacitor-levelplay-ads` 1.1.1 (adverts: Unity LevelPlay with the Unity Ads adapter; replaced AdMob on 18 December 2026);
   - a local StoreKit 2 plugin, `native/storekit-purchases` (purchases).
-- **Why Capacitor 8, not 9:** the AdMob plugin still builds against Capacitor 8's Swift package, and mixing it
-  with Capacitor 9's would give two copies of Capacitor in one app.
+- **Why Capacitor 8, not 9:** the project was set up on Capacitor 8 for the AdMob plugin. The LevelPlay plugin also
+  uses Capacitor 8's Swift package (`capacitor-swift-pm` 8), so the project stays on 8.
 - **Rebuilding:** run `npm run ios:sync` after any change to the game, to copy the new `dist/` into the app.
 
 ## 1. The release build
@@ -34,7 +34,7 @@ to is present. `dist/` is not committed; Capacitor's `webDir` will point at it.
 | Save adapter (`js/save.js`) | `localStorage` | **done:** `@capacitor/preferences`, with confirmed writes (`persistNow`) before a purchase is finished |
 | `AmphoraHaptics` (`services.js`) | `navigator.vibrate` (not on iPhone) | **done:** `@capacitor/haptics`: light for laurels, medium for milestones, heavy for crashes |
 | `AmphoraLifecycle` (`services.js`) | page visibility and blur | `@capacitor/app` pause and resume. The game already pauses a flight and waits for the player. |
-| `AmphoraAdverts` (`services.js`) | `available()` is false | **done:** AdMob, non-personalised, consent form, test IDs (`js/config.js`) |
+| `AmphoraAdverts` (`services.js`) | `available()` is false | **done:** Unity LevelPlay, non-personalised for everyone, test mode (`js/config.js`) |
 | Laurel packs | none | **done:** StoreKit 2 (`native/storekit-purchases`, `js/store.js`, `AmphoraProgress.applyPurchase`), with Restore purchases in Settings |
 | `AmphoraPantheon` (`services.js`) | the Fly.io leaderboard | the same leaderboard. Game Center can be added later; the game never claims it is connected. |
 | "Read the full story" links | open a new tab | `@capacitor/browser` (Safari in the app) |
@@ -72,7 +72,7 @@ to is present. `dist/` is not committed; Capacitor's `webDir` will point at it.
   - Add whatever the advert network and purchase plugin collect.
   - **Provisional** until the final advert and leaderboard setup is verified (APP_STORE.md, section 6).
 - **Build tools:** Xcode 26 or later with the iOS 26 SDK.
-- **Adverts:** AdMob test mode until the owner's AdMob account is verified.
+- **Adverts:** Unity LevelPlay in test mode until the payout checks pass and real adverts are approved.
 - **Icons and screenshots:**
   - a 1024 × 1024 icon (`render-icons.js` can draw it at that size);
   - screenshots for 6.9" and 6.5" iPhones.

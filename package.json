@@ -9,15 +9,21 @@
     "ios:sync": "node scripts/build.mjs && npx cap sync ios"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.7.1",
     "@capacitor/haptics": "^8.0.0",
     "@capacitor/ios": "^8.7.1",
     "@capacitor/preferences": "^8.0.1",
-    "amphora-storekit-purchases": "file:native/storekit-purchases"
+    "amphora-storekit-purchases": "file:native/storekit-purchases",
+    "capacitor-levelplay-ads": "1.1.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.1"
+  },
+  "levelplay": {
+    "networks": [
+      "unityads"
+    ],
+    "consentProvider": "custom"
   }
 }
