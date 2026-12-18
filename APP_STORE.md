@@ -96,6 +96,19 @@ to `AmphoraFlight.storekit`. Then try:
 
 ## 3. Adverts: what is needed from you
 
+**Unity LevelPlay (the likely replacement for AdMob, set up 18 December 2026; not in the app yet):**
+
+| LevelPlay item | Value |
+|---|---|
+| App | Amphora Flight, iOS, "Not live yet" |
+| App key | `2ab6b00dd` |
+| Rewarded ad unit (reward "Reward" × 1; the game sets the real reward) | `4brh1ynz3zaruuzj` |
+| Interstitial ad unit | `zedbnl6vk4tixv0p` |
+
+Still open: the COPPA choice made in the dashboard, and the payout check (a BVI individual, USD wire, and whether
+Tipalti's SMS code reaches +1 284). The game stays on AdMob test IDs until the owner says to switch. Research and
+the reasons for the choice: see the advert network research PDF from 18 December 2026.
+
 **Status: test mode, on purpose.** AdMob stays on Google's public test IDs with `testing: true` until you have
 finished AdMob account verification. The TestFlight builds show only Google's test adverts. Do not switch to real
 IDs until the account is verified and you send them.
