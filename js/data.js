@@ -271,6 +271,26 @@
       pal: { body: '#f3f6ff', bodyAlpha: .78, wing: '#1d2456', wingAlpha: .82, inc: '#9fb4ff', eye: '#ffc93c', out: '#7f8fd6', glow: 'rgba(190,210,255,.85)', aura: true, trail: 'stars', stars: true, mane: true, crown: true } },
   ];
 
-  root.AMPHORA_DATA = { CATEGORIES, ACHIEVEMENTS, RANKS, SKINS, VERSION: '1.0' };
+
+  // 'Did you know?' on the title screen, written simply for children. None names an award, so nothing is spoiled.
+  // Facts of awards the player has unlocked are added to these by the game.
+  const FACTS = [
+    { text: "Pegasus is a horse with wings. His name comes from the Greek word for springs of water." },
+    { text: "There is a group of stars called Pegasus. Look for a big square of stars in the autumn sky." },
+    { text: "The Greek gods lived at the top of Mount Olympus, the highest mountain in Greece." },
+    { text: "The gods ate ambrosia and drank nectar. The Greeks believed it kept them young for ever." },
+    { text: "The gods did not have ordinary blood. A special liquid called ichor ran through them." },
+    { text: "The first Olympic Games were held in Greece nearly 2,800 years ago." },
+    { text: "Olympic winners did not get gold medals. They won a crown made of olive leaves." },
+    { text: "An amphora is a big jar with two handles. The Greeks kept olive oil and wine in them." },
+    { text: "Greek pots were painted with stories of gods and heroes, a bit like a comic made of clay." },
+    { text: "The Greeks believed thunder and lightning were thrown by the king of the gods." },
+    { text: "Greek temples had rows of tall stone columns. Some are still standing after 2,000 years." },
+    { text: "Greek children played with spinning tops, yo-yos and little bones called knucklebones." },
+    { text: "The word museum comes from the Muses, nine Greek goddesses of music, poems and stories." },
+    { text: "The god of the sea rode across the waves in a golden chariot pulled by horses." },
+  ];
+
+  root.AMPHORA_DATA = { CATEGORIES, ACHIEVEMENTS, RANKS, SKINS, FACTS, VERSION: '1.0' };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.AMPHORA_DATA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

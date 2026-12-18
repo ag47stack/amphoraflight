@@ -61,6 +61,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
 #tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}
+#tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
+#tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
+@media (max-height:720px){#title{padding-top:30px;padding-bottom:72px}.menu{gap:7px}}
+@media (max-height:620px){#title{padding-top:22px;padding-bottom:54px}.menu{gap:5px}#tfact small{display:none}#tfact b{display:inline;margin-right:4px}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
+#tfact small:empty{display:none}
+#tfact small{display:block;margin-top:2px;font-size:10px;color:#c9b38a}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
@@ -143,6 +149,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <div class="row small"><button id="trec" type="button" class="alt" aria-label="Flight Records">Records</button><button id="thow" type="button" class="alt">How to Play</button><button id="tset" type="button" class="alt">Settings</button></div>
       <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div><div id="devtools" hidden><p style="margin-top:8px">Developer profile: separate from your real save, never on the leaderboard</p><div class="devt" id="devt"></div><p id="devmsg" style="margin:6px 0 0;color:#f4e4c1"></p></div></div>
       <p id="tbest"></p>
+      <button id="tfact" type="button" aria-live="polite"><b>Did you know?</b><span id="tfx"></span><small id="tfs"></small></button>
     </div>
   </div>
   <div id="stables" hidden role="dialog" aria-label="The Stables"><div class="tq" id="sq"></div></div>
@@ -861,6 +868,17 @@ const paced = fdt => {
 const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = frozen() ? 0 : Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
+// 'Did you know?': simple facts for children. It moves on one fact each time the title screen opens, and on each tap.
+const FACTKEY = DEVP ? 'amphora.devfact' : 'amphora.fact';
+const factPool = () => AMPHORA_DATA.FACTS;
+const showFact = step => {
+  const pool = factPool(); let i = 0;
+  try { i = (parseInt(localStorage.getItem(FACTKEY), 10) || 0) + (step || 0); localStorage.setItem(FACTKEY, String(i)); } catch (e) {}
+  const f = pool[((i % pool.length) + pool.length) % pool.length];
+  $('tfx').textContent = f.text; $('tfs').textContent = f.source || ''; $('tfs').hidden = !f.source;
+};
+$('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
+showFact(1);
 const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
@@ -1043,7 +1061,7 @@ let lastArt = '';
 $('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
 
-const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
 $('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', toMenu);
