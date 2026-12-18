@@ -1148,7 +1148,7 @@ const n0 = v => Math.round(v).toLocaleString('en-GB');
 const drawRecChart = (el, list, top) => {
   const d = Math.min(3, devicePixelRatio || 1), w = el.clientWidth || 320, h = 170;
   el.width = w * d; el.height = h * d; const c = el.getContext('2d'); c.scale(d, d);
-  const padT = 22, padB = 22, ch = h - padT - padB, n = 10, slot = w / n, max = Math.max(10, top, ...list.map(x => x.s));
+  const padT = 36, padB = 22, ch = h - padT - padB, n = 10, slot = w / n, max = Math.max(10, top, ...list.map(x => x.s));
   c.font = '600 11px Cinzel, serif'; c.textAlign = 'center';
   // personal best: a gold line across the chart
   const by = padT + ch * (1 - top / max);
@@ -1160,10 +1160,16 @@ const drawRecChart = (el, list, top) => {
     // a column, painted like the vase: clay with a dark outline, gold for the best of the ten
     c.fillStyle = isTop ? '#e9b545' : '#c8642e'; c.fillRect(x, y, bw, bh);
     c.fillStyle = 'rgba(21,13,8,.35)'; c.fillRect(x + bw * .62, y, bw * .38, bh);
+    const tw = c.measureText(String(f.s)).width; c.clearRect(x + bw / 2 - tw / 2 - 3, y - 18, tw + 6, 15); // a gap in the gold line behind the number
     c.fillStyle = isTop ? '#f2c24f' : '#f3e3c3'; c.fillText(String(f.s), x + bw / 2, y - 6);
     if (i === list.length - 1) { c.fillStyle = '#8f7a5c'; c.textAlign = 'right'; c.fillText('Latest', x + bw, h - 6); c.textAlign = 'center'; }
   });
-  if (top > 0) { c.textAlign = 'right'; c.fillStyle = '#f2c24f'; c.fillText('Best ' + top, w - 2, Math.max(11, by - 4)); }
+  if (top > 0) {
+    // the key for the gold line, in its own strip at the top right, clear of every bar's number
+    const t = 'Best ' + top, tw = c.measureText(t).width;
+    c.textAlign = 'right'; c.fillStyle = '#f2c24f'; c.fillText(t, w - 2, 11);
+    c.strokeStyle = 'rgba(242,194,79,.55)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(w - 10 - tw - 22, 7.5); c.lineTo(w - 10 - tw, 7.5); c.stroke(); c.setLineDash([]); c.textAlign = 'center';
+  }
 };
 let recNew = [];
 const openRecords = () => {
