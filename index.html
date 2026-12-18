@@ -64,12 +64,17 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
-.row.small{gap:6px}.row.small button{min-height:34px;font-size:12px;padding:0 4px}#tskin[hidden]{display:none}
+.row.small{gap:6px}.row.small button{min-height:34px;font-size:12px;padding:0 4px}
 #devp{width:100%;margin-top:2px;padding:6px;border:1px dashed #e8b04a;border-radius:8px;background:#150d08e6}#devp[hidden]{display:none}#devp p{margin:0 0 6px;font-size:12px;color:#e8b04a}
 .devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
+.stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
+.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
+.stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
+.stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#stables{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#stables[hidden]{display:none}
 #treasury,#tdetail{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#treasury[hidden],#tdetail[hidden]{display:none}#tdetail{z-index:19}
 .tq{padding:16px 16px 28px}.tq header{position:relative;text-align:center;padding:8px 44px 4px}.tq h1{margin:0;font:800 23px/1.1 Cinzel,serif;color:var(--ink)}.tq h1 small{display:block;font:600 11px Cinzel,serif;letter-spacing:.34em;color:var(--gold);margin-bottom:4px}
 .tq .rank{margin:8px 0 0;font:600 14px Cinzel,serif;color:var(--gold)}.tq .tot{height:6px;border-radius:3px;background:#3a2516;margin:8px auto 0;max-width:240px;overflow:hidden}.tq .tot i{display:block;height:100%;background:linear-gradient(90deg,#c18b2c,#f2c24f)}
@@ -114,12 +119,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <button id="play" type="button">Play</button>
       <p id="tday"></p>
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
-      <div class="row"><button id="ttreas" type="button" class="alt">The Treasury of Delphi</button></div>
-      <div class="row small"><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button><button id="tskin" type="button" class="alt" hidden></button></div>
+      <div class="row"><button id="tstab" type="button" class="alt">The Stables</button><button id="ttreas" type="button" class="alt">The Treasury</button></div>
+      <div class="row small"><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button></div>
       <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
       <p id="tbest"></p>
     </div>
   </div>
+  <div id="stables" hidden role="dialog" aria-label="The Stables"><div class="tq" id="sq"></div></div>
   <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
   <div id="tdetail" hidden role="dialog" aria-label="Artefact"><div class="dq" id="dq"></div></div>
   <div id="story" hidden role="dialog" aria-label="The story">
@@ -144,7 +150,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       </div>
       <div id="new" hidden>A New Record Worthy of Olympus</div>
       <div id="arts" hidden></div>
-      <div id="unlock" hidden>Immortal Pegasus unlocked. Choose it on the title screen.</div>
+      <div id="unlock" hidden>Immortal Pegasus unlocked. Equip it in The Stables.</div>
       <form id="lbform" hidden autocomplete="off">
         <input id="lbname" name="lbname" maxlength="16" placeholder="Type your name" aria-label="Your name for the leaderboard" enterkeyhint="send">
         <button id="lbsend" type="submit">Add to leaderboard</button>
@@ -214,8 +220,11 @@ const mix = (a, b, k) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((
 const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const SET = () => (AmphoraSave.data && AmphoraSave.data.settings) || AmphoraProgress.DEFAULT_SETTINGS;
 const saveSettings = () => { try { AmphoraSave.persist(); } catch (e) {} };
-const skinUnlocked = () => ls.get('amphora.immortal', false) === true;
-const skinChosen = () => skinUnlocked() && ls.get('amphora.skin', 'classic') === 'immortal';
+const skinOwned = id => !!AmphoraSave.data && AmphoraSave.data.skins.owned[id] !== undefined;
+const SKIN = () => { const d = AmphoraSave.data, id = d ? d.skins.equipped : 'classic'; return AMPHORA_DATA.SKINS.find(z => z.id === id) || AMPHORA_DATA.SKINS[0]; };
+// the Immortal skin is the classic Pegasus fully transformed, as at 300; other skins carry their own colours
+const skinBase = () => { const z = SKIN(); return z.id === 'immortal' ? AMPHORA_DATA.SKINS[0].pal : z.pal; };
+const skinChosen = () => SKIN().id === 'immortal';
 
 // ---- Sound: all of it lives in js/audio.js (no music, only ambience and effects) ----
 const AU = AmphoraAudio, snd = (n, o) => AU.play(n, o);
@@ -303,7 +312,7 @@ const start = (m = run, devScore) => {
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -380,7 +389,7 @@ const enter = (L, instant) => {
   if (L === 5) env.nextMeteor = score + CFG.meteors.firstAfterPoints;
   if (L === 6) {
     env.stormTo = 0; env.stormRate = 1 / I.partSec; env.partTo = 1; env.goldTo = 1; env.skinTo = 1; env.beamT = I.beamSec;
-    if (!dev && !skinUnlocked()) { ls.set('amphora.immortal', true); unlockedNow = true; }
+    if (!dev && !skinOwned('immortal')) unlockedNow = true;   // recorded at the end of the flight
   }
   if (instant) { env.speedMul = env.speedTo; env.wind = env.windTo; env.storm = env.stormTo; env.part = env.partTo; env.gold = env.goldTo; env.skin = env.skinTo; return; }
   ann = { name: m.name, at: m.at, t: 0 }; AU.busy(3.5);
@@ -394,6 +403,7 @@ const showArts = res => {
     ids.slice(0, 3).forEach(id => { const a = ACH.find(x => x.id === id); if (a) out.push('<p>' + a.artefact + ' · ' + a.name + '</p>'); });
     if (ids.length > 3) out.push('<p>and ' + (ids.length - 3) + ' more</p>');
   }
+  if (res && res.skins && res.skins.length) { const z = AMPHORA_DATA.SKINS.filter(k => res.skins.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New Pegasus skins' : 'New Pegasus') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); snd('skin'); }
   if (res && res.rankUp) { out.push('<b>New rank: ' + AMPHORA_DATA.RANKS[res.rankUp.to].name + '</b>'); snd('rank'); }
   box.innerHTML = out.join(''); box.hidden = !out.length;
   fl = null;
@@ -415,7 +425,7 @@ const die = cause => {
   $('nums').hidden = false; $('last').textContent = score;
   $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, dev ? 0 : score) : best;
   $('new').hidden = dev || !(run === 'daily' ? newDay : isNew) || !score;
-  $('unlock').hidden = !unlockedNow;
+  $('unlock').hidden = true;   // new Pegasus skins are listed with the artefacts below
   // record the flight: artefacts, rank and records (a test run records nothing)
   let res = null;
   if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
@@ -450,7 +460,8 @@ const step = dt => {
   if (env.storm > 0) rain.forEach(r => { r.y += 640 * dt; r.x -= (160 + v * .3) * dt; if (r.y > H - BAND) { r.y -= H - BAND + rnd(0, 40); r.x = rnd(0, W + 80); } });
   clouds.forEach(c => { c.x -= 6 * dt; if (c.x < -60) c.x += W + 110; });
   if (bolt && (bolt.l -= dt * 1.6) <= 0) bolt = null;
-  if (env.skin > .5 && mode !== 'over' && (trailIn -= dt) <= 0) { trailIn = SET().reducedParticles ? .07 : .03; trail.push({ x: peg.x - 14, y: peg.y + rnd(-6, 6), vx: -(v * .6 + 40), vy: rnd(-20, 20), l: 1 }); }
+  const trType = env.skin > .5 ? 'gold' : skinBase().trail;   // golden at Immortality; embers or starlight for some skins
+  if (trType && mode !== 'over' && (trailIn -= dt) <= 0) { trailIn = (SET().reducedParticles ? .07 : .03) * (trType === 'gold' ? 1 : 1.6); trail.push({ x: peg.x - 14, y: peg.y + rnd(-6, 6), vx: -(v * .6 + 40), vy: rnd(-20, 20), l: 1, ty: trType }); }
   trail.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.5; }); trail = trail.filter(p => p.l > 0);
   dust.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 2; });
   pops.forEach(p => { p.y -= 40 * dt; p.l -= dt * 1.4; });
@@ -603,56 +614,65 @@ const wreath = g => {
 
 // The same pegasus; the Immortal skin turns it white with golden wings (k from 0 to 1).
 const OUTL = '#8a5a14';
-const pegasus = () => {
-  const k = env.skin, BODY = k ? mix(BLACK, '#fdf6e4', k) : BLACK, WING = k ? mix(BLACK, '#f6cf63', k) : BLACK, INC = k ? mix(CLAY, '#c18b2c', k) : CLAY;
-  const fo = () => { cx.fill(); if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth = 1.2; cx.stroke(); cx.restore(); } };
-  const so = () => { if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth += 2; cx.stroke(); cx.restore(); } cx.stroke(); };
-  const tilt = Math.max(-.45, Math.min(.7, peg.vy / 800));
-  cx.save(); cx.translate(peg.x, peg.y); cx.rotate(tilt);
-  const flapA = mode === 'over' ? .6 : flapT > 0 ? .9 - 1.5 * flapT : .5 + Math.sin(t * 7) * .45;
-  const gal = Math.sin(t * (mode === 'play' ? 11 : 5));
-  cx.fillStyle = BODY; cx.strokeStyle = BODY; cx.lineCap = 'round'; cx.lineJoin = 'round';
+// Pegasus, in any colour scheme from the Stables. o: { x, y, vy, flapA, gal, pal, k, dead }
+// pal: the equipped skin's colours. k (0..1): the golden transformation at Immortality, blended over any skin.
+const IMM = AMPHORA_DATA.SKINS.find(z => z.id === 'immortal').pal;
+const drawPegasus = (c, o) => {
+  const pal = o.pal, k = o.k;
+  const BODY = k ? mix(pal.body, IMM.body, k) : pal.body, WING = k ? mix(pal.wing, IMM.wing, k) : pal.wing, INC = k ? mix(pal.inc, IMM.inc, k) : pal.inc;
+  const OUT = k ? IMM.out : pal.out, oa = k ? Math.max(k, pal.out ? 1 : 0) : pal.out ? 1 : 0;
+  const glow = k > 0 ? 'rgba(255,214,110,' + (.9 * k) + ')' : pal.glow;
+  const ba = pal.bodyAlpha && !k ? pal.bodyAlpha : 1, wa = pal.wingAlpha && !k ? pal.wingAlpha : 1;
+  const fo = () => { c.globalAlpha = ba; c.fill(); c.globalAlpha = 1; if (OUT && oa > 0) { c.save(); c.globalAlpha = oa; c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.restore(); } };
+  const so = () => { if (OUT && oa > 0) { c.save(); c.globalAlpha = oa; c.strokeStyle = OUT; c.lineWidth += 2; c.stroke(); c.restore(); } c.globalAlpha = ba; c.stroke(); c.globalAlpha = 1; };
+  const tilt = Math.max(-.45, Math.min(.7, o.vy / 800)), flapA = o.flapA, gal = o.gal;
+  c.save(); c.translate(o.x, o.y); c.rotate(tilt);
+  c.fillStyle = BODY; c.strokeStyle = BODY; c.lineCap = 'round'; c.lineJoin = 'round';
   const wing = (a, sc) => {
-    cx.save(); cx.translate(-1, -5); cx.rotate(-a); cx.scale(sc, sc);
-    cx.fillStyle = WING; cx.beginPath(); cx.moveTo(4, 0);
-    cx.quadraticCurveTo(0, -18, -10, -38);
-    [[-16, -32], [-20, -25], [-22, -17], [-21, -10], [-17, -4], [-10, 0]].forEach(([px, py], i, arr) => { const [qx, qy] = i ? arr[i - 1] : [-10, -38]; cx.quadraticCurveTo((qx + px) / 2 - 4, (qy + py) / 2 - 1, px, py); });
-    cx.closePath();
-    if (k > 0) { cx.shadowColor = 'rgba(255,214,110,' + (.9 * k) + ')'; cx.shadowBlur = 14 * k; }
-    cx.fill(); cx.shadowBlur = 0;
-    if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth = 1.2; cx.stroke(); cx.restore(); }
-    cx.strokeStyle = INC; cx.lineWidth = 1;
-    [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { cx.beginPath(); cx.moveTo(a1, b1); cx.lineTo(a2, b2); cx.stroke(); });
-    cx.beginPath(); cx.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); cx.stroke();
-    cx.restore();
+    c.save(); c.translate(-1, -5); c.rotate(-a); c.scale(sc, sc);
+    c.fillStyle = WING; c.beginPath(); c.moveTo(4, 0);
+    c.quadraticCurveTo(0, -18, -10, -38);
+    [[-16, -32], [-20, -25], [-22, -17], [-21, -10], [-17, -4], [-10, 0]].forEach(([px, py], i, arr) => { const [qx, qy] = i ? arr[i - 1] : [-10, -38]; c.quadraticCurveTo((qx + px) / 2 - 4, (qy + py) / 2 - 1, px, py); });
+    c.closePath();
+    if (glow) { c.shadowColor = glow; c.shadowBlur = 14 * (k || .8); }
+    c.globalAlpha = wa; c.fill(); c.globalAlpha = 1; c.shadowBlur = 0;
+    if (OUT && oa > 0) { c.save(); c.globalAlpha = oa; c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.restore(); }
+    c.strokeStyle = INC; c.lineWidth = 1;
+    [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke(); });
+    c.beginPath(); c.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); c.stroke();
+    if (pal.stars && !k) { c.fillStyle = '#fffbe8'; [[-12, -30, 1.1], [-17, -21, .9], [-9, -14, 1], [-19, -11, .8], [-6, -24, .8]].forEach(([sx, sy, r]) => { c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fill(); }); }
+    c.restore();
   };
   wing(flapA - .35, .85);
   // tail
-  cx.strokeStyle = BODY;
-  cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-14, -1); cx.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); so();
-  cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-15, 0); cx.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); so();
+  c.strokeStyle = BODY;
+  c.lineWidth = 4.5; c.beginPath(); c.moveTo(-14, -1); c.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); so();
+  c.lineWidth = 2.5; c.beginPath(); c.moveTo(-15, 0); c.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); so();
   // legs, galloping
-  cx.lineWidth = 3;
-  const leg = (hx, hy, j, back) => { const s = back ? -1 : 1, sw = gal * (j ? -1 : 1); cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + s * (6 + sw * 2), hy + 7); cx.lineTo(hx + s * (10 + sw * 3), hy + 6 - sw * 2); so(); };
+  c.lineWidth = 3;
+  const leg = (hx, hy, j, back) => { const s2 = back ? -1 : 1, sw = gal * (j ? -1 : 1); c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + s2 * (6 + sw * 2), hy + 7); c.lineTo(hx + s2 * (10 + sw * 3), hy + 6 - sw * 2); so(); };
   leg(10, 6, 0, false); leg(7, 7, 1, false); leg(-10, 5, 0, true); leg(-7, 7, 1, true);
   // body
-  cx.fillStyle = BODY;
-  cx.beginPath(); cx.ellipse(0, 1, 15, 8, 0, 0, 7); fo();
+  c.fillStyle = BODY;
+  c.beginPath(); c.ellipse(0, 1, 15, 8, 0, 0, 7); fo();
   // neck and head
-  cx.beginPath(); cx.moveTo(7, -4); cx.quadraticCurveTo(11, -16, 17, -21); cx.lineTo(23, -16); cx.quadraticCurveTo(16, -6, 14, 4); cx.closePath(); fo();
-  cx.beginPath(); cx.ellipse(21, -19, 6.5, 4, .5, 0, 7); fo();
-  cx.beginPath(); cx.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); fo();
-  cx.beginPath(); cx.moveTo(17, -22); cx.lineTo(18, -28); cx.lineTo(21, -22); fo();
+  c.beginPath(); c.moveTo(7, -4); c.quadraticCurveTo(11, -16, 17, -21); c.lineTo(23, -16); c.quadraticCurveTo(16, -6, 14, 4); c.closePath(); fo();
+  c.beginPath(); c.ellipse(21, -19, 6.5, 4, .5, 0, 7); fo();
+  c.beginPath(); c.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); fo();
+  c.beginPath(); c.moveTo(17, -22); c.lineTo(18, -28); c.lineTo(21, -22); fo();
   // incised detail: mane, eye, bridle, chest
-  cx.strokeStyle = INC; cx.lineWidth = 1;
-  for (let j = 0; j < 4; j++) { cx.beginPath(); cx.moveTo(9 + j * 2.2, -6 - j * 3.4); cx.lineTo(12 + j * 2.2, -8 - j * 3.4); cx.stroke(); }
-  cx.beginPath(); cx.moveTo(-8, -4); cx.quadraticCurveTo(0, -1, 8, -4); cx.stroke();
-  cx.beginPath(); cx.arc(-9, 2, 4, -.8, .9); cx.stroke();
-  cx.fillStyle = mode === 'over' ? CLAY : k > .5 ? '#5a3510' : CREAM; cx.beginPath(); cx.arc(21.5, -20, 1.5, 0, 7); cx.fill();
+  c.strokeStyle = INC; c.lineWidth = 1;
+  for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(9 + j * 2.2, -6 - j * 3.4); c.lineTo(12 + j * 2.2, -8 - j * 3.4); c.stroke(); }
+  c.beginPath(); c.moveTo(-8, -4); c.quadraticCurveTo(0, -1, 8, -4); c.stroke();
+  c.beginPath(); c.arc(-9, 2, 4, -.8, .9); c.stroke();
+  c.fillStyle = o.dead ? CLAY : k > .5 ? IMM.eye : pal.eye; c.beginPath(); c.arc(21.5, -20, 1.5, 0, 7); c.fill();
+  // Aether: a crown of laurel on the brow
+  if (pal.crown && !k) { c.strokeStyle = '#ffc93c'; c.lineWidth = 1.2; c.beginPath(); c.arc(19, -21, 5, Math.PI * 1.05, Math.PI * 1.9); c.stroke(); c.fillStyle = '#ffc93c'; for (let j = 0; j < 4; j++) { const a = Math.PI * (1.12 + j * .22); c.beginPath(); c.ellipse(19 + Math.cos(a) * 5.4, -21 + Math.sin(a) * 5.4, 1.6, .8, a + 1.2, 0, 7); c.fill(); } }
   // near wing
   wing(flapA, 1);
-  cx.restore();
+  c.restore();
 };
+const pegasus = () => drawPegasus(cx, { x: peg.x, y: peg.y, vy: peg.vy, flapA: mode === 'over' ? .6 : flapT > 0 ? .9 - 1.5 * flapT : .5 + Math.sin(t * 7) * .45, gal: Math.sin(t * (mode === 'play' ? 11 : 5)), pal: skinBase(), k: env.skin, dead: mode === 'over' });
 
 const line = (x1, y1, x2, y2) => { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); };
 const drawMeteorWarning = m => {
@@ -714,16 +734,18 @@ const draw = () => {
   dust.forEach(s => { cx.globalAlpha = Math.max(0, s.l) * .8; cx.fillStyle = s.ember ? (s.l > .5 ? '#ffd36b' : '#ff8a24') : s.fire ? '#ffb13b' : BLACK; cx.beginPath(); const er = s.ember ? 1.6 * s.l + .4 : 3 * s.l + .5; cx.ellipse(s.x, s.y, er, s.fire ? er : 1.2, -.5, 0, 7); cx.fill(); });
   cx.globalAlpha = 1;
   // golden trail, divine beam and aura
-  trail.forEach(p => { cx.globalAlpha = p.l * .9 * env.skin; cx.fillStyle = p.l > .6 ? '#fff3c4' : '#f2c14e'; cx.beginPath(); cx.arc(p.x, p.y, 1 + 2.2 * p.l, 0, TAU); cx.fill(); });
+  const TRC = { gold: ['#fff3c4', '#f2c14e'], embers: ['#ffd08a', '#ff6a1a'], stars: ['#ffffff', '#b9a8ff'] };
+  trail.forEach(p => { const tc = TRC[p.ty] || TRC.gold; cx.globalAlpha = p.l * (p.ty === 'gold' ? .9 * env.skin : .7); cx.fillStyle = p.l > .6 ? tc[0] : tc[1]; cx.beginPath(); cx.arc(p.x, p.y, (p.ty === 'gold' ? 1 + 2.2 * p.l : .8 + 1.6 * p.l), 0, TAU); cx.fill(); });
   cx.globalAlpha = 1;
   if (env.beamT > 0) {
     const I = CFG.immortal, el = I.beamSec - env.beamT, a = Math.min(1, el / .6, env.beamT / 1.4);
     const g = cx.createLinearGradient(peg.x - 46, 0, peg.x + 46, 0); g.addColorStop(0, 'rgba(255,240,190,0)'); g.addColorStop(.5, 'rgba(255,248,220,.75)'); g.addColorStop(1, 'rgba(255,240,190,0)');
     cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(peg.x - 46, 0, 92, peg.y + 30); cx.globalAlpha = 1;
   }
-  if (env.skin > 0) {
-    const g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 52); g.addColorStop(0, 'rgba(255,226,140,.55)'); g.addColorStop(1, 'rgba(255,226,140,0)');
-    cx.globalAlpha = env.skin * (.8 + .2 * Math.sin(t * 3)); cx.fillStyle = g; cx.fillRect(peg.x - 52, peg.y - 52, 104, 104); cx.globalAlpha = 1;
+  const aura = Math.max(env.skin, skinBase().aura ? .6 : 0);
+  if (aura > 0) {
+    const ac = env.skin > .3 ? '255,226,140' : '200,215,255', g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 52); g.addColorStop(0, 'rgba(' + ac + ',.55)'); g.addColorStop(1, 'rgba(' + ac + ',0)');
+    cx.globalAlpha = aura * (.8 + .2 * Math.sin(t * 3)); cx.fillStyle = g; cx.fillRect(peg.x - 52, peg.y - 52, 104, 104); cx.globalAlpha = 1;
   }
   if (meteor && meteor.live && meteor.final) drawMeteor(meteor); // the Final Meteor passes behind Pegasus
   pegasus();
@@ -918,9 +940,47 @@ $('tsound').addEventListener('click', () => setSound(SET().muted));
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
 $('mute').addEventListener('click', () => setSound(SET().muted));
 // a soft stone tap on every menu button
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.id === 'ttreas') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' ? 'back' : 'tap'); } });
-const skinUI = () => { const u = skinUnlocked(); $('tskin').hidden = !u; $('tskin').textContent = skinChosen() ? 'Immortal' : 'Classic'; $('tskin').setAttribute('aria-label', 'Pegasus skin: ' + $('tskin').textContent); };
-$('tskin').addEventListener('click', () => { ls.set('amphora.skin', skinChosen() ? 'classic' : 'immortal'); skinUI(); if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' ? 'back' : 'tap'); } });
+const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; };
+
+// ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
+const skinPreview = (z, w, h) => {
+  const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
+  el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
+  const c = el.getContext('2d'); c.scale(d, d);
+  const imm = z.id === 'immortal', sc = h / 62;
+  c.translate(w / 2 - 2 * sc, h / 2 + 8 * sc); c.scale(sc, sc);
+  if (imm || z.pal.aura) { const g = c.createRadialGradient(0, -6, 4, 0, -6, 40); g.addColorStop(0, imm ? 'rgba(255,226,140,.6)' : 'rgba(200,215,255,.6)'); g.addColorStop(1, 'rgba(255,226,140,0)'); c.fillStyle = g; c.fillRect(-40, -46, 80, 80); }
+  drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: imm ? AMPHORA_DATA.SKINS[0].pal : z.pal, k: imm ? 1 : 0, dead: false });
+  return el;
+};
+const openStables = () => {
+  const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
+  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Earn new colours with your points and deeds.</p></header>';
+  const g = document.createElement('div'); g.className = 'stalls';
+  for (const z of AMPHORA_DATA.SKINS) {
+    const own = s.skins.owned[z.id] !== undefined, pr = PR.skinProgress(s, z), b = document.createElement('button');
+    b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : ''); b.dataset.id = z.id;
+    b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
+    const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(z, 120, 78)); b.append(pv);
+    b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(z.name) + '</span><span class="sd">' + esc(own ? z.desc : z.req) + '</span>'
+      + (z.id === eq ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
+        : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + '</span>' : '<span class="st lock">Locked</span>'));
+    g.append(b);
+  }
+  q.append(g);
+  $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true });
+};
+const closeStables = () => { $('stables').hidden = true; $('title').hidden = false; $('tstab').focus({ preventScroll: true }); };
+$('tstab').addEventListener('click', () => { openStables(); $('stables').scrollTop = 0; snd('stone'); });
+$('stables').addEventListener('click', e => {
+  if (e.target.closest('#sback')) return closeStables();
+  const b = e.target.closest('.stall'); if (!b) return;
+  const s = SV(), id = b.dataset.id;
+  if (!s || s.skins.owned[id] === undefined) { snd('stone'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
+  if (s.skins.equipped !== id) { s.skins.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} skinUI(); snd('gold'); const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stables').hidden) closeStables(); });
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];
