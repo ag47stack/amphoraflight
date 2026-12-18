@@ -224,8 +224,8 @@ const $ = id => document.getElementById(id);
 const CFG = {
   milestones: [
     { at: 50, name: 'Divine Winds' },
-    { at: 100, name: 'Narrow Passage' },
-    { at: 150, name: "Zeus's Wrath" },
+    { at: 100, name: "Zeus's Wrath" },
+    { at: 150, name: 'Narrow Passage' },
     { at: 200, name: 'Shifting Gates' },
     { at: 250, name: 'Rain of Fire' },
     { at: 300, name: 'Immortality' },
@@ -235,8 +235,8 @@ const CFG = {
   physics: { flap: -390, gravity: 1300, maxFall: 590 },
   wreaths: { chance: 0.25, points: 2 },                                   // share of gaps with a laurel wreath
   winds: { speedMul: 1.05, rampSec: 4, particles: 18, streakSpeed: [330, 470] }, // streaks overtake Pegasus from behind (a tailwind)                  // 50
-  narrow: { gapMul: 0.925 },                                              // 100: new pillars only
-  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [8, 14], flash: 0.05, boltAlpha: 0.75, thunderDelaySec: [0.1, 0.4] }, // 150
+  narrow: { gapMul: 0.925 },                                              // 150: new pillars only
+  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [8, 14], flash: 0.05, boltAlpha: 0.75, thunderDelaySec: [0.1, 0.4] }, // 100
   gates: { everyByLevel: [0, 0, 0, 0, 2, 2, 2], amp: 26, periodSec: 3.6 }, // from 200: every second pair of columns moves
   meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 250
   immortal: { partSec: 3, goldSec: 4, transformSec: 1.6, beamSec: 4.5 }, // 300
@@ -359,7 +359,7 @@ const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegat
 const makeCol = () => {
   const B = CFG.base, prev = ahead.length ? ahead[ahead.length - 1] : cols[cols.length - 1];
   colIdx++;
-  const g0 = Math.max(B.gapMin, B.gap - score * B.gapPerPoint), gap = lvl >= 2 ? g0 * CFG.narrow.gapMul : g0;
+  const g0 = Math.max(B.gapMin, B.gap - score * B.gapPerPoint), gap = lvl >= 3 ? g0 * CFG.narrow.gapMul : g0;   // Narrow Passage, from 150
   let top = TOPB + 70 + rng() * (H - BAND - TOPB - 160 - gap);
   const w = rng(), wy = rngIn(-gap / 4, gap / 4);
   const every = CFG.gates.everyByLevel[lvl] || 0, amp = every && colIdx % every === 0 ? CFG.gates.amp : 0;
@@ -430,7 +430,7 @@ const checkMilestones = instant => { while (lvl < CFG.milestones.length && score
 const enter = (L, instant) => {
   const m = CFG.milestones[L - 1], I = CFG.immortal;
   if (L === 1) { env.speedTo = CFG.winds.speedMul; env.windTo = 1; }
-  if (L === 3) { env.stormTo = 1; env.stormRate = 1 / CFG.storm.fadeSec; env.nextBolt = 2.5; }
+  if (L === 2) { env.stormTo = 1; env.stormRate = 1 / CFG.storm.fadeSec; env.nextBolt = 2.5; }
   if (L === 5) env.nextMeteor = score + CFG.meteors.firstAfterPoints;
   if (L === 6) {
     env.stormTo = 0; env.stormRate = 1 / I.partSec; env.partTo = 1; env.goldTo = 1; env.skinTo = 1; env.beamT = I.beamSec;
@@ -438,7 +438,7 @@ const enter = (L, instant) => {
   }
   if (instant) { env.speedMul = env.speedTo; env.wind = env.windTo; env.storm = env.stormTo; env.part = env.partTo; env.gold = env.goldTo; env.skin = env.skinTo; return; }
   ann = { name: m.name, at: m.at, t: 0 }; AU.busy(3.5);
-  snd(['winds', 'narrow', 'storm', 'gates', 'fire', 'immortality'][L - 1]); buzz([30, 60, 30]);
+  snd(['winds', 'storm', 'narrow', 'gates', 'fire', 'immortality'][L - 1]); buzz([30, 60, 30]);
 };
 
 const showArts = res => {
@@ -453,7 +453,7 @@ const showArts = res => {
   box.innerHTML = out.join(''); box.hidden = !out.length;
   fl = null;
 };
-const LINES = [[0, 'Even legends must learn to fly.'], [10, 'The heavens await.'], [25, 'The gods are watching.'], [50, 'Swift as Hermes himself.'], [100, 'Athena would be proud.'], [150, 'You braved the wrath of Zeus.'], [200, 'You conquered the gates of Hephaestus.'], [250, 'You survived the falling stars.'], [290, 'Immortality was within your grasp.'], [299, 'You flew too close to the sun.'], [300, 'Even immortals can fall.'], [310, 'Olympus welcomes you.'], [500, 'You have surpassed the gods themselves.']];
+const LINES = [[0, 'Even legends must learn to fly.'], [10, 'The heavens await.'], [25, 'The gods are watching.'], [50, 'Swift as Hermes himself.'], [100, 'You braved the wrath of Zeus.'], [150, 'Athena would be proud.'], [200, 'You conquered the gates of Hephaestus.'], [250, 'You survived the falling stars.'], [290, 'Immortality was within your grasp.'], [299, 'You flew too close to the sun.'], [300, 'Even immortals can fall.'], [310, 'Olympus welcomes you.'], [500, 'You have surpassed the gods themselves.']];
 let lastCause = '', devTapQ = null;
 const die = cause => {
   lastCause = cause; mode = 'over'; buzz(70); pbUI(); overAt = performance.now(); shake = 1; AU.newFlight(); AU.grind(0);
@@ -812,7 +812,7 @@ const draw = () => {
 
 let last = performance.now();
 const STEP = 1 / 120; let acc = 0;
-const sceneNow = () => mode !== 'play' ? 'menu' : finalState === 1 ? 'final' : env.goldTo === 1 ? 'olympus' : lvl >= 5 ? 'fire' : lvl >= 3 ? 'storm' : lvl >= 1 ? 'winds' : 'calm';
+const sceneNow = () => mode !== 'play' ? 'menu' : finalState === 1 ? 'final' : env.goldTo === 1 ? 'olympus' : lvl >= 5 ? 'fire' : lvl >= 2 ? 'storm' : lvl >= 1 ? 'winds' : 'calm';
 const gateSounds = () => {
   if (mode !== 'play' || lvl < 4) return;
   for (const c of cols) if (c.amp && !c.heard) {

@@ -27,14 +27,14 @@ test('Heracles, never Hercules', () => assert.ok(!JSON.stringify(D).includes('He
 test('no milestone is called Wrath of the Gods or The Final Trial', () => { const j = JSON.stringify(D); assert.ok(!j.includes('Wrath of the Gods') && !j.includes('Final Trial')); });
 
 console.log('Trials of Olympus and Beyond Olympus (single-flight scores)');
-for (const [id, goal] of [['hermes', 50], ['athena', 100], ['zeus', 150], ['hephaestus', 200], ['asteria', 250], ['immortality', 300], ['beyond', 500]]) {
+for (const [id, goal] of [['hermes', 50], ['zeus', 100], ['athena', 150], ['hephaestus', 200], ['asteria', 250], ['immortality', 300], ['beyond', 500]]) {
   test(`${id} at ${goal}, not at ${goal - 1}`, () => {
     const s = P.newSave();
     P.checkLive(s, flight({ score: goal - 1 })); assert.ok(!has(s, id));
     P.checkLive(s, flight({ score: goal })); assert.ok(has(s, id));
   });
 }
-test('lower trials do not unlock higher ones', () => { const s = P.newSave(); P.checkLive(s, flight({ score: 120 })); assert.ok(has(s, 'athena') && !has(s, 'zeus')); });
+test('lower trials do not unlock higher ones', () => { const s = P.newSave(); P.checkLive(s, flight({ score: 120 })); assert.ok(has(s, 'zeus') && !has(s, 'athena')); });
 test('reaching 300 unlocks the Immortal skin; 299 does not', () => {
   const a = P.newSave(); play(a, { score: 299 }); assert.equal(a.skins.owned.immortal, undefined);
   const b = P.newSave(); play(b, { score: 305, immortal: true, lvl: 6 }); assert.ok(b.skins.owned.immortal !== undefined);
