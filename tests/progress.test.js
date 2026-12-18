@@ -123,8 +123,8 @@ test('Midnight, Crimson and Ocean are bought with laurels and never unlock by th
   }
   const s = P.newSave(); s.laurels.balance = 9999; for (const id of ['obsidian', 'celestial', 'immortal', 'aether', 'classic', 'nope']) assert.equal(P.buySkin(s, id), false, id);
 });
-test('Obsidian and Celestial unlock at 5000/10000 lifetime points', () => {
-  for (const [id, goal] of [['obsidian', 5000], ['celestial', 10000]]) {
+test('Obsidian and Celestial unlock at 10000/20000 lifetime points', () => {
+  for (const [id, goal] of [['obsidian', 10000], ['celestial', 20000]]) {
     const s = P.newSave(); s.stats.points = goal - 1; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
     s.stats.points = goal; P.reconcile(s); assert.ok(s.skins.owned[id] !== undefined, id);
   }
