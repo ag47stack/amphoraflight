@@ -115,7 +115,7 @@ test('all 31 achievements give the Eternal rank, with a rank-up reported', () =>
   s.ach[D.ACHIEVEMENTS[30].id] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
 });
 test('Midnight, Crimson and Ocean are bought with laurels and never unlock by themselves', () => {
-  for (const [id, cost] of [['midnight', 300], ['crimson', 750], ['ocean', 1500]]) {
+  for (const [id, cost] of [['midnight', 300], ['ocean', 750], ['crimson', 1500]]) {
     const s = P.newSave(); s.stats.points = 1e6; s.laurels = { balance: cost - 1, lifetime: 5000 }; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
     assert.equal(P.buySkin(s, id), false, id); assert.equal(s.laurels.balance, cost - 1);
     s.laurels.balance = cost + 7; assert.equal(P.buySkin(s, id), true, id); assert.ok(s.skins.owned[id] !== undefined); assert.equal(s.laurels.balance, 7); assert.equal(s.laurels.lifetime, 5000);
