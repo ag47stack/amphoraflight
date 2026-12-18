@@ -303,6 +303,51 @@ requestAnimationFrame(loop);
 
 const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
 info();
+const URL_ = 'https://ag47stack.github.io/amphoraflight/';
+
+// Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
+const LB = 'https://amphoraflight-scores.fly.dev';
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let tab = 'day', sent = null;
+const lbOffer = () => { const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
+const flush = async () => {
+  const q = ls.get('amphora.queue', []);
+  while (q.length) {
+    try { const r = await fetch(LB + '/scores', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q[0]) }); if (!r.ok && r.status !== 400) break; } catch (e) { break; }
+    q.shift(); ls.set('amphora.queue', q);
+  }
+  return q.length === 0;
+};
+const showBoard = async () => {
+  if (!LB) return;
+  $('lb').hidden = false;
+  $('tabday').className = tab === 'day' ? '' : 'alt'; $('taball').className = tab === 'all' ? '' : 'alt';
+  const list = $('lblist'), note = $('lbnote'), board = tab === 'day' ? 'daily-' + today().key : 'all';
+  note.textContent = 'Loading…';
+  try {
+    const r = await fetch(LB + '/scores?board=' + board, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const { top } = await r.json(), me = ls.get('amphora.name', '').toLowerCase();
+    list.replaceChildren(...top.map((e, i) => { const li = document.createElement('li'); const a = document.createElement('span'); a.className = 'n'; a.textContent = (i + 1) + '. ' + e.name; const b = document.createElement('span'); b.textContent = e.score; li.append(a, b); if (e.name.toLowerCase() === me) li.className = 'me'; return li; }));
+    note.textContent = top.length ? (tab === 'day' ? 'Daily Flight #' + today().n : 'Best scores ever') : (tab === 'day' ? 'No scores yet today. Be the first.' : 'No scores yet. Be the first.');
+  } catch (e) { list.replaceChildren(); note.textContent = navigator.onLine === false ? 'The leaderboard needs signal. Your game works offline.' : 'The leaderboard is not reachable right now.'; }
+};
+$('lbform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('lbname').value.replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (!name) { $('lbname').focus(); return; }
+  if (sent === score) return;
+  ls.set('amphora.name', name); sent = score;
+  const q = ls.get('amphora.queue', []); q.push({ name, score, day: run === 'daily' ? String(today().key) : '' }); ls.set('amphora.queue', q.slice(-20));
+  $('lbsend').disabled = true; $('lbsend').textContent = 'Sending…';
+  const ok = await flush();
+  $('lbsend').textContent = ok ? 'Added' : 'Saved, sends when online';
+  tab = run === 'daily' ? 'day' : 'all'; showBoard();
+});
+$('tabday').addEventListener('click', () => { tab = 'day'; showBoard(); });
+$('taball').addEventListener('click', () => { tab = 'all'; showBoard(); });
+addEventListener('online', () => flush().then(showBoard));
+flush().finally(showBoard);
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 $('panel').addEventListener('pointerdown', e => { if (!e.target.closest('button,input,form,section')) { e.preventDefault(); press(); } });
 $('daily').addEventListener('click', () => start('daily'));
