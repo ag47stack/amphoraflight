@@ -270,20 +270,21 @@
   // ---------- ambience ----------
   // Each layer is one looping noise source through filters; scenes only change their volumes, slowly.
   const LAYERS = {
-    wind: { brown: false, chain: c => { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .55; return [f]; }, wobble: [260, 700] },
+    // a dark, soft wind (brown noise, no hiss), so the calm sky never sounds like rain on a phone speaker
+    wind: { brown: true, chain: c => { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 380; f.Q.value = .9; const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; return [f, l]; }, wobble: [260, 520] },
     air: { brown: false, chain: c => { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2600; const s = c.createBiquadFilter(); s.type = 'lowpass'; s.frequency.value = 9000; return [f, s]; }, wobble: [2200, 3400] },
-    rain: { clip: 'rain', clipGain: 1.6, brown: false, chain: c => { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = .45; const s = c.createBiquadFilter(); s.type = 'highshelf'; s.frequency.value = 6000; s.gain.value = -6; return [f, s]; } },
+    rain: { clip: 'rain', clipGain: .75, brown: false, chain: c => { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = .45; const s = c.createBiquadFilter(); s.type = 'highshelf'; s.frequency.value = 6000; s.gain.value = -6; return [f, s]; } },
     rumble: { brown: true, chain: c => { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 95; return [f]; } },
   };
   const SCENES = {
     off: {},
-    final: { wind: .08, rain: .1 },          // the gods hold their breath: the storm drops almost to silence
-    menu: { wind: .22, air: .05, birds: 1 },
-    calm: { wind: .26, air: .04, birds: .4 },
-    winds: { wind: .55, air: .16 },
-    storm: { wind: .3, rain: .42, rumble: .1, distant: .6 },
-    fire: { wind: .25, rain: .3, rumble: .34, crackle: 1, distant: .35 },
-    olympus: { wind: .12, air: .2, birds: .5 },
+    final: { wind: .08, rain: .06 },          // the gods hold their breath: the storm drops almost to silence
+    menu: { wind: .2, birds: 1 },
+    calm: { wind: .22, birds: .4 },
+    winds: { wind: .45, air: .05 },
+    storm: { wind: .28, rain: .3, rumble: .1, distant: .6 },
+    fire: { wind: .24, rain: .22, rumble: .34, crackle: 1, distant: .35 },
+    olympus: { wind: .12, air: .04, birds: .5 },
   };
   const FADE = { final: 1.4, off: .6, olympus: 4 };
   const layer = {}; let cur = 'off', curDef = SCENES.off, nextBird = 6, nextDistant = 8, nextCrackle = 0;
