@@ -9,7 +9,7 @@ Doric columns, take the laurel wreaths (+2) and beat your best score.
 
 ## Milestones
 
-Difficulty builds in six milestones, each announced in gold in the bottom border (never over the flight path):
+Difficulty builds in six milestones, each announced in gold under the score for 2.5 seconds:
 
 | Score | Milestone | What changes |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Difficulty builds in six milestones, each announced in gold in the bottom border
 | 100 | Narrow Passage | New column gaps are 7.5% smaller |
 | 200 | Zeus's Wrath | A storm rolls in over 6 seconds: clouds, rain, soft lightning and thunder (scenery only) |
 | 300 | Shifting Gates | 1 in 4 column pairs drifts gently up and down (1 in 3 from 400, 1 in 2 from 500) |
-| 400 | Wrath of the Gods | A meteor every 10 to 15 points, its path marked 2.2 s ahead; it crosses in the open air between columns |
+| 400 | Wrath of the Gods | A meteor every 10 to 15 points, a faint dotted path and a glowing ember show where it comes from 2.2 s ahead; it crosses in the open air between columns |
 | 500 | Immortality | The storm parts, golden Olympus, a beam of light, and a white and gold Pegasus; unlocks the Immortal skin |
 
 Gravity, flap strength and the hitbox never change. Columns are never placed higher than Pegasus can

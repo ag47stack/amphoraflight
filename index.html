@@ -629,17 +629,16 @@ const pegasus = () => {
 
 const line = (x1, y1, x2, y2) => { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); };
 const drawMeteorWarning = m => {
-  const M = CFG.meteors, k = m.t / M.warnSec, pulse = .5 + .5 * Math.sin(t * 12);
-  const ex = m.px + m.dx * 420, ey = m.py + m.dy * 420;
-  cx.save(); cx.lineCap = 'butt';
-  cx.strokeStyle = 'rgba(21,13,8,.45)'; cx.lineWidth = 4; cx.setLineDash([8, 7]); cx.lineDashOffset = -t * 40; line(m.sx, m.sy, ex, ey);
-  cx.globalAlpha = .55 + .4 * pulse; cx.strokeStyle = env.gold > .4 ? '#c2341a' : '#ffd66e'; cx.lineWidth = 2; line(m.sx, m.sy, ex, ey); cx.globalAlpha = 1;
-  cx.setLineDash([]);
-  // where it comes in: a marker with a countdown ring
-  const s1 = Math.max(0, (m.sx - (W - 16)) / -m.dx, (TOPB + 16 - m.sy) / m.dy), mx = m.sx + m.dx * s1, my = m.sy + m.dy * s1;
-  cx.fillStyle = BLACK; cx.beginPath(); cx.arc(mx, my, 12, 0, TAU); cx.fill();
-  cx.strokeStyle = '#ffd66e'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(mx, my, 12, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); cx.stroke();
-  cx.fillStyle = '#ffd66e'; cx.font = '800 15px Cinzel, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('!', mx, my + 1);
+  // subtle: a faint, fading trail of dots along the coming path and a small pulsing ember where it will enter
+  const M = CFG.meteors, k = m.t / M.warnSec, pulse = .5 + .5 * Math.sin(t * 8);
+  const s1 = Math.max(0, (m.sx - (W - 12)) / -m.dx, (TOPB + 12 - m.sy) / m.dy), mx = m.sx + m.dx * s1, my = m.sy + m.dy * s1;
+  const ex = m.px + m.dx * 40, ey = m.py + m.dy * 40, col = env.gold > .4 ? '194,52,26' : '255,214,110';
+  const g = cx.createLinearGradient(mx, my, ex, ey); g.addColorStop(0, 'rgba(' + col + ',.55)'); g.addColorStop(1, 'rgba(' + col + ',0)');
+  cx.save(); cx.lineCap = 'round'; cx.strokeStyle = g; cx.lineWidth = 1.6; cx.setLineDash([1, 9]); cx.lineDashOffset = -t * 30; line(mx, my, ex, ey); cx.setLineDash([]);
+  const r = cx.createRadialGradient(mx, my, 0, mx, my, 14); r.addColorStop(0, 'rgba(255,190,80,' + (.55 + .35 * pulse) + ')'); r.addColorStop(1, 'rgba(255,150,50,0)');
+  cx.fillStyle = r; cx.beginPath(); cx.arc(mx, my, 14, 0, TAU); cx.fill();
+  cx.fillStyle = '#fff1c0'; cx.beginPath(); cx.arc(mx, my, 2.5, 0, TAU); cx.fill();
+  cx.strokeStyle = 'rgba(' + col + ',.7)'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(mx, my, 8, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); cx.stroke();
   cx.restore();
 };
 const drawMeteor = m => {
@@ -653,15 +652,19 @@ const drawMeteor = m => {
 const drawAnnouncement = () => {
   const A = CFG.announce, a = Math.min(1, ann.t / A.fadeSec, (A.sec - ann.t) / A.fadeSec);
   if (a <= 0) return;
-  // in the bottom border, so it never covers the flight path
-  const y0 = H - BAND + 6, h = BAND - 12;
-  cx.save(); cx.globalAlpha = a;
-  cx.fillStyle = BLACK; cx.fillRect(44, y0, W - 88, h);
-  cx.strokeStyle = GOLD; cx.lineWidth = 1; cx.strokeRect(46.5, y0 + 2.5, W - 93, h - 5); cx.strokeRect(49.5, y0 + 5.5, W - 99, h - 11);
-  const g = cx.createLinearGradient(0, y0 + 8, 0, y0 + 30); g.addColorStop(0, '#fff0b8'); g.addColorStop(1, '#d99a32');
-  cx.fillStyle = g; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-  cx.font = '800 17px Cinzel, serif'; cx.fillText(ann.name.toUpperCase(), W / 2, y0 + 24);
-  cx.fillStyle = GOLD; cx.font = '600 10px Cinzel, serif'; cx.fillText(ann.at + ' POINTS', W / 2, y0 + 37);
+  // under the score, in gold with a dark edge so it reads on any sky; it drifts up slightly as it fades in
+  const y = 132 - 6 * (1 - Math.min(1, ann.t / A.fadeSec)), name = ann.name.toUpperCase();
+  cx.save(); cx.globalAlpha = a; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineJoin = 'round';
+  cx.font = '800 27px Cinzel, serif';
+  const w = Math.min(W - 24, cx.measureText(name).width), fs = w < cx.measureText(name).width ? 27 * w / cx.measureText(name).width : 27;
+  cx.font = '800 ' + fs.toFixed(1) + 'px Cinzel, serif';
+  const g = cx.createLinearGradient(0, y - 22, 0, y); g.addColorStop(0, '#fff3c4'); g.addColorStop(.55, '#f2c24f'); g.addColorStop(1, '#c98a24');
+  cx.strokeStyle = 'rgba(21,13,8,.85)'; cx.lineWidth = 5; cx.strokeText(name, W / 2, y);
+  cx.fillStyle = g; cx.fillText(name, W / 2, y);
+  cx.font = '700 13px Cinzel, serif'; const sub = ann.at + ' POINTS', sw = cx.measureText(sub).width;
+  cx.lineWidth = 4; cx.strokeText(sub, W / 2, y + 22); cx.fillStyle = '#f2c24f'; cx.fillText(sub, W / 2, y + 22);
+  cx.fillStyle = '#f2c24f'; cx.strokeStyle = 'rgba(21,13,8,.85)'; cx.lineWidth = 1;
+  [-1, 1].forEach(d => { const x0 = W / 2 + d * (sw / 2 + 10), x1 = x0 + d * 40; cx.fillRect(Math.min(x0, x1), y + 17, 40, 1.6); cx.beginPath(); cx.arc(x0 + d * 2, y + 17.8, 2.2, 0, TAU); cx.fill(); });
   cx.restore();
 };
 
