@@ -15,6 +15,8 @@
 <link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:Cinzel;font-weight:600 800;font-display:swap;src:url(cinzel.woff2) format('woff2')}
+@font-face{font-family:'Cinzel Decorative';font-weight:400;font-display:swap;src:url(cinzel-decorative.woff2) format('woff2')}
+@font-face{font-family:'Cinzel Decorative';font-weight:700;font-display:swap;src:url(cinzel-decorative-bold.woff2) format('woff2')}
 @font-face{font-family:Marcellus;font-weight:400;font-style:normal;font-display:swap;src:url(marcellus.woff2) format('woff2')}
 /* No italics anywhere in the app, and no slanted or bolded fakes made by the browser */
 *,*::before,*::after{font-style:normal!important;font-synthesis:none}
@@ -69,7 +71,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 #story{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2a140a,#150d08 70%);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}#story[hidden]{display:none}
-#story .sl{margin:0 0 14px;font:22px/1.35 Marcellus,serif;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}#story .sl.on{opacity:1;transform:none}#story .sl.gold{color:var(--gold);font:700 25px/1.3 Cinzel,serif;letter-spacing:.04em;margin-top:6px}
+#story .sl{margin:0 0 16px;font:400 21px/1.4 'Cinzel Decorative',Cinzel,serif;letter-spacing:.02em;text-shadow:0 1px 0 #000;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}#story .sl.on{opacity:1;transform:none}#story .sl.gold{color:var(--gold);font:700 23px/1.3 'Cinzel Decorative',Cinzel,serif;letter-spacing:.03em;margin-top:8px;text-shadow:0 0 18px #e8b04a55}
 #story .how{margin:18px 0 0;font:15px/1.45 Marcellus,serif;color:#c9b38a;opacity:0;transition:opacity 1s}#story .how.on{opacity:1}#stap{margin-top:22px;font:700 16px Cinzel,serif;letter-spacing:.3em;color:var(--gold);opacity:0;transition:opacity .8s}#stap.on{opacity:1;animation:glow2 2.2s ease-in-out infinite}
 #sskip{position:absolute;top:14px;right:14px;margin:0;min-height:36px;padding:0 16px;font-size:13px;letter-spacing:.12em;background:#150d08aa}#story .key{margin:0 auto 22px;filter:invert(.85) sepia(1) saturate(2) hue-rotate(-12deg)}
 #story.flash::after{content:'';position:absolute;inset:0;border-radius:14px;background:#fff6dc;animation:flash .7s ease-out forwards;pointer-events:none}@keyframes flash{from{opacity:.55}to{opacity:0}}@keyframes glow2{50%{opacity:.45}}

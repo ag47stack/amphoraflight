@@ -278,13 +278,13 @@
   };
   const SCENES = {
     off: {},
-    final: { wind: .08, rain: .06 },          // the gods hold their breath: the storm drops almost to silence
-    menu: { wind: .2, birds: 1 },
-    calm: { wind: .22, birds: .4 },
-    winds: { wind: .45, air: .05 },
-    storm: { wind: .28, rain: .3, rumble: .1, distant: .6 },
-    fire: { wind: .24, rain: .22, rumble: .34, crackle: 1, distant: .35 },
-    olympus: { wind: .12, air: .04, birds: .5 },
+    final: { wind: .06, rain: .06 },          // the gods hold their breath: the storm drops almost to silence
+    menu: { wind: .15, birds: 1 },
+    calm: { wind: .16, birds: .4 },
+    winds: { wind: .34, air: .04 },
+    storm: { wind: .21, rain: .3, rumble: .1, distant: .6 },
+    fire: { wind: .18, rain: .22, rumble: .34, crackle: 1, distant: .35 },
+    olympus: { wind: .09, air: .04, birds: .5 },
   };
   const FADE = { final: 1.4, off: .6, olympus: 4 };
   const layer = {}; let cur = 'off', curDef = SCENES.off, nextBird = 6, nextDistant = 8, nextCrackle = 0;
