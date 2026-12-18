@@ -27,7 +27,7 @@ body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(sa
 main{position:relative;height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw}
 canvas{display:block;width:100%;height:100%;border-radius:14px;background:var(--clay);cursor:pointer;touch-action:none}
 #hud{position:absolute;top:30px;left:0;right:0;text-align:center;pointer-events:none}
-#score{font:800 52px/1 Cinzel,serif;color:#150d08}
+#score{font:800 52px/1 Cinzel,serif;color:#150d08}#pbm{margin-top:4px;font:700 12px Cinzel,serif;letter-spacing:.16em;color:#150d08b3}#pbm.new{color:#f2c24f;text-shadow:0 1px 0 #150d08,0 0 8px #150d0899;animation:pbin 2.6s ease-out forwards}@keyframes pbin{0%{transform:scale(1.5);opacity:0}12%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
 #panel[hidden]{display:none}
 .card{background:#150d08f0;border:2px solid var(--clay);border-radius:16px;padding:24px 22px;text-align:center;width:min(310px,100%)}
@@ -75,6 +75,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
 .stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#settings{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#settings[hidden]{display:none}
+.setl{margin:6px 0 0;padding:0;list-style:none}.setl li{padding:10px 2px;border-bottom:1px solid #c8642e26}.setl .lab{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.setl .lab b{font:700 13px Cinzel,serif;color:var(--gold);min-width:3em;text-align:right}.setl .note{display:block;margin-top:3px;font-size:12px;color:#c9b38a}
+.setl input[type=range]{width:100%;margin:10px 0 2px;accent-color:#e9b545;height:28px}.setl li.off .lab,.setl li.off input{opacity:.45}
+.tog{margin:0;flex:none;width:54px;height:30px;min-height:0;padding:0;border-radius:999px;background:#3a2516;border:1px solid #c8642e88;box-shadow:none;position:relative}.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#c9b38a;transition:transform .18s}.tog[aria-checked=true]{background:#e9b545;border-color:#e9b545}.tog[aria-checked=true]::after{transform:translateX(24px);background:#150d08}.tog:active{transform:none}
+.ver{margin:22px 0 0;text-align:center;font-size:12px;color:#8f7a5c}
 #records{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#records[hidden]{display:none}
 .rhero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}.rt{background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:10px 6px;text-align:center}.rt b{display:block;font:800 26px/1.1 Cinzel,serif;color:var(--ink)}.rt span{display:block;font-size:11px;letter-spacing:.06em;color:#c9b38a;margin-top:3px}.rt.g b{color:var(--gold)}.rt.w b{font-size:15px;line-height:1.75}
 .rchart{margin-top:10px;background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:8px 8px 4px}.rchart canvas{display:block;width:100%;height:170px;background:none;border-radius:0}.rnote{margin:6px 0 2px;text-align:center;font-size:12px;color:#c9b38a}
@@ -112,7 +117,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <body>
 <main>
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
-  <div id="hud"><div id="score" aria-live="polite">0</div><div id="devtag" hidden>Test run</div></div>
+  <div id="hud"><div id="score" aria-live="polite">0</div><div id="pbm" hidden></div><div id="devtag" hidden>Test run</div></div>
   <button id="mute" type="button" aria-label="Sound on" hidden></button>
   <div id="title">
     <div class="crest">
@@ -126,12 +131,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <p id="tday"></p>
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
       <div class="row"><button id="tstab" type="button" class="alt">The Stables</button><button id="ttreas" type="button" class="alt">The Treasury</button></div>
-      <div class="row small"><button id="trec" type="button" class="alt" aria-label="Flight Records">Records</button><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button></div>
+      <div class="row small"><button id="trec" type="button" class="alt" aria-label="Flight Records">Records</button><button id="thow" type="button" class="alt">How to Play</button><button id="tset" type="button" class="alt">Settings</button></div>
       <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
       <p id="tbest"></p>
     </div>
   </div>
   <div id="stables" hidden role="dialog" aria-label="The Stables"><div class="tq" id="sq"></div></div>
+  <div id="settings" hidden role="dialog" aria-label="Settings"><div class="tq" id="gq"></div></div>
   <div id="records" hidden role="dialog" aria-label="Flight Records"><div class="tq" id="rq"></div></div>
   <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
   <div id="tdetail" hidden role="dialog" aria-label="Artefact"><div class="dq" id="dq"></div></div>
@@ -314,12 +320,12 @@ const start = (m = run, devScore) => {
   run = m; dev = devScore != null; rng = m === 'daily' && !dev ? mulberry(today().key * 2654435761) : Math.random;
   reset(); AU.unlock(); AU.newFlight(); AU.holdRewards(true); fl = newRecord(); flAch = [];
   if (dev) { score = devScore; $('score').textContent = score; checkMilestones(true); if (score >= CFG.finalMeteor.planFrom && score < 299) nextIn = 2.4; } // test runs that start near 299 get room for a fair warning
-  flightBest = dev ? 0 : best;
+  flightBest = dev ? 0 : best; pbUI();
   mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false;
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -387,7 +393,7 @@ const planFinal = () => {
 };
 
 // Milestones
-const addScore = n => { score += n; $('score').textContent = score; checkMilestones(false); liveCheck(); };
+const addScore = n => { score += n; $('score').textContent = score; checkMilestones(false); liveCheck(); pbUI(); };
 const checkMilestones = instant => { while (lvl < CFG.milestones.length && score >= CFG.milestones[lvl].at) { lvl++; enter(lvl, instant); } };
 const enter = (L, instant) => {
   const m = CFG.milestones[L - 1], I = CFG.immortal;
@@ -400,7 +406,7 @@ const enter = (L, instant) => {
   }
   if (instant) { env.speedMul = env.speedTo; env.wind = env.windTo; env.storm = env.stormTo; env.part = env.partTo; env.gold = env.goldTo; env.skin = env.skinTo; return; }
   ann = { name: m.name, at: m.at, t: 0 }; AU.busy(3.5);
-  snd(['winds', 'narrow', 'storm', 'gates', 'fire', 'immortality'][L - 1]);
+  snd(['winds', 'narrow', 'storm', 'gates', 'fire', 'immortality'][L - 1]); buzz([30, 60, 30]);
 };
 
 const showArts = res => {
@@ -418,7 +424,7 @@ const showArts = res => {
 const LINES = [[0, 'Even legends must learn to fly.'], [10, 'The heavens await.'], [25, 'The gods are watching.'], [50, 'Swift as Hermes himself.'], [100, 'Athena would be proud.'], [150, 'You braved the wrath of Zeus.'], [200, 'You conquered the gates of Hephaestus.'], [250, 'You survived the falling stars.'], [290, 'Immortality was within your grasp.'], [299, 'You flew too close to the sun.'], [300, 'Even immortals can fall.'], [310, 'Olympus welcomes you.'], [500, 'You have surpassed the gods themselves.']];
 let lastCause = '', devTapQ = null;
 const die = cause => {
-  lastCause = cause; mode = 'over'; overAt = performance.now(); shake = 1; AU.newFlight(); AU.grind(0);
+  lastCause = cause; mode = 'over'; buzz(70); pbUI(); overAt = performance.now(); shake = 1; AU.newFlight(); AU.grind(0);
   snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
   if (cause === 'meteor') { for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
@@ -489,7 +495,7 @@ const step = dt => {
   }
   for (const g of wreaths) {
     g.x = g.c.x + 25; g.y = g.c.top + g.c.gap / 2 + g.dy;
-    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); snd('laurel'); if (fl) { fl.laurels++; fl.streak++; fl.bestStreak = Math.max(fl.bestStreak, fl.streak); } addScore(CFG.wreaths.points); }
+    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); snd('laurel'); buzz(10); if (fl) { fl.laurels++; fl.streak++; fl.bestStreak = Math.max(fl.bestStreak, fl.streak); } addScore(CFG.wreaths.points); }
     else if (!g.got && !g.miss && g.x < peg.x - 24) { g.miss = true; if (fl) { fl.missed++; fl.streak = 0; } }
   }
   cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
@@ -938,16 +944,14 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
 const SPK = on => '<svg viewBox="0 0 24 24" fill="none" stroke="#f4e4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4e4c1"/>' + (on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>';
 const soundUI = () => {
   const on = !SET().muted;
-  $('tsound').textContent = on ? 'Sound on' : 'Sound off';
   $('mute').innerHTML = SPK(on); $('mute').setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
   applyAudio();
 };
 const setSound = v => { SET().muted = !v; if (mode !== 'play') saveSettings(); AU.unlock(); soundUI(); if (v) snd('tap'); };
-$('tsound').addEventListener('click', () => setSound(SET().muted));
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
 $('mute').addEventListener('click', () => setSound(SET().muted));
 // a soft stone tap on every menu button
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab' || b.id === 'trec') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' || b.id === 'rback' ? 'back' : 'tap'); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab' || b.id === 'trec' || b.classList.contains('tog')) return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' || b.id === 'rback' || b.id === 'gback' ? 'back' : 'tap'); } });
 const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; };
 
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
@@ -1057,6 +1061,53 @@ $('trec').addEventListener('click', () => {
 $('records').addEventListener('click', e => { if (e.target.closest('#rback')) closeRecords(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('records').hidden) closeRecords(); });
 addEventListener('resize', () => { if (!$('records').hidden && $('rchart')) { const s = SV(); drawRecChart($('rchart'), s.history.slice(-10), Math.max(s.best, best)); } });
+// ---- Personal best marker: "Best 47" under the score until you pass it, then "New record" once ----
+const pbUI = () => {
+  const m = $('pbm'), on = SET().pbMarker && !dev && flightBest > 0 && mode !== 'over';
+  if (!on) { m.hidden = true; m.className = ''; return; }
+  if (score > flightBest) { if (!m.classList.contains('new')) { m.textContent = 'New record'; m.className = 'new'; m.hidden = false; buzz(25); } return; }
+  m.className = ''; m.textContent = 'Best ' + flightBest; m.hidden = false;
+};
+// ---- Vibration, where the device allows it (iPhone browsers do not; the App Store version will) ----
+const canBuzz = typeof navigator.vibrate === 'function';
+const buzz = ms => { if (canBuzz && SET().haptics) try { navigator.vibrate(ms); } catch (e) {} };
+
+// ---- Settings ----
+const pct = v => Math.round(v * 100) + '%';
+const openSettings = () => {
+  const z = SET(), q = $('gq');
+  const slider = (k, name, note) => '<li class="' + (z.muted ? 'off' : '') + '"><label class="lab" for="s-' + k + '">' + name + '<b id="v-' + k + '">' + pct(z[k]) + '</b></label>'
+    + '<input type="range" id="s-' + k + '" data-k="' + k + '" min="0" max="100" step="5" value="' + Math.round(z[k] * 100) + '">' + (note ? '<span class="note">' + note + '</span>' : '') + '</li>';
+  const tog = (k, name, note, inv) => { const v = inv ? !z[k] : !!z[k]; return '<li><div class="lab"><span id="l-' + k + '">' + name + '</span><button class="tog" type="button" role="switch" aria-labelledby="l-' + k + '" aria-checked="' + v + '" data-k="' + k + '"' + (inv ? ' data-inv="1"' : '') + '></button></div>' + (note ? '<span class="note">' + note + '</span>' : '') + '</li>'; };
+  q.innerHTML = '<header><button class="x" type="button" id="gback" aria-label="Back">‹</button><h1><small>THE ORACLE\'S</small>Settings</h1></header>'
+    + '<h2>Sound</h2><ul class="setl">' + tog('muted', 'Sound', 'The iPhone silent switch also silences the game.', true)
+    + slider('master', 'Master volume') + slider('sfx', 'Effects', 'Wings, laurels, thunder and crashes.') + slider('ambience', 'Ambience', 'Wind, birds, rain and fire.') + '</ul>'
+    + '<h2>Flight</h2><ul class="setl">' + tog('pbMarker', 'Personal best marker', 'Shows your best under the score, and marks the moment you beat it.')
+    + tog('haptics', 'Vibration', canBuzz ? 'A short buzz for laurels, milestones and crashes.' : 'This browser cannot vibrate. It will work in the App Store version.') + '</ul>'
+    + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
+    + tog('reducedParticles', 'Reduced particles', 'Less rain, dust and trail.') + '</ul>'
+    + '<p class="ver">Amphora Flight · version 1.0</p>';
+  $('title').hidden = true; $('settings').hidden = false; $('gback').focus({ preventScroll: true });
+};
+const closeSettings = () => { saveSettings(); $('settings').hidden = true; $('title').hidden = false; $('tset').focus({ preventScroll: true }); };
+$('tset').addEventListener('click', () => { openSettings(); $('settings').scrollTop = 0; snd('stone'); });
+$('settings').addEventListener('click', e => {
+  if (e.target.closest('#gback')) return closeSettings();
+  const t = e.target.closest('.tog'); if (!t) return;
+  const z = SET(), k = t.dataset.k, inv = !!t.dataset.inv; z[k] = !z[k];
+  t.setAttribute('aria-checked', String(inv ? !z[k] : z[k])); saveSettings();
+  if (k === 'muted') { AU.unlock(); soundUI(); $('settings').querySelectorAll('.setl li').forEach(li => { if (li.querySelector('input')) li.classList.toggle('off', z.muted); }); }
+  if (k === 'haptics' && z.haptics) buzz(30);
+  snd('tap');
+});
+let setTone = 0;
+$('settings').addEventListener('input', e => {
+  const r = e.target.closest('input[type=range]'); if (!r) return;
+  const z = SET(), k = r.dataset.k; z[k] = +r.value / 100; $('v-' + k).textContent = pct(z[k]); AU.unlock(); applyAudio();
+  const n = performance.now(); if (k !== 'ambience' && n - setTone > 180) { setTone = n; snd('laurel'); }   // hear the change; the ambience is already playing
+});
+$('settings').addEventListener('change', e => { if (e.target.closest('input[type=range]')) saveSettings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];
