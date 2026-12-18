@@ -98,6 +98,10 @@ This is the V1.0 web build for the owner's review. **The App Store wrapper has n
 
 ## Waiting for the owner
 
+The release gates (local iPhone build, upload to Apple, App Review) and the open items are tracked in the
+release checklist at the top of `APP_STORE.md`. The local iPhone build waits for the owner's go-ahead. Any upload
+to Apple waits for a separate approval.
+
 1. **A contact email** for `privacy.html`: done, amphoraflight@gmail.com.
 2. **Sound licences:**
    - match the ESM, PM and GMA files against the ZapSplat Premium download records (APP_STORE.md, section 9);

@@ -11,6 +11,36 @@ here, and the owner asked to review before the first build. Nothing in this file
   verified. The sound licences (section 9) are also still to be matched against your ZapSplat Premium download
   records.
 
+## Release checklist and approval gates
+
+Each gate needs the owner's own go-ahead. An approval for one gate does not cover the next.
+
+| Gate | Status | What it allows |
+|---|---|---|
+| **A. Local iPhone build** | **Paused: waiting for the owner's go-ahead** | A Debug build from Xcode onto the owner's own iPhone. It uses the StoreKit test prices in `ios/App/AmphoraFlight.storekit` and Google's demo adverts. Nothing is sent to Apple, and no real money or real adverts are involved. |
+| **B. Upload to Apple** (archive, App Store Connect, TestFlight) | **Not approved: needs a separate go-ahead**, after gate A | Archive and upload of build 1.0 (1). Never done on the strength of gate A. |
+| **C. Submit for App Review** | Not approved | Only once every item below is done. |
+
+**Gate A, when approved, does only this:**
+1. `npm install`, `npm run ios:sync`, and open `ios/App/App.xcodeproj` (Xcode 26 or later, iOS 26 SDK).
+2. Set the scheme's StoreKit Configuration to `AmphoraFlight.storekit` (Run, then Options). Keep the test prices.
+3. Leave `js/config.js` at `testing: true` with Google's demo IDs.
+4. Build and run on the owner's iPhone (signing team 4DMUMF3F7P), then report what works and any errors.
+
+It does not archive, upload, create products in App Store Connect, or change prices or advert IDs. It needs the
+owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud session alone.
+
+**Open items to clear before gate C** (the build can be tested on an iPhone and through TestFlight without them):
+
+| Item | Status | Where it's recorded |
+|---|---|---|
+| Final prices for the four laurel packs and Remove Adverts | Open (test prices: £0.99 / £2.49 / £4.99 / £9.99 / £2.99) | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
+| App Review contact email | Open | Section 5 |
+| Live AdMob: account verified, real app and ad unit IDs, consent message, G rating, full SKAdNetwork list, `app-ads.txt` | Open (demo adverts until then) | Section 3 |
+| Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | Open | Section 9, `audio/README.md` |
+| App Privacy answers, once AdMob and the leaderboard setup are final | Provisional | Section 6 |
+| SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
+
 ## 1. The app's identity (set in the project)
 
 | Setting | Value | Where |
@@ -215,7 +245,7 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
 5. Build and run on a simulator, then on your iPhone. The StoreKit plugin's first compile happens here: tell
    me any error.
 
-**Upload:**
+**Upload (gate B: only after the owner's separate approval):**
 6. Product, then Archive, then Distribute App, then App Store Connect. This needs your Apple Account.
 
 **In App Store Connect:**
