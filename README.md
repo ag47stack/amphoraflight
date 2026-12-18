@@ -55,8 +55,9 @@ Node with no dependencies, keeping scores in one JSON file on a Fly.io volume (`
 `/data`). It keeps a top list for each Daily Flight and one for all time, one entry per name, and
 only accepts requests from the game's own site (`ALLOWED_ORIGINS`).
 
-- `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10
-- `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`
+- `GET /scores?period=day|week|all&day=YYYYMMDD&offset=0&limit=25&me=Name`: a page of the board, its total and your place
+- `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10 (older copies of the game)
+- `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`: answers `{ok, kept, best, rank}`; `kept` means that name already has a higher score. One score per name every 1.5 seconds from one address.
 
 It runs on Fly.io as the app `amphoraflight` (https://amphoraflight.fly.dev): one small machine in London with `node:22-alpine`, the script mounted at `/app/server.mjs` and a 1 GB volume at `/data`. It sleeps when idle and wakes on the first request. The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
 goes when it is back online.

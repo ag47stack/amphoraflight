@@ -29,14 +29,16 @@ const save = () => {
 // Keep a few friendly guards: short plain names, a sane score, a slow-down per address.
 const cleanName = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const recent = new Map();
-const tooFast = ip => { const now = Date.now(), last = recent.get(ip) || 0; recent.set(ip, now); if (recent.size > 5000) recent.clear(); return now - last < 3000; };
+// per address and name, so friends on the same Wi-Fi can each send a score
+const tooFast = key => { const now = Date.now(), last = recent.get(key) || 0; recent.set(key, now); if (recent.size > 5000) recent.clear(); return now - last < 1500; };
 
 const add = (board, entry) => {
   const list = db.boards[board] || [];
   const mine = list.find(e => e.name.toLowerCase() === entry.name.toLowerCase());
-  if (mine) { if (entry.score <= mine.score) return; Object.assign(mine, entry); } else list.push(entry);
+  if (mine) { if (entry.score <= mine.score) return mine.score; Object.assign(mine, entry); } else list.push(entry);
   list.sort((a, b) => b.score - a.score || a.at - b.at);
   db.boards[board] = list.slice(0, KEEP);
+  return entry.score;
 };
 // ISO week for a YYYYMMDD day, e.g. 20261218 -> 2026W51
 const weekOf = day => { const y = +day.slice(0, 4), m = +day.slice(4, 6), d = +day.slice(6, 8); const t = new Date(Date.UTC(y, m - 1, d)); const wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd); const y1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + 'W' + String(Math.ceil(((t - y1) / 864e5 + 1) / 7)).padStart(2, '0'); };
@@ -48,6 +50,9 @@ const prune = () => {
   const key = +dayStr(Date.now() - 40 * 864e5), wk = weekOf(dayStr(Date.now() - 70 * 864e5));
   for (const b of Object.keys(db.boards)) { if (b.startsWith('daily-') && +b.slice(6) < key) delete db.boards[b]; if (b.startsWith('week-') && b.slice(5) < wk) delete db.boards[b]; }
 };
+
+// Weekly boards started after some daily scores were already in: build each from its days, once.
+if (!db.weeksBuilt) { for (const b of Object.keys(db.boards)) if (b.startsWith('daily-')) for (const e of db.boards[b]) add('week-' + weekOf(b.slice(6)), { ...e }); db.weeksBuilt = true; save(); }
 
 const send = (res, code, body, origin) => {
   res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' });
@@ -83,11 +88,12 @@ http.createServer((req, res) => {
     const name = cleanName(d.name), score = Math.floor(+d.score), day = String(d.day || '');
     if (!name || !(score >= 0 && score <= MAX_SCORE)) return send(res, 400, { error: 'bad score' }, origin);
     const ip = String(req.headers['fly-client-ip'] || req.socket.remoteAddress);
-    if (tooFast(ip)) return send(res, 429, { error: 'slow down' }, origin);
+    if (tooFast(ip + '|' + name.toLowerCase())) return send(res, 429, { error: 'slow down' }, origin);
     const entry = { name, score, at: Date.now() };
     if (dayOk(day)) { add('daily-' + day, { ...entry }); add('week-' + weekOf(day), { ...entry }); }
-    add('all', { ...entry });
+    const best = add('all', { ...entry });
     prune(); save();
-    send(res, 200, { ok: true }, origin);
+    // kept: this name already has a higher score, which stands
+    send(res, 200, { ok: true, kept: best > score, best, rank: db.boards.all.findIndex(e => e.name.toLowerCase() === name.toLowerCase()) + 1 }, origin);
   });
 }).listen(PORT, () => console.log('leaderboard on', PORT));
