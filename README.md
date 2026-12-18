@@ -15,17 +15,17 @@ Difficulty builds in six milestones, each announced in gold under the score for 
 | --- | --- | --- |
 | 50 | Divine Winds | Speed eases up 5% over 4 seconds; wind streaks |
 | 100 | Narrow Passage | New column gaps are 7.5% smaller |
-| 200 | Zeus's Wrath | A storm rolls in over 6 seconds: clouds, rain, soft lightning and thunder (scenery only) |
-| 300 | Shifting Gates | 1 in 4 column pairs drifts gently up and down (1 in 3 from 400, 1 in 2 from 500) |
-| 400 | Wrath of the Gods | A meteor every 10 to 15 points, a faint dotted path and a glowing ember show where it comes from 2.2 s ahead; it crosses in the open air between columns |
-| 500 | Immortality | The storm parts, golden Olympus, a beam of light, and a white and gold Pegasus; unlocks the Immortal skin |
+| 150 | Zeus's Wrath | A storm rolls in over 6 seconds: clouds, rain, soft lightning and thunder (scenery only) |
+| 200 | Shifting Gates | 1 in 4 column pairs drifts gently up and down (1 in 3 from 250, 1 in 2 from 300) |
+| 250 | Rain of Fire | A meteor every 10 to 15 points, a faint dotted path and a glowing ember show where it comes from 2.2 s ahead; it crosses in the open air between columns |
+| 300 | Immortality | The storm parts, golden Olympus, a beam of light, and a white and gold Pegasus; unlocks the Immortal skin |
 
 Gravity, flap strength and the hitbox never change. Columns are never placed higher than Pegasus can
 climb to in time. Everything resets when a run starts. All thresholds and tuning values are in `CFG` at
 the top of the script in `index.html`.
 
 **Developer test mode:** tap "A tale from the vase" on the title screen five times quickly (or open the
-game with `?dev`) to start a run at 49, 99, 199, 299, 399 or 499. Test runs never save scores, go on the
+game with `?dev`) to start a run at 49, 99, 149, 199, 249 or 299. Test runs never save scores, go on the
 leaderboard or unlock the skin.
 
 **Sound and music** are made in the browser (Web Audio), so they work offline. Sound and Music can be

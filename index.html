@@ -132,23 +132,23 @@ const CFG = {
   milestones: [
     { at: 50, name: 'Divine Winds' },
     { at: 100, name: 'Narrow Passage' },
-    { at: 200, name: "Zeus's Wrath" },
-    { at: 300, name: 'Shifting Gates' },
-    { at: 400, name: 'Wrath of the Gods' },
-    { at: 500, name: 'Immortality' },
+    { at: 150, name: "Zeus's Wrath" },
+    { at: 200, name: 'Shifting Gates' },
+    { at: 250, name: 'Rain of Fire' },
+    { at: 300, name: 'Immortality' },
   ],
   // The game's original curve, unchanged: faster and narrower until about 30 points.
   base: { speed: 150, speedPerPoint: 3, speedMax: 235, gap: 172, gapPerPoint: 1.4, gapMin: 132, spacing: 220 },
   physics: { flap: -390, gravity: 1300, maxFall: 590 },
   winds: { speedMul: 1.05, rampSec: 4, particles: 22 },                  // 50
   narrow: { gapMul: 0.925 },                                              // 100: new pillars only
-  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [7, 13], flash: 0.12, thunderDelaySec: [0.4, 1.3] }, // 200
-  gates: { everyByLevel: [0, 0, 0, 0, 4, 3, 2], amp: 26, periodSec: 3.6 }, // 300: 1 in 4 pairs move, 1 in 3 from 400, 1 in 2 from 500
-  meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 400
-  immortal: { partSec: 3, goldSec: 4, transformSec: 1.6, beamSec: 4.5 }, // 500
+  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [7, 13], flash: 0.12, thunderDelaySec: [0.4, 1.3] }, // 150
+  gates: { everyByLevel: [0, 0, 0, 0, 4, 3, 2], amp: 26, periodSec: 3.6 }, // 200: 1 in 4 pairs move, 1 in 3 from 250, 1 in 2 from 300
+  meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 250
+  immortal: { partSec: 3, goldSec: 4, transformSec: 1.6, beamSec: 4.5 }, // 300
   fair: { climbPerSec: 240, margin: 30 },   // the next gap is never higher than Pegasus can climb in time
   announce: { sec: 2.5, fadeSec: 0.5 },
-  devScores: [49, 99, 199, 299, 399, 499],
+  devScores: [49, 99, 149, 199, 249, 299],
   music: { bpm: { calm: 88, storm: 96, gold: 100 }, root: 50, prog: [0, 6, 5, 4], arp: [0, 2, 4, 7, 4, 2, 4, 2],
     scales: { calm: [0, 2, 3, 5, 7, 9, 10], storm: [0, 1, 3, 5, 7, 8, 10], gold: [0, 2, 4, 6, 7, 9, 11] }, vol: 0.45 },
 };
@@ -391,7 +391,7 @@ const enter = (L, instant) => {
   if (L === 6) fanfare(); else { chime(); if (L === 1) gust(); if (L === 3) thunder(.8); }
 };
 
-const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise again?'], [15, 'Heroic flying. Rise again?'], [30, 'The Muses will sing of this.'], [50, 'The winds of Olympus bore you far.'], [200, 'You braved the wrath of Zeus.'], [400, 'Not even falling stars could stop you for long.'], [500, 'Immortal. The gods salute you.']];
+const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise again?'], [15, 'Heroic flying. Rise again?'], [30, 'The Muses will sing of this.'], [50, 'The winds of Olympus bore you far.'], [150, 'You braved the wrath of Zeus.'], [250, 'Not even falling stars could stop you for long.'], [300, 'Immortal. The gods salute you.']];
 const die = () => {
   mode = 'over'; overAt = performance.now(); shake = 1; tone(110, .35, 'sawtooth', .03);
   if (meteor && meteor.live) { boom(); for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
