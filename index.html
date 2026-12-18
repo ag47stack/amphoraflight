@@ -70,6 +70,24 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
+#treasury,#tdetail{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#treasury[hidden],#tdetail[hidden]{display:none}#tdetail{z-index:19}
+.tq{padding:16px 16px 28px}.tq header{position:relative;text-align:center;padding:8px 44px 4px}.tq h1{margin:0;font:800 23px/1.1 Cinzel,serif;color:var(--ink)}.tq h1 small{display:block;font:600 11px Cinzel,serif;letter-spacing:.34em;color:var(--gold);margin-bottom:4px}
+.tq .rank{margin:8px 0 0;font:600 14px Cinzel,serif;color:var(--gold)}.tq .tot{height:6px;border-radius:3px;background:#3a2516;margin:8px auto 0;max-width:240px;overflow:hidden}.tq .tot i{display:block;height:100%;background:linear-gradient(90deg,#c18b2c,#f2c24f)}
+.tq .x,.dq .x{position:absolute;top:2px;left:0;margin:0;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#150d08e6;border:1px solid var(--clay);color:var(--ink);font:800 18px Cinzel,serif;box-shadow:none}
+.tq h2{margin:22px 0 0;font:700 15px Cinzel,serif;letter-spacing:.14em;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #c8642e66;padding-bottom:4px}.tq h2 span{font-size:12px;color:var(--gold);letter-spacing:.06em}.tq .blurb{margin:4px 0 10px;font-size:13px;color:#c9b38a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.alc{margin:0;padding:0;min-height:0;background:none;border:0;box-shadow:none;border-radius:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;cursor:pointer}.alc:active{transform:translateY(1px);box-shadow:none}
+.niche{width:88px;height:98px;border-radius:44px 44px 6px 6px;background:linear-gradient(#3a2516,#24150c);box-shadow:inset 0 0 0 2px #c8642e88,inset 0 8px 16px #0008;display:grid;place-items:center;position:relative}.alc.got .niche{background:linear-gradient(#efe7d8,#cfc4b0 70%,#b7ab95);box-shadow:inset 0 0 0 2px #e8b04a,inset 0 0 0 4px #8a5a14,inset 0 8px 16px #0005}
+.niche::after{content:'';position:absolute;left:-5px;right:-5px;bottom:-5px;height:8px;border-radius:2px;background:linear-gradient(#7a4a2a,#3a2516)}.alc.got .niche::after{background:linear-gradient(#e8b04a,#8a5a14)}.niche canvas,.alcbig canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.niche canvas{filter:drop-shadow(0 4px 5px #0007)}
+.alc .nm{margin-top:9px;font:600 11.5px/1.2 Cinzel,serif;text-align:center;color:#c9b38a;min-height:2.4em}.alc.got .nm{color:var(--ink)}.alc .pb{width:70px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:2px}.alc .pb i{display:block;height:100%;background:#c18b2c}
+.dq{position:relative;padding:18px 20px 28px}.dq .x{top:12px;left:auto;right:12px;z-index:2}.dq .alcbig{margin:4px auto 0;width:196px;height:216px;border-radius:98px 98px 10px 10px;background:linear-gradient(#3a2516,#24150c);box-shadow:inset 0 0 0 3px #c8642e88,inset 0 10px 24px #0008;display:grid;place-items:center;position:relative}.dq .alcbig.got{background:linear-gradient(#efe7d8,#cfc4b0 70%,#b7ab95);box-shadow:inset 0 0 0 3px #e8b04a,inset 0 0 0 5px #8a5a14,inset 0 10px 24px #0005}
+.dq .alcbig::after{content:'';position:absolute;left:-8px;right:-8px;bottom:-8px;height:12px;border-radius:3px;background:linear-gradient(#e8b04a,#8a5a14)}.dq .alcbig canvas{filter:drop-shadow(0 6px 8px #0007)}
+.dq .kick{margin:20px 0 2px;text-align:center;font:600 11px Cinzel,serif;letter-spacing:.24em;color:var(--gold)}.dq h2{margin:0;text-align:center;font:800 25px/1.12 Cinzel,serif;color:var(--ink)}.dq .art{margin:4px 0 0;text-align:center;color:var(--gold);font:600 16px Cinzel,serif}
+.dq .gk{margin:6px 0 0;text-align:center;color:#c9b38a;font-size:15px}.dq .gk b{font:400 19px Georgia,'Times New Roman',serif;color:var(--ink);margin-right:6px}
+.dq .keyl{height:10px;margin:14px auto;width:150px;background:repeating-linear-gradient(90deg,var(--gold) 0 2px,transparent 2px 10px),linear-gradient(var(--gold),var(--gold)) top/100% 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom/100% 2px no-repeat;opacity:.7}
+.dq .req{border:1px solid #c8642e88;border-radius:10px;padding:10px 12px;text-align:center}.dq .req p{margin:0;color:#e3cfa6}.dq .bar{height:6px;border-radius:3px;background:#3a2516;margin:8px 0 4px;overflow:hidden}.dq .bar i{display:block;height:100%;background:linear-gradient(90deg,#c18b2c,#f2c24f)}.dq .req small{color:#c9b38a;font-size:13px;display:block}
+.dq h3{margin:18px 0 4px;font:700 12px Cinzel,serif;letter-spacing:.2em;color:var(--gold)}.dq .sec p{margin:0;color:#e3cfa6;text-align:left}.dq .quote{margin:14px 0 0;text-align:center;color:var(--ink);font:600 15px/1.4 Cinzel,serif}
+.dq .fact{margin-top:18px;border-left:3px solid var(--gold);padding:8px 12px;background:#e8b04a14;border-radius:0 10px 10px 0}.dq .fact h3{margin:0 0 4px}.dq .fact p{margin:0;color:#e3cfa6}
+.dq a.more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;min-height:48px;border-radius:999px;border:2px solid var(--clay);color:var(--ink);text-decoration:none;font:800 16px Cinzel,serif}.dq .note{margin:6px 0 0;text-align:center;color:#c9b38a;font-size:12px}
 #story{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2a140a,#150d08 70%);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}#story[hidden]{display:none}
 #story .sl{margin:0 0 16px;font:400 21px/1.4 'Cinzel Decorative',Cinzel,serif;letter-spacing:.02em;text-shadow:0 1px 0 #000;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}#story .sl.on{opacity:1;transform:none}#story .sl.gold{color:var(--gold);font:700 23px/1.3 'Cinzel Decorative',Cinzel,serif;letter-spacing:.03em;margin-top:8px;text-shadow:0 0 18px #e8b04a55}
 #story .how{margin:18px 0 0;font:15px/1.45 Marcellus,serif;color:#c9b38a;opacity:0;transition:opacity 1s}#story .how.on{opacity:1}#stap{margin-top:22px;font:700 16px Cinzel,serif;letter-spacing:.3em;color:var(--gold);opacity:0;transition:opacity .8s}#stap.on{opacity:1;animation:glow2 2.2s ease-in-out infinite}
@@ -96,11 +114,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <button id="play" type="button">Play</button>
       <p id="tday"></p>
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
+      <div class="row"><button id="ttreas" type="button" class="alt">The Treasury of Delphi</button></div>
       <div class="row small"><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button><button id="tskin" type="button" class="alt" hidden></button></div>
       <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
       <p id="tbest"></p>
     </div>
   </div>
+  <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
+  <div id="tdetail" hidden role="dialog" aria-label="Artefact"><div class="dq" id="dq"></div></div>
   <div id="story" hidden role="dialog" aria-label="The story">
     <button id="sskip" type="button" class="alt">Skip</button>
     <div class="key" aria-hidden="true"></div>
@@ -282,7 +303,7 @@ const start = (m = run, devScore) => {
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -816,6 +837,64 @@ const storyTap = () => { if (!story) return; AU.unlock(); if ($('stap').classLis
 $('story').addEventListener('click', e => { if (e.target.closest('#sskip')) return; storyTap(); });
 $('sskip').addEventListener('click', e => { e.stopPropagation(); endStory(false); });
 $('thow').addEventListener('click', () => showStory());
+
+// ---- the Treasury of Delphi: every artefact, sealed until earned ----
+const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const artCache = {};
+// each painting is drawn once, then copied (drawing all 31 every time would be slow on a phone)
+const artCanvas = (id, size, look) => {
+  const k = id + ':' + size + ':' + look, src = artCache[k] || (artCache[k] = AmphoraArtefacts.canvas(id, size, look));
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.style.cssText = src.style.cssText; c.getContext('2d').drawImage(src, 0, 0); return c;
+};
+const blankSave = () => PR.newSave();
+const openTreasury = () => {
+  const s = SV() || blankSave(), n = PR.unlockedCount(s), rank = PR.rankOf(s), next = AMPHORA_DATA.RANKS.find(r => r.at > n);
+  const q = $('tq'); q.innerHTML = '<header><button class="x" type="button" id="tback" aria-label="Back">‹</button><h1><small>THE TREASURY OF</small>Delphi</h1>'
+    + '<p class="rank">' + esc(rank.name) + ' · ' + n + ' of ' + ACH.length + ' artefacts</p><div class="tot"><i style="width:' + Math.round(100 * n / ACH.length) + '%"></i></div>'
+    + (next ? '<p class="blurb" style="text-align:center;margin-top:6px">' + (next.at - n) + ' more to become ' + esc(next.name) + '</p>' : '') + '</header>';
+  for (const cat of AMPHORA_DATA.CATEGORIES) {
+    const list = ACH.filter(a => a.cat === cat.id), got = list.filter(a => s.ach[a.id]).length;
+    q.insertAdjacentHTML('beforeend', '<h2>' + esc(cat.name) + '<span>' + got + ' / ' + list.length + '</span></h2><p class="blurb">' + esc(cat.blurb) + '</p>');
+    const g = document.createElement('div'); g.className = 'grid';
+    for (const a of list) {
+      const v = PR.display(s, a), b = document.createElement('button'); b.type = 'button'; b.className = 'alc' + (v.unlocked ? ' got' : ''); b.dataset.id = a.id;
+      b.setAttribute('aria-label', v.unlocked ? v.artefact + ', ' + v.name : v.name);
+      const ni = document.createElement('div'); ni.className = 'niche'; ni.append(artCanvas(a.id, 70, v.look)); b.append(ni);
+      b.insertAdjacentHTML('beforeend', '<span class="nm">' + esc(v.unlocked ? v.artefact : v.look === 'secret' ? '?' : 'Sealed') + '</span>'
+        + (!v.unlocked && v.progress && v.progress.cur > 0 ? '<span class="pb"><i style="width:' + Math.round(100 * v.progress.cur / v.progress.goal) + '%"></i></span>' : ''));
+      g.append(b);
+    }
+    q.append(g);
+  }
+  $('title').hidden = true; $('treasury').hidden = false; $('treasury').scrollTop = 0; snd('stone');
+  $('tback').focus({ preventScroll: true });
+};
+const closeTreasury = () => { $('tdetail').hidden = true; $('treasury').hidden = true; $('title').hidden = false; $('ttreas').focus({ preventScroll: true }); };
+const openArtefact = id => {
+  lastArt = id;
+  const s = SV() || blankSave(), a = ACH.find(x => x.id === id), v = PR.display(s, a), cat = AMPHORA_DATA.CATEGORIES.find(c => c.id === a.cat), pr = v.progress;
+  const date = v.at ? new Date(v.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const d = $('dq');
+  d.innerHTML = '<button class="x" type="button" id="dback" aria-label="Close">×</button><div class="alcbig' + (v.unlocked ? ' got' : '') + '"></div>'
+    + '<p class="kick">' + esc(cat.name.toUpperCase()) + (a.history && v.unlocked ? ' · HISTORY' : '') + '</p><h2>' + esc(v.name) + '</h2>'
+    + (v.unlocked ? '<p class="art">' + esc(v.artefact) + '</p><p class="gk"><b lang="grc">' + esc(a.greek) + '</b>say ' + esc(a.say) + '</p>' : '')
+    + '<div class="keyl"></div><div class="req"><p>' + esc(v.req) + '</p>'
+    + (pr && !v.unlocked ? '<div class="bar"><i style="width:' + Math.round(100 * pr.cur / pr.goal) + '%"></i></div><small>' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + '</small>' : '')
+    + (v.unlocked ? '<small style="margin-top:4px">' + (v.retro ? 'Recognised from your earlier flights, ' : 'Discovered ') + date + '</small>' : '') + '</div>'
+    + (v.unlocked ? (v.quote ? '<p class="quote">“' + esc(v.quote) + '”</p>' : '')
+      + '<div class="sec"><h3>' + (a.history ? 'THE HISTORY' : 'THE MYTH') + '</h3><p>' + esc(v.lore) + '</p></div>'
+      + '<div class="sec"><h3>IN THE GAME</h3><p>' + esc(v.link) + '</p></div>'
+      + '<div class="sec"><h3>WHERE THE STORY COMES FROM</h3><p>' + esc(a.source) + '</p></div>'
+      + '<div class="fact"><h3>DID YOU KNOW?</h3><p>' + esc(a.fact) + '</p></div>'
+      + '<a class="more" href="' + esc(a.more) + '" target="_blank" rel="noopener">Read the full story ↗</a><p class="note">Opens Wikipedia in your browser. Needs signal.</p>' : '');
+  d.querySelector('.alcbig').append(artCanvas(id, 168, v.look));
+  $('tdetail').hidden = false; $('tdetail').scrollTop = 0; snd(v.unlocked ? 'gold' : 'stone'); $('dback').focus({ preventScroll: true });
+};
+$('ttreas').addEventListener('click', openTreasury);
+$('treasury').addEventListener('click', e => { if (e.target.closest('#tback')) return closeTreasury(); const b = e.target.closest('.alc'); if (b) openArtefact(b.dataset.id); });
+let lastArt = '';
+$('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
 if (SV() && !SV().introSeen && !/[?&#](dev|diag)\b/.test(location.search + location.hash)) showStory();
 
 const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
@@ -839,7 +918,7 @@ $('tsound').addEventListener('click', () => setSound(SET().muted));
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
 $('mute').addEventListener('click', () => setSound(SET().muted));
 // a soft stone tap on every menu button
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); snd(b.id === 'back' || b.id === 'menu' ? 'back' : 'tap'); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.id === 'ttreas') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' ? 'back' : 'tap'); } });
 const skinUI = () => { const u = skinUnlocked(); $('tskin').hidden = !u; $('tskin').textContent = skinChosen() ? 'Immortal' : 'Classic'; $('tskin').setAttribute('aria-label', 'Pegasus skin: ' + $('tskin').textContent); };
 $('tskin').addEventListener('click', () => { ls.set('amphora.skin', skinChosen() ? 'classic' : 'immortal'); skinUI(); if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; });
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
