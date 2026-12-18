@@ -3,7 +3,8 @@
 //   GET  /scores?period=all|week|day&day=20261218&offset=0&limit=25&me=Name
 //        -> { top: [{rank,name,score}], total, me: {rank,score}|null }   (limit up to 100)
 //   GET  /scores?board=daily-20261218 | board=all   -> top 10 (older clients)
-//   POST /scores {name, score, day}     -> adds to that day's board, that week's board and all time
+//   POST /scores {name, score, day}     -> Daily Flights only: adds to that day's board, that week's board and all time
+//        -> { ok, kept, best, rank } for that day's board (kept: the name already has a higher score today)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,11 +90,11 @@ http.createServer((req, res) => {
     if (!name || !(score >= 0 && score <= MAX_SCORE)) return send(res, 400, { error: 'bad score' }, origin);
     const ip = String(req.headers['fly-client-ip'] || req.socket.remoteAddress);
     if (tooFast(ip + '|' + name.toLowerCase())) return send(res, 429, { error: 'slow down' }, origin);
-    const entry = { name, score, at: Date.now() };
-    if (dayOk(day)) { add('daily-' + day, { ...entry }); add('week-' + weekOf(day), { ...entry }); }
-    const best = add('all', { ...entry });
+    // Free flights count for the player's own records only; the leaderboard is Daily Flights.
+    if (!dayOk(day)) return send(res, 400, { error: 'daily flights only' }, origin);
+    const entry = { name, score, at: Date.now() }, b = 'daily-' + day;
+    const best = add(b, { ...entry }); add('week-' + weekOf(day), { ...entry }); add('all', { ...entry });
     prune(); save();
-    // kept: this name already has a higher score, which stands
-    send(res, 200, { ok: true, kept: best > score, best, rank: db.boards.all.findIndex(e => e.name.toLowerCase() === name.toLowerCase()) + 1 }, origin);
+    send(res, 200, { ok: true, kept: best > score, best, rank: db.boards[b].findIndex(e => e.name.toLowerCase() === name.toLowerCase()) + 1 }, origin);
   });
 }).listen(PORT, () => console.log('leaderboard on', PORT));

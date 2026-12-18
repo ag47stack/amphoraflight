@@ -10,7 +10,7 @@
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
   // No music: master, effects and environmental ambience (kept quieter than effects by default)
-  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true };
+  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true, autoPost: true };
 
   const newSave = () => ({
     v: SAVE_VERSION,
@@ -31,6 +31,7 @@
     settings: { ...DEFAULT_SETTINGS },
     tutorialDone: false,
     introSeen: false,              // the opening story has been shown once
+    nameAsked: false,              // the first-flight name question has been answered or skipped
     name: '',
     pending: [],                   // leaderboard scores waiting for a connection
     lastFlightId: 0,
@@ -70,6 +71,7 @@
     }
     s.tutorialDone = raw.tutorialDone === true;
     s.introSeen = raw.introSeen === true;
+    s.nameAsked = raw.nameAsked === true;
     if (typeof raw.name === 'string') s.name = raw.name.slice(0, 16);
     if (Array.isArray(raw.pending)) s.pending = raw.pending.filter(p => p && typeof p.score === 'number').slice(-20);
     s.lastFlightId = num(raw.lastFlightId, 0);

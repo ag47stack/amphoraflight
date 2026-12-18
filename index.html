@@ -41,7 +41,7 @@ h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spaci
 #new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
 button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
-.card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 18px 16px}.card p{margin-top:4px}#lbform{display:flex;flex-direction:column;gap:8px;margin-top:14px}#lbform input,#lbform button{width:100%}#lbform[hidden]{display:none}#lbname{flex:1;font:16px Marcellus,Georgia,serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 10px;font-size:13px;box-shadow:none;flex:1;white-space:nowrap}#lbmore{display:block;margin:8px auto 0;min-height:34px;font-size:13px;padding:0 16px}#lbmore[hidden]{display:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
+.card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 18px 16px}.card p{margin-top:4px}#lbform{display:flex;flex-direction:column;gap:8px;margin-top:14px}#lbform input,#lbform button{width:100%}#lbform[hidden]{display:none}#lbname,#ngname,.setl .nm{flex:1;font:16px Marcellus,Georgia,serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible,#ngname:focus-visible,.setl .nm:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 10px;font-size:13px;box-shadow:none;flex:1;white-space:nowrap}#lbmore{display:block;margin:8px auto 0;min-height:34px;font-size:13px;padding:0 16px}#lbmore[hidden]{display:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
@@ -105,6 +105,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .dq h3{margin:18px 0 4px;font:700 12px Cinzel,serif;letter-spacing:.2em;color:var(--gold)}.dq .sec p{margin:0;color:#e3cfa6;text-align:left}.dq .quote{margin:14px 0 0;text-align:center;color:var(--ink);font:600 15px/1.4 Cinzel,serif}
 .dq .fact{margin-top:18px;border-left:3px solid var(--gold);padding:8px 12px;background:#e8b04a14;border-radius:0 10px 10px 0}.dq .fact h3{margin:0 0 4px}.dq .fact p{margin:0;color:#e3cfa6}
 .dq a.more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;min-height:48px;border-radius:999px;border:2px solid var(--clay);color:var(--ink);text-decoration:none;font:800 16px Cinzel,serif}.dq .note{margin:6px 0 0;text-align:center;color:#c9b38a;font-size:12px}
+#namegate{position:absolute;inset:0;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px 26px;text-align:center;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2a140a,#150d08 70%);color:var(--ink)}#namegate[hidden]{display:none}#namegate .key{width:200px;margin-bottom:6px}.ngo{margin:0;font:600 12px Cinzel,serif;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}#ngh{margin:0;font:700 30px/1.1 'Cinzel Decorative',Cinzel,serif;color:var(--ink)}.ngp{margin:4px 0 6px;font-size:16px;line-height:1.4;max-width:300px}#ngform{display:flex;flex-direction:column;gap:10px;width:min(300px,100%)}#ngform input,#ngform button{width:100%}.ngn{margin:2px 0 0;font-size:12.5px;line-height:1.35;color:#c9b38a;max-width:300px}#ngskip{margin-top:4px;min-height:36px;font-size:13px;padding:0 16px}#lbstat{margin:12px 0 0;font-size:14px;color:#e3cfa6}#lbstat b{color:var(--gold)}#lbstat button{margin:6px auto 0;display:block;min-height:30px;font-size:12px;padding:0 12px}#lbstat[hidden]{display:none}
 #story{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2a140a,#150d08 70%);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}#story[hidden]{display:none}
 #story .sl{margin:0 0 16px;font:400 21px/1.4 'Cinzel Decorative',Cinzel,serif;letter-spacing:.02em;text-shadow:0 1px 0 #000;opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.1s ease}#story .sl.on{opacity:1;transform:none}#story .sl.gold{color:var(--gold);font:700 23px/1.3 'Cinzel Decorative',Cinzel,serif;letter-spacing:.03em;margin-top:8px;text-shadow:0 0 18px #e8b04a55}
 #story .how{margin:18px 0 0;font:15px/1.45 Marcellus,serif;color:#c9b38a;opacity:0;transition:opacity 1s}#story .how.on{opacity:1}#stap{margin-top:22px;font:700 16px Cinzel,serif;letter-spacing:.3em;color:var(--gold);opacity:0;transition:opacity .8s}#stap.on{opacity:1;animation:glow2 2.2s ease-in-out infinite}
@@ -149,6 +150,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <div id="records" hidden role="dialog" aria-label="Flight Records"><div class="tq" id="rq"></div></div>
   <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
   <div id="tdetail" hidden role="dialog" aria-label="Artefact"><div class="dq" id="dq"></div></div>
+  <div id="namegate" hidden role="dialog" aria-labelledby="ngh">
+    <div class="key" aria-hidden="true"></div>
+    <p class="ngo">Before you fly</p>
+    <h1 id="ngh">Who Rides Pegasus?</h1>
+    <p class="ngp">Your name goes on the Pantheon, the leaderboard, beside your best Daily Flights.</p>
+    <form id="ngform" autocomplete="off"><input id="ngname" maxlength="16" placeholder="Your rider's name" aria-label="Your name for the leaderboard" enterkeyhint="go" autocapitalize="words"><button id="ngok" type="submit">Continue</button></form>
+    <p class="ngn">Other players will see this name. Use a nickname, not your full name. You can change it in Settings.</p>
+    <button id="ngskip" type="button" class="alt">Fly without a name</button>
+  </div>
   <div id="story" hidden role="dialog" aria-label="The story">
     <button id="sskip" type="button" class="alt">Skip</button>
     <div class="key" aria-hidden="true"></div>
@@ -172,6 +182,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <div id="new" hidden>A New Record Worthy of Olympus</div>
       <div id="arts" hidden></div>
       <div id="unlock" hidden>Immortal Pegasus unlocked. Equip it in The Stables.</div>
+      <p id="lbstat" hidden></p>
       <form id="lbform" hidden autocomplete="off">
         <input id="lbname" name="lbname" maxlength="16" placeholder="Type your name" aria-label="Your name for the leaderboard" enterkeyhint="send">
         <button id="lbsend" type="submit">Add to leaderboard</button>
@@ -336,7 +347,7 @@ const start = (m = run, devScore) => {
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -454,9 +465,10 @@ const die = cause => {
   let res = null;
   if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
   showArts(res);
-  lbOffer(); if (dev) $('lbform').hidden = true;
+  lbOffer(); if (dev || run !== 'daily') $('lbform').hidden = true;
+  if (!dev && run === 'daily' && score >= 1 && riderName() && SET().autoPost) { $('lbform').hidden = true; autoPost(riderName()); }
   const left = SV() ? PR.dailyLeft(SV()) : 3;
-  $('daily').textContent = (run === 'daily' ? 'Fly Daily again' : 'Daily Flight') + (left ? ' (' + left + ' left)' : ': flown today');
+  $('daily').textContent = (run === 'daily' ? 'Daily again' : 'Daily Flight') + (left ? ' · ' + left + ' left' : ' · flown today');
   $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
   $('daily').className = run === 'daily' ? '' : 'alt'; $('free').className = run === 'free' ? '' : 'alt';
   info(); skinUI();
@@ -816,7 +828,7 @@ const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 // Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
 const LB = 'https://amphoraflight.fly.dev';
 let tab = 'day', sent = null, shown = 0;
-const lbOffer = () => { const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
+const lbOffer = () => { $('lbstat').hidden = true; const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
 const PERIOD = { day: 'Today', week: 'This week', all: 'All time' };
 // Send waiting scores. Returns { done, last } where last is the server's answer for the newest score sent.
 let flushing = null;
@@ -855,23 +867,32 @@ const showBoard = async (more) => {
     $('lbmore').hidden = shown >= total;
     const mine = d.me && !top.some(e => e.name.toLowerCase() === me) && d.me.rank > shown;
     note.textContent = !shown ? (tab === 'day' ? 'No scores yet today. Be the first.' : tab === 'week' ? 'No scores yet this week. Be the first.' : 'No scores yet. Be the first.')
-      : (tab === 'day' ? 'Daily Flight #' + today().n : tab === 'week' ? 'Best Daily Flights this week' : 'Best scores ever') + ' · ' + total + (total === 1 ? ' player' : ' players')
+      : (tab === 'day' ? 'Daily Flight #' + today().n : tab === 'week' ? 'Best Daily Flights this week' : 'Best Daily Flights ever') + ' · ' + total + (total === 1 ? ' player' : ' players')
         + (mine ? ' · your place: ' + d.me.rank + ' (' + d.me.score + ')' : '');
   } catch (e) { if (!more) list.replaceChildren(); note.textContent = navigator.onLine === false ? 'Connect to the internet to view the Pantheon.' : 'The leaderboard is not reachable right now.'; }
+};
+const autoPost = async name => {
+  const st = $('lbstat'), sc = score; st.hidden = false; st.textContent = 'Sending to the leaderboard…'; sent = sc;
+  const q = ls.get('amphora.queue', []); q.push({ name, score: sc, day: String(today().key) }); ls.set('amphora.queue', q.slice(-20));
+  const r = await flush(); if (mode !== 'over' || score !== sc) return;
+  const nm = '<b>' + esc(name) + '</b>', rk = r.last && r.last.rank ? ' · <b>#' + r.last.rank + '</b> today' : '';
+  st.innerHTML = !r.done ? 'Saved. It goes to the leaderboard when you are back online.'
+    : r.last && r.last.kept ? nm + "'s best today, " + r.last.best + ', stays on the leaderboard' + rk : 'On the leaderboard as ' + nm + rk;
+  tab = 'day'; showBoard();
 };
 $('lbform').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('lbname').value.replace(/\s+/g, ' ').trim().slice(0, 16);
   if (!name) { $('lbname').focus(); return; }
   if (sent === score) return;
-  ls.set('amphora.name', name); sent = score; $('lbname').blur();
+  setRider(name); sent = score; $('lbname').blur();
   const q = ls.get('amphora.queue', []); q.push({ name, score, day: run === 'daily' ? String(today().key) : '' }); ls.set('amphora.queue', q.slice(-20));
   $('lbsend').disabled = true; $('lbsend').textContent = 'Sending…';
   const r = await flush();
   $('lbsend').textContent = !r.done ? (r.why === 'offline' ? 'Saved, sends when online' : r.why === 'busy' ? 'Saved, sending in a moment' : 'Saved, will send later')
-    : r.last && r.last.kept ? name + "'s best of " + r.last.best + ' stands' : 'Added';
+    : r.last && r.last.kept ? name + "'s best today, " + r.last.best + ', stands' : 'Added';
   if (!r.done) { sent = null; $('lbsend').disabled = false; }
-  tab = run === 'daily' ? 'day' : 'all'; showBoard();
+  tab = 'day'; showBoard();
 });
 for (const k of Object.keys(PERIOD)) $('tab' + k).addEventListener('click', () => { if (tab !== k) { tab = k; showBoard(); } });
 $('lbmore').addEventListener('click', () => showBoard(true));
@@ -893,10 +914,10 @@ const storyStep = () => {
     st.tm = setTimeout(storyStep, st.i === 5 ? 1100 : st.i === 6 ? 700 : 2100);
   } else $('stap').classList.add('on');
 };
-const showStory = () => {
+const showStory = first => {
   const b = $('story'); b.hidden = false; b.classList.remove('flash'); $('stap').classList.remove('on');
   const lines = [...b.querySelectorAll('.sl'), b.querySelector('.how')]; lines.forEach(x => x.classList.remove('on'));
-  story = { i: 0, lines, tm: setTimeout(() => storyStep(), 500) };
+  story = { i: 0, lines, first: !!first, tm: setTimeout(() => storyStep(), 500) };
 };
 const endStory = fly => {
   if (!story) return; clearTimeout(story.tm); story = null; $('story').hidden = true;
@@ -905,8 +926,24 @@ const endStory = fly => {
 };
 const storyTap = () => { if (!story) return; AU.unlock(); if ($('stap').classList.contains('on')) endStory(true); else storyStep(); };
 $('story').addEventListener('click', e => { if (e.target.closest('#sskip')) return; storyTap(); });
-$('sskip').addEventListener('click', e => { e.stopPropagation(); endStory(false); });
+$('sskip').addEventListener('click', e => { e.stopPropagation(); endStory(!!(story && story.first)); });   // on the first Play, Skip goes straight to the flight
 $('thow').addEventListener('click', () => showStory());
+
+// ---- first Play: name your rider, then the story, then the first Daily Flight ----
+const testURL = /[?&#](dev|diag)\b/.test(location.search + location.hash);
+const riderName = () => ls.get('amphora.name', '');
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+const setRider = n => { n = cleanName(n); if (n) ls.set('amphora.name', n); else { try { localStorage.removeItem('amphora.name'); } catch (e) {} } const sv = SV(); if (sv) { sv.name = n; sv.nameAsked = true; try { AmphoraSave.persist(); } catch (e) {} } return n; };
+const beginDaily = () => {
+  const sv = SV();
+  if (sv && !testURL && !sv.nameAsked && !riderName()) return showNameGate();
+  if (sv && !testURL && !sv.introSeen) return showStory(true);
+  start('daily');
+};
+const showNameGate = () => { $('namegate').hidden = false; $('title').hidden = true; $('ngname').value = ''; setTimeout(() => $('ngname').focus({ preventScroll: true }), 60); snd('stone'); };
+const leaveNameGate = () => { $('namegate').hidden = true; $('ngname').blur(); beginDaily(); };
+$('ngform').addEventListener('submit', e => { e.preventDefault(); const n = cleanName($('ngname').value); if (!n) { $('ngname').focus(); return; } setRider(n); snd('gold'); leaveNameGate(); });
+$('ngskip').addEventListener('click', () => { setRider(''); leaveNameGate(); });
 
 // ---- the Treasury of Delphi: every artefact, sealed until earned ----
 const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
@@ -965,10 +1002,9 @@ $('treasury').addEventListener('click', e => { if (e.target.closest('#tback')) r
 let lastArt = '';
 $('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
-if (SV() && !SV().introSeen && !/[?&#](dev|diag)\b/.test(location.search + location.hash)) showStory();
 
 const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
-$('play').addEventListener('click', () => start('daily'));
+$('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', toMenu);
 $('back').addEventListener('click', toMenu);
@@ -1117,6 +1153,8 @@ const openSettings = () => {
   q.innerHTML = '<header><button class="x" type="button" id="gback" aria-label="Back">‹</button><h1><small>THE ORACLE\'S</small>Settings</h1></header>'
     + '<h2>Sound</h2><ul class="setl">' + tog('muted', 'Sound', 'The iPhone silent switch also silences the game.', true)
     + slider('master', 'Master volume') + slider('sfx', 'Effects', 'Wings, laurels, thunder and crashes.') + slider('ambience', 'Ambience', 'Wind, birds, rain and fire.') + '</ul>'
+    + '<h2>Leaderboard</h2><ul class="setl"><li><label class="lab" for="s-name">Rider\'s name</label><input class="nm" id="s-name" maxlength="16" autocomplete="off" placeholder="No name: scores stay on this phone" value="' + esc(riderName()) + '" style="width:100%;margin-top:8px"><span class="note">Shown on the leaderboard. Use a nickname, not your full name.</span></li>'
+    + tog('autoPost', 'Send Daily Flight scores automatically', 'Free flights count for your records and artefacts, never the leaderboard.') + '</ul>'
     + '<h2>Flight</h2><ul class="setl">' + tog('pbMarker', 'Personal best marker', 'Shows your best under the score, and marks the moment you beat it.')
     + tog('haptics', 'Vibration', canBuzz ? 'A short buzz for laurels, milestones and crashes.' : 'This browser cannot vibrate. It will work in the App Store version.') + '</ul>'
     + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
@@ -1141,7 +1179,7 @@ $('settings').addEventListener('input', e => {
   const z = SET(), k = r.dataset.k; z[k] = +r.value / 100; $('v-' + k).textContent = pct(z[k]); AU.unlock(); applyAudio();
   const n = performance.now(); if (k !== 'ambience' && n - setTone > 180) { setTone = n; snd('laurel'); }   // hear the change; the ambience is already playing
 });
-$('settings').addEventListener('change', e => { if (e.target.closest('input[type=range]')) saveSettings(); });
+$('settings').addEventListener('change', e => { if (e.target.closest('input[type=range]')) saveSettings(); if (e.target.id === 's-name') { e.target.value = setRider(e.target.value); snd('tap'); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });
 // ---- Daily Flight limit: three a day; in the App Store version an advert gives one more (two at most) ----
 const untilMidnight = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), sec = Math.max(60, (m - n) / 1000), h = Math.floor(sec / 3600), mi = Math.ceil(sec % 3600 / 60);

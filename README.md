@@ -57,7 +57,7 @@ only accepts requests from the game's own site (`ALLOWED_ORIGINS`).
 
 - `GET /scores?period=day|week|all&day=YYYYMMDD&offset=0&limit=25&me=Name`: a page of the board, its total and your place
 - `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10 (older copies of the game)
-- `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`: answers `{ok, kept, best, rank}`; `kept` means that name already has a higher score. One score per name every 1.5 seconds from one address.
+- `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`: Daily Flights only (a score without a valid day is refused). Answers `{ok, kept, best, rank}` for that day's board; `kept` means that name already has a higher score today. One score per name every 1.5 seconds from one address.
 
 It runs on Fly.io as the app `amphoraflight` (https://amphoraflight.fly.dev): one small machine in London with `node:22-alpine`, the script mounted at `/app/server.mjs` and a 1 GB volume at `/data`. It sleeps when idle and wakes on the first request. The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
 goes when it is back online.
