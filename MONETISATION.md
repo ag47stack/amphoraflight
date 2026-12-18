@@ -31,14 +31,15 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
    - £9.99 for 4,500.
 2. **Rewarded advert on the game-over screen:** "Watch an advert to double this flight's laurels".
 3. **Optional daily rewarded advert** for +25 laurels.
-4. **Earned colours are never for sale:** Obsidian, Celestial, Immortal and Aether.
-5. **Bought and advert laurels go only to the spendable balance.** They never count towards lifetime
+5. **Rewarded advert for one more Daily Flight.** The Daily Flight allows 3 attempts a day (live now). When they're used up, an advert adds one more, at most two a day. `AmphoraAdverts` in `js/services.js` is the hook; on the web it never grants anything.
+5. **Earned colours are never for sale:** Obsidian, Celestial, Immortal and Aether.
+6. **Bought and advert laurels go only to the spendable balance.** They never count towards lifetime
    laurels, the laurel awards (Plutus' Fortune and the 5,000-laurel award) or ranks.
-6. **Full-screen adverts, kept gentle:**
+7. **Full-screen adverts, kept gentle:**
    - none in a player's first 5 flights;
    - at most one every 3 game overs and every 3 minutes;
    - never during a flight, or right after a new record, an artefact or an unlock.
-7. **A one-off "remove adverts" purchase.**
+8. **A one-off "remove adverts" purchase.**
 
 ## To decide before building
 
