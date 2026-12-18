@@ -70,6 +70,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
+.stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
 .stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
@@ -962,7 +963,7 @@ const skinPreview = (z, w, h) => {
 };
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
-  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Earn new colours with your points and deeds.</p></header>';
+  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Buy colours with the laurels you gather in flight; the rarest are earned only by deeds.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend</p></header>';
   const g = document.createElement('div'); g.className = 'stalls';
   for (const z of AMPHORA_DATA.SKINS) {
     const own = s.skins.owned[z.id] !== undefined, pr = PR.skinProgress(s, z), b = document.createElement('button');
@@ -971,7 +972,8 @@ const openStables = () => {
     const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(z, 120, 78)); b.append(pv);
     b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(z.name) + '</span><span class="sd">' + esc(own ? z.desc : z.req) + '</span>'
       + (z.id === eq ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
-        : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + '</span>' : '<span class="st lock">Locked</span>'));
+        : z.kind === 'price' && s.laurels.balance >= z.cost ? '<span class="st buy">Buy · ' + n0(z.cost) + ' laurels</span>'
+        : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + (z.kind === 'price' ? ' laurels' : '') + '</span>' : '<span class="st lock">Locked</span>'));
     g.append(b);
   }
   q.append(g);
@@ -983,6 +985,15 @@ $('stables').addEventListener('click', e => {
   if (e.target.closest('#sback')) return closeStables();
   const b = e.target.closest('.stall'); if (!b) return;
   const s = SV(), id = b.dataset.id;
+  const z = AMPHORA_DATA.SKINS.find(k => k.id === id);
+  if (s && z && z.kind === 'price' && s.skins.owned[id] === undefined && s.laurels.balance >= z.cost) {
+    // two taps to buy, so a colour is never bought by accident
+    const st = b.querySelector('.st.buy');
+    if (b.dataset.confirm !== '1') { $('stables').querySelectorAll('.stall[data-confirm="1"]').forEach(o => { o.dataset.confirm = ''; const t = o.querySelector('.st.buy'); if (t) t.textContent = t.dataset.label; });
+      b.dataset.confirm = '1'; st.dataset.label = st.textContent; st.textContent = 'Tap again to buy'; snd('tap'); return; }
+    if (PR.buySkin(s, id)) { s.skins.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} skinUI(); snd('skin'); const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; }
+    return;
+  }
   if (!s || s.skins.owned[id] === undefined) { snd('stone'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
   if (s.skins.equipped !== id) { s.skins.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} skinUI(); snd('gold'); const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; }
 });
@@ -1026,7 +1037,7 @@ const openRecords = () => {
   const li = (k, v, dim) => '<li' + (dim ? ' class="dim"' : '') + '><span>' + k + '</span><b>' + v + '</b></li>';
   h += '<h2>In the sky</h2><ul class="rlist">' + li('Points scored', n0(st.points)) + li('Average score', st.flights ? n0(st.points / st.flights) : '0') + li('Time in the sky', fmtDur(st.time)) + li('Longest flight', fmtDur(st.longest))
     + li('Columns passed', n0(st.pillars)) + (st.gates ? li('Gates passed', n0(st.gates)) : '') + (st.meteors ? li('Meteors survived', n0(st.meteors)) : '') + '</ul>';
-  h += '<h2>Laurels</h2><ul class="rlist">' + li('Laurels gathered', n0(s.laurels.lifetime)) + li('Most in one flight', n0(st.maxLaurels)) + li('Longest unbroken run', n0(st.bestStreak)) + '</ul>';
+  h += '<h2>Laurels</h2><ul class="rlist">' + li('Laurels gathered', n0(s.laurels.lifetime)) + li('Laurels to spend', n0(s.laurels.balance)) + li('Most in one flight', n0(st.maxLaurels)) + li('Longest unbroken run', n0(st.bestStreak)) + '</ul>';
   // A milestone's name stays hidden until you have reached it.
   h += '<h2>Milestones</h2><ul class="rlist">' + CFG.milestones.map((m, i) => st.milestones[i] ? li(m.at + ' · ' + esc(m.name), st.milestones[i] === 1 ? 'once' : n0(st.milestones[i]) + ' times') : li(m.at + ' · Not yet reached', '', true)).join('') + '</ul>';
   h += '<h2>The Treasury</h2><ul class="rlist">' + li('Artefacts discovered', PR.unlockedCount(s) + ' of ' + ACH.length) + li('Pegasus colours', Object.keys(s.skins.owned).length + ' of ' + AMPHORA_DATA.SKINS.length) + '</ul>';

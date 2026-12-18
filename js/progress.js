@@ -165,6 +165,7 @@
   const skinMet = (s, k) => {
     switch (k.kind) {
       case 'free': return true;
+      case 'price': return false;   // bought with laurels in The Stables, never unlocked
       case 'lifePoints': return s.stats.points >= k.goal;
       case 'immortal': return s.best >= 300 || !!s.ach.immortality;
       case 'aether': return STANDARD.every(id => s.ach[id]);
@@ -172,6 +173,7 @@
     }
   };
   const skinProgress = (s, k) => {
+    if (k.kind === 'price') return { cur: Math.min(k.cost, s.laurels.balance), goal: k.cost };
     if (k.kind === 'lifePoints') return { cur: Math.min(k.goal, s.stats.points), goal: k.goal };
     if (k.kind === 'immortal') return { cur: Math.min(300, s.best), goal: 300 };
     if (k.kind === 'aether') return { cur: STANDARD.filter(id => s.ach[id]).length, goal: STANDARD.length };
@@ -181,6 +183,13 @@
     const out = [];
     for (const k of D.SKINS) if (s.skins.owned[k.id] === undefined && skinMet(s, k)) { s.skins.owned[k.id] = now; out.push(k.id); }
     return out;
+  };
+
+  // Buy a colour with laurels. Spends only the balance; lifetime laurels (and anything earned from them) stay.
+  const buySkin = (s, id, now = Date.now()) => {
+    const k = D.SKINS.find(z => z.id === id);
+    if (!k || k.kind !== 'price' || s.skins.owned[id] !== undefined || s.laurels.balance < k.cost) return false;
+    s.laurels.balance -= k.cost; s.skins.owned[id] = now; return true;
   };
 
   // Everything that does not need a flight (Narcissus, retrospective unlocks, skins). Returns {ach, skins, rankUp}.
@@ -246,7 +255,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

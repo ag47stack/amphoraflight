@@ -114,8 +114,17 @@ test('all 31 achievements give the Eternal rank, with a rank-up reported', () =>
   const s = P.newSave(); for (const a of D.ACHIEVEMENTS.slice(0, 30)) s.ach[a.id] = { at: 1 }; P.reconcile(s);
   s.ach[D.ACHIEVEMENTS[30].id] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
 });
-test('skins unlock at 500/1500/3000/5000/10000 lifetime points', () => {
-  for (const [id, goal] of [['midnight', 500], ['crimson', 1500], ['ocean', 3000], ['obsidian', 5000], ['celestial', 10000]]) {
+test('Midnight, Crimson and Ocean are bought with laurels and never unlock by themselves', () => {
+  for (const [id, cost] of [['midnight', 100], ['crimson', 250], ['ocean', 500]]) {
+    const s = P.newSave(); s.stats.points = 1e6; s.laurels = { balance: cost - 1, lifetime: 5000 }; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
+    assert.equal(P.buySkin(s, id), false, id); assert.equal(s.laurels.balance, cost - 1);
+    s.laurels.balance = cost + 7; assert.equal(P.buySkin(s, id), true, id); assert.ok(s.skins.owned[id] !== undefined); assert.equal(s.laurels.balance, 7); assert.equal(s.laurels.lifetime, 5000);
+    assert.equal(P.buySkin(s, id), false, 'no second purchase'); assert.equal(s.laurels.balance, 7);
+  }
+  const s = P.newSave(); s.laurels.balance = 9999; for (const id of ['obsidian', 'celestial', 'immortal', 'aether', 'classic', 'nope']) assert.equal(P.buySkin(s, id), false, id);
+});
+test('Obsidian and Celestial unlock at 5000/10000 lifetime points', () => {
+  for (const [id, goal] of [['obsidian', 5000], ['celestial', 10000]]) {
     const s = P.newSave(); s.stats.points = goal - 1; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
     s.stats.points = goal; P.reconcile(s); assert.ok(s.skins.owned[id] !== undefined, id);
   }
