@@ -22,3 +22,16 @@ Doric columns, take the laurel wreaths (+2) and beat your best score.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: app name and icons for the Home Screen
 - `cinzel.woff2`: the Cinzel font, under the SIL Open Font License (`CINZEL-OFL.txt`)
 - `icon.html`, `render-icons.js`: redraw the icons from the game's own pegasus (`node render-icons.js`, needs Playwright)
+
+## Leaderboard
+
+Players add a score with just a name (no account). `server/server.mjs` is the score server: plain
+Node with no dependencies, keeping scores in one JSON file on a Fly.io volume (`DATA_DIR`, default
+`/data`). It keeps a top list for each Daily Flight and one for all time, one entry per name, and
+only accepts requests from the game's own site (`ALLOWED_ORIGINS`).
+
+- `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10
+- `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`
+
+The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
+goes when it is back online.

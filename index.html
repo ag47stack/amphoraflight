@@ -36,6 +36,7 @@ h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spaci
 #new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
 button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
+.card{max-height:calc(100% - 8px);overflow-y:auto}#lbform{display:flex;gap:8px;margin-top:14px}#lbform[hidden]{display:none}#lbname{flex:1;font:16px system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 14px;font-size:14px;box-shadow:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#150d08;border-radius:999px;padding:8px 16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
@@ -56,12 +57,21 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
         <div><small id="bestlabel">Best</small><b id="best2">0</b></div>
       </div>
       <div id="new" hidden>A new record, worthy of Olympus</div>
+      <form id="lbform" hidden autocomplete="off">
+        <input id="lbname" name="lbname" maxlength="16" placeholder="Your name" aria-label="Your name for the leaderboard" enterkeyhint="send">
+        <button id="lbsend" type="submit">Add to leaderboard</button>
+      </form>
       <div class="btns">
         <button id="share" type="button" hidden>Share score</button>
         <button id="daily" type="button">Daily Flight</button>
         <button id="free" type="button" class="alt">Free flight</button>
       </div>
       <p class="keys" id="info"></p>
+      <section id="lb" hidden aria-label="Leaderboard">
+        <div class="tabs"><button type="button" id="tabday">Today</button><button type="button" id="taball" class="alt">All time</button></div>
+        <ol id="lblist"></ol>
+        <p id="lbnote"></p>
+      </section>
     </div>
   </div>
 </main>
@@ -131,6 +141,7 @@ const die = () => {
   $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, score) : best;
   $('new').hidden = !(run === 'daily' ? newDay : isNew) || !score;
   $('share').hidden = false;
+  lbOffer();
   $('daily').textContent = run === 'daily' ? 'Fly Daily again' : 'Daily Flight';
   $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
   $('daily').className = run === 'daily' ? '' : 'alt'; $('free').className = run === 'free' ? '' : 'alt';
@@ -297,6 +308,50 @@ const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' 
 info();
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
+
+// Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
+const LB = 'https://amphoraflight-scores.fly.dev';
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let tab = 'day', sent = null;
+const lbOffer = () => { const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
+const flush = async () => {
+  const q = ls.get('amphora.queue', []);
+  while (q.length) {
+    try { const r = await fetch(LB + '/scores', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q[0]) }); if (!r.ok && r.status !== 400) break; } catch (e) { break; }
+    q.shift(); ls.set('amphora.queue', q);
+  }
+  return q.length === 0;
+};
+const showBoard = async () => {
+  if (!LB) return;
+  $('lb').hidden = false;
+  $('tabday').className = tab === 'day' ? '' : 'alt'; $('taball').className = tab === 'all' ? '' : 'alt';
+  const list = $('lblist'), note = $('lbnote'), board = tab === 'day' ? 'daily-' + today().key : 'all';
+  note.textContent = 'Loading…';
+  try {
+    const r = await fetch(LB + '/scores?board=' + board, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const { top } = await r.json(), me = ls.get('amphora.name', '').toLowerCase();
+    list.replaceChildren(...top.map((e, i) => { const li = document.createElement('li'); const a = document.createElement('span'); a.className = 'n'; a.textContent = (i + 1) + '. ' + e.name; const b = document.createElement('span'); b.textContent = e.score; li.append(a, b); if (e.name.toLowerCase() === me) li.className = 'me'; return li; }));
+    note.textContent = top.length ? (tab === 'day' ? 'Daily Flight #' + today().n : 'Best scores ever') : (tab === 'day' ? 'No scores yet today. Be the first.' : 'No scores yet. Be the first.');
+  } catch (e) { list.replaceChildren(); note.textContent = navigator.onLine === false ? 'The leaderboard needs signal. Your game works offline.' : 'The leaderboard is not reachable right now.'; }
+};
+$('lbform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('lbname').value.replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (!name) { $('lbname').focus(); return; }
+  if (sent === score) return;
+  ls.set('amphora.name', name); sent = score;
+  const q = ls.get('amphora.queue', []); q.push({ name, score, day: run === 'daily' ? String(today().key) : '' }); ls.set('amphora.queue', q.slice(-20));
+  $('lbsend').disabled = true; $('lbsend').textContent = 'Sending…';
+  const ok = await flush();
+  $('lbsend').textContent = ok ? 'Added' : 'Saved, sends when online';
+  tab = run === 'daily' ? 'day' : 'all'; showBoard();
+});
+$('tabday').addEventListener('click', () => { tab = 'day'; showBoard(); });
+$('taball').addEventListener('click', () => { tab = 'all'; showBoard(); });
+addEventListener('online', () => flush().then(showBoard));
+flush().finally(showBoard);
 const share = async () => {
   const d = today(), pts = score + (score === 1 ? ' point' : ' points');
   const text = run === 'daily' ? 'Amphora Flight · Daily #' + d.n + ' (' + d.label + ')\n' + pts + ' \u{1F3DB}\uFE0F Beat that: ' + URL_
@@ -305,11 +360,11 @@ const share = async () => {
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it in your chat'); } catch (e) { toast('Could not copy on this device'); }
 };
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('button')) { e.preventDefault(); press(); } });
+$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('button,input,form,section')) { e.preventDefault(); press(); } });
 $('daily').addEventListener('click', () => start('daily'));
 $('free').addEventListener('click', () => start('free'));
 $('share').addEventListener('click', share);
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
