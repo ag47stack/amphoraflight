@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="1024" height="1024"></canvas><script>
+const W=360,H=640;let t=0.673,mode='ready',flapT=0;const peg={x:0,y:0,vy:-120};
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const BLACK = '#150d08', CLAY = '#c8642e', CREAM = '#f4e4c1';
+const meander = (y, h, off) => {
+  cx.fillStyle = BLACK; cx.fillRect(0, y, W, h);
+  cx.strokeStyle = CLAY; cx.lineWidth = 2.5; cx.lineCap = 'square';
+  const u = 24, m = (h - 16) / 2;
+  for (let x = -off - u; x < W + u; x += u) {
+    const a = y + m, b = y + h - m;
+    cx.beginPath(); cx.moveTo(x, b); cx.lineTo(x, a); cx.lineTo(x + 18, a); cx.lineTo(x + 18, b - 2); cx.lineTo(x + 6, b - 2); cx.lineTo(x + 6, a + 6); cx.lineTo(x + 12, a + 6); cx.lineTo(x + 12, b - 8); cx.stroke();
+    cx.beginPath(); cx.moveTo(x, b); cx.lineTo(x + u, b); cx.stroke();
+  }
+  cx.fillStyle = CLAY; cx.fillRect(0, y + 3, W, 1.5); cx.fillRect(0, y + h - 4.5, W, 1.5);
+};
+
+const pegasus = () => {
+  const tilt = Math.max(-.45, Math.min(.7, peg.vy / 800));
+  cx.save(); cx.translate(peg.x, peg.y); cx.rotate(tilt);
+  const flapA = mode === 'over' ? .6 : flapT > 0 ? .9 - 1.5 * flapT : .5 + Math.sin(t * 7) * .45;
+  const gal = Math.sin(t * (mode === 'play' ? 11 : 5));
+  cx.fillStyle = BLACK; cx.strokeStyle = BLACK; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  // far wing
+  const wing = (a, sc) => {
+    cx.save(); cx.translate(-1, -5); cx.rotate(-a); cx.scale(sc, sc);
+    cx.fillStyle = BLACK; cx.beginPath(); cx.moveTo(4, 0);
+    cx.quadraticCurveTo(0, -18, -10, -38);
+    [[-16, -32], [-20, -25], [-22, -17], [-21, -10], [-17, -4], [-10, 0]].forEach(([px, py], i, arr) => { const [qx, qy] = i ? arr[i - 1] : [-10, -38]; cx.quadraticCurveTo((qx + px) / 2 - 4, (qy + py) / 2 - 1, px, py); });
+    cx.closePath(); cx.fill();
+    cx.strokeStyle = CLAY; cx.lineWidth = 1;
+    [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { cx.beginPath(); cx.moveTo(a1, b1); cx.lineTo(a2, b2); cx.stroke(); });
+    cx.beginPath(); cx.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); cx.stroke();
+    cx.restore();
+  };
+  wing(flapA - .35, .85);
+  // tail
+  cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-14, -1); cx.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); cx.stroke();
+  cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-15, 0); cx.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); cx.stroke();
+  // legs, galloping
+  cx.lineWidth = 3;
+  const leg = (hx, hy, k, back) => { const s = back ? -1 : 1, sw = gal * (k ? -1 : 1); cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + s * (6 + sw * 2), hy + 7); cx.lineTo(hx + s * (10 + sw * 3), hy + 6 - sw * 2); cx.stroke(); };
+  leg(10, 6, 0, false); leg(7, 7, 1, false); leg(-10, 5, 0, true); leg(-7, 7, 1, true);
+  // body
+  cx.beginPath(); cx.ellipse(0, 1, 15, 8, 0, 0, 7); cx.fill();
+  // neck and head
+  cx.beginPath(); cx.moveTo(7, -4); cx.quadraticCurveTo(11, -16, 17, -21); cx.lineTo(23, -16); cx.quadraticCurveTo(16, -6, 14, 4); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.ellipse(21, -19, 6.5, 4, .5, 0, 7); cx.fill();
+  cx.beginPath(); cx.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); cx.fill();
+  cx.beginPath(); cx.moveTo(17, -22); cx.lineTo(18, -28); cx.lineTo(21, -22); cx.fill();
+  // incised detail: mane, eye, bridle, chest
+  cx.strokeStyle = CLAY; cx.lineWidth = 1;
+  for (let k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(9 + k * 2.2, -6 - k * 3.4); cx.lineTo(12 + k * 2.2, -8 - k * 3.4); cx.stroke(); }
+  cx.beginPath(); cx.moveTo(-8, -4); cx.quadraticCurveTo(0, -1, 8, -4); cx.stroke();
+  cx.beginPath(); cx.arc(-9, 2, 4, -.8, .9); cx.stroke();
+  cx.fillStyle = mode === 'over' ? CLAY : CREAM; cx.beginPath(); cx.arc(21.5, -20, 1.5, 0, 7); cx.fill();
+  // near wing
+  wing(flapA, 1);
+  cx.restore();
+};
+
+
+const g=cx.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#d47a42');g.addColorStop(1,'#b2571f');cx.fillStyle=g;cx.fillRect(0,0,1024,1024);
+cx.save();cx.translate(600,330);cx.fillStyle='#b4552299';for(let k=0;k<16;k++){cx.rotate(Math.PI/8);cx.beginPath();cx.moveTo(-14,-150);cx.lineTo(0,-235-(k%2)*35);cx.lineTo(14,-150);cx.fill();}cx.beginPath();cx.arc(0,0,135,0,7);cx.fill();cx.restore();
+cx.save();cx.scale(1024/360,1024/360);meander(360-58,58,0);cx.restore();
+cx.save();cx.translate(470,520);cx.scale(10.5,10.5);peg.x=0;peg.y=0;pegasus();cx.restore();
+</script></body></html>

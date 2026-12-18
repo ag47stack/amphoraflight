@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Amphora Flight</title>
+<meta name="description" content="Amphora Flight is a one-button arcade game in the style of an ancient Greek black-figure vase: tap, click or press space to beat the wings of a winged horse flying between Doric columns over a terracotta sky. Each gap passed scores a point, laurel wreaths give a bonus, and the best score is remembered on this device. It is a tap-to-fly endless side-scroller with a Greek key border, temples on the hills and a setting sun.">
+<meta name="theme-color" content="#150d08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amphora">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Cinzel;font-weight:600 800;font-display:swap;src:url(cinzel.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#150d08;--ink:#f4e4c1;--clay:#c8642e;--gold:#e8b04a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{position:relative;height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw}
+canvas{display:block;width:100%;height:100%;border-radius:14px;background:var(--clay);cursor:pointer;touch-action:none}
+#hud{position:absolute;top:30px;left:0;right:0;text-align:center;pointer-events:none}
+#score{font:800 52px/1 Cinzel,serif;color:#150d08}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
+#panel[hidden]{display:none}
+.card{background:#150d08f0;border:2px solid var(--clay);border-radius:16px;padding:24px 22px;text-align:center;width:min(310px,100%)}
+h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spacing:.02em}
+.card p{margin:6px 0 0;color:#e3cfa6}
+.nums{display:flex;gap:12px;justify-content:center;margin:16px 0 4px}
+.nums[hidden]{display:none}
+.nums div{border:1px solid #c8642e88;border-radius:10px;padding:8px 16px;min-width:96px}
+.nums b{display:block;font:800 32px/1.1 Cinzel,serif;color:var(--ink)}
+.nums small{color:#c9b38a;font-size:14px}
+#new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
+button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.keys{font-size:14px;color:#c9b38a}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="game" aria-label="Amphora Flight game area"></canvas>
+  <div id="hud"><div id="score" aria-live="polite">0</div></div>
+  <div id="panel">
+    <div class="card">
+      <h1 id="ptitle">Amphora Flight</h1>
+      <p id="psub">Beat your wings to rise. Fly between the columns and take the laurels.</p>
+      <div class="nums" id="nums" hidden>
+        <div><small>Score</small><b id="last">0</b></div>
+        <div><small>Best</small><b id="best2">0</b></div>
+      </div>
+      <div id="new" hidden>A new record, worthy of Olympus</div>
+      <button id="go" type="button">Take flight</button>
+      <p class="keys">Best: <span id="best">0</span> · space or tap to flap</p>
+    </div>
+  </div>
+</main>
+<script>
+{
+const W = 360, H = 640, BAND = 58, TOPB = 20;
+const BLACK = '#150d08', CLAY = '#c8642e', CREAM = '#f4e4c1';
+const cv = document.getElementById('game'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 3), r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); };
+const ro = new ResizeObserver(fit); ro.observe(cv);
+
+let best = 0;
+try { best = +localStorage.getItem('skyhoof.best') || 0; } catch (e) {}
+const saveBest = () => { try { localStorage.setItem('skyhoof.best', best); } catch (e) {} };
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
+const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
+
+let mode = 'ready', peg, cols, wreaths, dust, pops, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0;
+const reset = () => { peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; wreaths = []; dust = []; pops = []; score = 0; speed = 150; nextIn = .6; $('score').textContent = '0'; };
+reset();
+
+let actx;
+const tone = (f = 440, d = .12, type = 'triangle', vol = .05) => {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * 1.25, n + d);
+    g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d + .1);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(n + d + .12);
+  } catch (e) {}
+};
+
+const start = () => { reset(); mode = 'play'; $('panel').hidden = true; flap(); };
+const flap = () => { peg.vy = -390; flapT = 1; tone(330, .06, 'triangle', .035); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
+const press = () => { if (mode === 'play') flap(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+
+const addCol = () => {
+  const gap = Math.max(132, 172 - score * 1.4);
+  const top = TOPB + 70 + Math.random() * (H - BAND - TOPB - 160 - gap);
+  cols.push({ x: W + 10, w: 50, top, gap, passed: false });
+  if (Math.random() < .5) wreaths.push({ x: W + 10 + 25, y: top + gap / 2 + rnd(-gap / 4, gap / 4), got: false });
+};
+
+const hitRect = (rx, ry, rw, rh) => { const nx = Math.max(rx, Math.min(peg.x, rx + rw)), ny = Math.max(ry, Math.min(peg.y, ry + rh)); return (peg.x - nx) ** 2 + (peg.y - ny) ** 2 < (peg.r - 2) ** 2; };
+const hit = c => hitRect(c.x - 7, -60, c.w + 14, c.top + 60) || hitRect(c.x - 7, c.top + c.gap, c.w + 14, H);
+
+const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise again?'], [15, 'Heroic flying. Rise again?'], [30, 'The Muses will sing of this.']];
+const die = () => {
+  mode = 'over'; overAt = performance.now(); shake = 1; tone(110, .35, 'sawtooth', .03);
+  const isNew = score > best; if (isNew) { best = score; saveBest(); }
+  $('ptitle').textContent = 'Fallen';
+  $('psub').textContent = LINES.filter(l => score >= l[0]).pop()[1];
+  $('nums').hidden = false; $('last').textContent = score; $('best2').textContent = best;
+  $('new').hidden = !isNew || !score; $('go').textContent = 'Fly again'; $('best').textContent = best;
+  setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('go').focus({ preventScroll: true }); } }, 380);
+};
+
+const step = dt => {
+  t += dt; flapT = Math.max(0, flapT - dt * 4); shake = Math.max(0, shake - dt * 3);
+  const v = mode === 'play' ? speed : 30;
+  hills.forEach(m => { m.x -= v * .1 * dt; if (m.x < -m.w) m.x += 650; });
+  birds.forEach(b => { b.x -= (v * .3 + 10) * dt; if (b.x < -20) { b.x = W + rnd(20, 200); b.y = rnd(80, 260); } });
+  bandX = (bandX + v * dt) % 24;
+  dust.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 2; });
+  pops.forEach(p => { p.y -= 40 * dt; p.l -= dt * 1.4; });
+  dust = dust.filter(s => s.l > 0); pops = pops.filter(p => p.l > 0);
+  if (mode === 'ready') { peg.y = H / 2 - 40 + Math.sin(t * 2.6) * 12; peg.vy = Math.cos(t * 2.6) * 40; return; }
+  if (mode === 'over') { if (peg.y < H - BAND + 30) { peg.vy = Math.min(peg.vy + 1500 * dt, 650); peg.y += peg.vy * dt; } return; }
+  peg.vy = Math.min(peg.vy + 1300 * dt, 590); peg.y += peg.vy * dt;
+  nextIn -= dt; if (nextIn <= 0) { addCol(); nextIn = 220 / speed; }
+  for (const c of cols) {
+    c.x -= speed * dt;
+    if (!c.passed && c.x + c.w < peg.x - peg.r) { c.passed = true; score++; $('score').textContent = score; speed = Math.min(235, 150 + score * 3); tone(523, .07, 'sine', .03); }
+    if (hit(c)) return die();
+  }
+  for (const g of wreaths) {
+    g.x -= speed * dt;
+    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; score += 2; $('score').textContent = score; pops.push({ x: g.x, y: g.y, l: 1 }); tone(784, .14, 'triangle', .05); }
+  }
+  cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
+  if (peg.y + peg.r > H - BAND) return die();
+  if (peg.y - peg.r < TOPB) { peg.y = TOPB + peg.r; peg.vy = 0; }
+};
+
+// ---- drawing: black figure on terracotta ----
+const meander = (y, h, off) => {
+  cx.fillStyle = BLACK; cx.fillRect(0, y, W, h);
+  cx.strokeStyle = CLAY; cx.lineWidth = 2.5; cx.lineCap = 'square';
+  const u = 24, m = (h - 16) / 2;
+  for (let x = -off - u; x < W + u; x += u) {
+    const a = y + m, b = y + h - m;
+    cx.beginPath(); cx.moveTo(x, b); cx.lineTo(x, a); cx.lineTo(x + 18, a); cx.lineTo(x + 18, b - 2); cx.lineTo(x + 6, b - 2); cx.lineTo(x + 6, a + 6); cx.lineTo(x + 12, a + 6); cx.lineTo(x + 12, b - 8); cx.stroke();
+    cx.beginPath(); cx.moveTo(x, b); cx.lineTo(x + u, b); cx.stroke();
+  }
+  cx.fillStyle = CLAY; cx.fillRect(0, y + 3, W, 1.5); cx.fillRect(0, y + h - 4.5, W, 1.5);
+};
+
+const sky = () => {
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d47a42'); g.addColorStop(.7, '#c8642e'); g.addColorStop(1, '#a9501f');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // Helios: a plain disc with rays, painted in a darker slip
+  cx.save(); cx.translate(270, 190); cx.fillStyle = '#b4552299';
+  for (let k = 0; k < 16; k++) { cx.rotate(Math.PI / 8); cx.beginPath(); cx.moveTo(-5, -52); cx.lineTo(0, -82 - (k % 2) * 12); cx.lineTo(5, -52); cx.fill(); }
+  cx.beginPath(); cx.arc(0, 0, 46, 0, 7); cx.fill(); cx.strokeStyle = '#8f3f16'; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, 38, 0, 7); cx.stroke(); cx.restore();
+  // birds
+  cx.strokeStyle = '#3a1a0b'; cx.lineWidth = 1.8;
+  birds.forEach(b => { const f = Math.sin(t * 6 + b.p) * 3; cx.beginPath(); cx.moveTo(b.x - 7, b.y - f); cx.quadraticCurveTo(b.x - 3, b.y - 4, b.x, b.y); cx.quadraticCurveTo(b.x + 3, b.y - 4, b.x + 7, b.y - f); cx.stroke(); });
+  // hills with temples
+  hills.forEach(m => {
+    const base = H - BAND + 2;
+    cx.fillStyle = '#9a4719'; cx.beginPath(); cx.moveTo(m.x, base); cx.quadraticCurveTo(m.x + m.w / 2, base - m.h * 2, m.x + m.w, base); cx.fill();
+    if (m.temple) {
+      const tx = m.x + m.w / 2 - 22, ty = base - m.h + 2; cx.fillStyle = '#6e2f0f';
+      cx.fillRect(tx, ty - 3, 44, 3); for (let k = 0; k < 6; k++) cx.fillRect(tx + 2 + k * 7.6, ty - 17, 3, 14); cx.fillRect(tx - 1, ty - 20, 46, 3);
+      cx.beginPath(); cx.moveTo(tx - 2, ty - 20); cx.lineTo(tx + 22, ty - 29); cx.lineTo(tx + 46, ty - 20); cx.fill();
+    }
+  });
+};
+
+const column = (x, y, w, h, capAt) => {
+  if (h <= 0) return;
+  cx.fillStyle = BLACK; cx.fillRect(x + 4, y, w - 8, h);
+  cx.strokeStyle = CLAY; cx.lineWidth = 1.2;
+  for (let k = 1; k < 5; k++) { cx.beginPath(); cx.moveTo(x + 4 + k * (w - 8) / 5, y); cx.lineTo(x + 4 + k * (w - 8) / 5, y + h); cx.stroke(); }
+  // Doric capital: echinus and abacus, toward the gap
+  const down = capAt === 'bottom', e = down ? y + h : y;
+  cx.fillStyle = BLACK;
+  cx.beginPath();
+  if (down) { cx.moveTo(x + 4, e - 14); cx.quadraticCurveTo(x - 4, e - 8, x - 6, e - 6); cx.lineTo(x + w + 6, e - 6); cx.quadraticCurveTo(x + w + 4, e - 8, x + w - 4, e - 14); }
+  else { cx.moveTo(x + 4, e + 14); cx.quadraticCurveTo(x - 4, e + 8, x - 6, e + 6); cx.lineTo(x + w + 6, e + 6); cx.quadraticCurveTo(x + w + 4, e + 8, x + w - 4, e + 14); }
+  cx.fill();
+  cx.fillRect(x - 8, down ? e - 6 : e, w + 16, 6);
+  cx.fillStyle = CLAY; cx.fillRect(x - 2, down ? e - 15 : e + 13, w + 4, 1.5);
+};
+
+const wreath = g => {
+  const s = 1 + Math.sin(t * 5) * .06;
+  cx.save(); cx.translate(g.x, g.y); cx.scale(s, s);
+  cx.strokeStyle = BLACK; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, 12, Math.PI * .65, Math.PI * 2.35); cx.stroke();
+  for (let k = 0; k < 9; k++) {
+    const a = Math.PI * .7 + k * Math.PI * 1.6 / 8, side = k < 4.5 ? 1 : -1;
+    cx.save(); cx.rotate(a); cx.translate(12, 0); cx.rotate(side * .9);
+    cx.fillStyle = BLACK; cx.beginPath(); cx.ellipse(0, 0, 6, 2.6, 0, 0, 7); cx.fill();
+    cx.strokeStyle = CLAY; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(-4, 0); cx.lineTo(4, 0); cx.stroke();
+    cx.restore();
+  }
+  cx.restore();
+};
+
+const pegasus = () => {
+  const tilt = Math.max(-.45, Math.min(.7, peg.vy / 800));
+  cx.save(); cx.translate(peg.x, peg.y); cx.rotate(tilt);
+  const flapA = mode === 'over' ? .6 : flapT > 0 ? .9 - 1.5 * flapT : .5 + Math.sin(t * 7) * .45;
+  const gal = Math.sin(t * (mode === 'play' ? 11 : 5));
+  cx.fillStyle = BLACK; cx.strokeStyle = BLACK; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  // far wing
+  const wing = (a, sc) => {
+    cx.save(); cx.translate(-1, -5); cx.rotate(-a); cx.scale(sc, sc);
+    cx.fillStyle = BLACK; cx.beginPath(); cx.moveTo(4, 0);
+    cx.quadraticCurveTo(0, -18, -10, -38);
+    [[-16, -32], [-20, -25], [-22, -17], [-21, -10], [-17, -4], [-10, 0]].forEach(([px, py], i, arr) => { const [qx, qy] = i ? arr[i - 1] : [-10, -38]; cx.quadraticCurveTo((qx + px) / 2 - 4, (qy + py) / 2 - 1, px, py); });
+    cx.closePath(); cx.fill();
+    cx.strokeStyle = CLAY; cx.lineWidth = 1;
+    [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { cx.beginPath(); cx.moveTo(a1, b1); cx.lineTo(a2, b2); cx.stroke(); });
+    cx.beginPath(); cx.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); cx.stroke();
+    cx.restore();
+  };
+  wing(flapA - .35, .85);
+  // tail
+  cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-14, -1); cx.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); cx.stroke();
+  cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-15, 0); cx.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); cx.stroke();
+  // legs, galloping
+  cx.lineWidth = 3;
+  const leg = (hx, hy, k, back) => { const s = back ? -1 : 1, sw = gal * (k ? -1 : 1); cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + s * (6 + sw * 2), hy + 7); cx.lineTo(hx + s * (10 + sw * 3), hy + 6 - sw * 2); cx.stroke(); };
+  leg(10, 6, 0, false); leg(7, 7, 1, false); leg(-10, 5, 0, true); leg(-7, 7, 1, true);
+  // body
+  cx.beginPath(); cx.ellipse(0, 1, 15, 8, 0, 0, 7); cx.fill();
+  // neck and head
+  cx.beginPath(); cx.moveTo(7, -4); cx.quadraticCurveTo(11, -16, 17, -21); cx.lineTo(23, -16); cx.quadraticCurveTo(16, -6, 14, 4); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.ellipse(21, -19, 6.5, 4, .5, 0, 7); cx.fill();
+  cx.beginPath(); cx.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); cx.fill();
+  cx.beginPath(); cx.moveTo(17, -22); cx.lineTo(18, -28); cx.lineTo(21, -22); cx.fill();
+  // incised detail: mane, eye, bridle, chest
+  cx.strokeStyle = CLAY; cx.lineWidth = 1;
+  for (let k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(9 + k * 2.2, -6 - k * 3.4); cx.lineTo(12 + k * 2.2, -8 - k * 3.4); cx.stroke(); }
+  cx.beginPath(); cx.moveTo(-8, -4); cx.quadraticCurveTo(0, -1, 8, -4); cx.stroke();
+  cx.beginPath(); cx.arc(-9, 2, 4, -.8, .9); cx.stroke();
+  cx.fillStyle = mode === 'over' ? CLAY : CREAM; cx.beginPath(); cx.arc(21.5, -20, 1.5, 0, 7); cx.fill();
+  // near wing
+  wing(flapA, 1);
+  cx.restore();
+};
+
+const draw = () => {
+  cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  if (shake) cx.translate(rnd(-4, 4) * shake, rnd(-4, 4) * shake);
+  sky();
+  cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
+  wreaths.forEach(wreath);
+  dust.forEach(s => { cx.globalAlpha = Math.max(0, s.l) * .8; cx.fillStyle = BLACK; cx.beginPath(); cx.ellipse(s.x, s.y, 3 * s.l + .5, 1.2, -.5, 0, 7); cx.fill(); });
+  cx.globalAlpha = 1;
+  pegasus();
+  pops.forEach(p => { cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = BLACK; cx.font = '800 20px Cinzel, serif'; cx.textAlign = 'center'; cx.fillText('+2', p.x, p.y - 18); });
+  cx.globalAlpha = 1;
+  meander(0, TOPB, 0);
+  meander(H - BAND, BAND, bandX);
+};
+
+let last = performance.now();
+const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+
+$('best').textContent = best;
+cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+$('panel').addEventListener('pointerdown', e => { if (e.target.id !== 'go') { e.preventDefault(); press(); } });
+$('go').addEventListener('click', () => start());
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
