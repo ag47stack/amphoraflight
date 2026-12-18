@@ -98,9 +98,9 @@ This is the V1.0 web build for the owner's review. **The App Store wrapper has n
 
 ## Waiting for the owner
 
-1. **A contact email** for `privacy.html`.
+1. **A contact email** for `privacy.html`: done, amphoraflight@gmail.com.
 2. **Sound licences:**
-   - check the ESM, PM and GMA terms for a commercial iOS app;
+   - match the ESM, PM and GMA files against the ZapSplat Premium download records (APP_STORE.md, section 9);
    - send their credit lines.
    - Zapsplat is credited.
 

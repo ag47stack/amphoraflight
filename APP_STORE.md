@@ -3,6 +3,14 @@
 Prepared 18 December 2026. The iOS project is ready to open in Xcode. **It has not been built**: there is no Mac
 here, and the owner asked to review before the first build. Nothing in this file has been sent to Apple.
 
+**Before the first build, three things stay open on purpose:**
+- **Build tools:** use **Xcode 26 or later with the iOS 26 SDK**. Apple rejects uploads built with older SDKs.
+- **Adverts:** AdMob stays in **test mode** (Google's test IDs, `testing: true`) until your AdMob account is
+  verified.
+- **App Privacy answers** (section 6) are **provisional** until the final advert and leaderboard setup is
+  verified. The sound licences (section 9) are also still to be matched against your ZapSplat Premium download
+  records.
+
 ## 1. The app's identity (set in the project)
 
 | Setting | Value | Where |
@@ -12,7 +20,8 @@ here, and the owner asked to review before the first build. Nothing in this file
 | Team | `4DMUMF3F7P`, signing Automatic | `ios/App/App.xcodeproj` |
 | Version / build | 1.0 / 1 | MARKETING_VERSION, CURRENT_PROJECT_VERSION |
 | Devices | iPhone only, portrait only, full screen, status bar hidden | `Info.plist`, TARGETED_DEVICE_FAMILY = 1 |
-| Minimum iOS | 15.0 | |
+| Build tools | **Xcode 26 or later, iOS 26 SDK** (required for App Store and TestFlight uploads) | your Mac |
+| Minimum iOS the app runs on | 15.0 (deployment target; Capacitor 8's minimum) | IPHONEOS_DEPLOYMENT_TARGET |
 | Language | English (U.K.), CFBundleDevelopmentRegion `en-GB` | |
 | Encryption | ITSAppUsesNonExemptEncryption = NO (HTTPS only), so no export questions | `Info.plist` |
 | Icon | 1024 × 1024, no transparency, drawn from the game's own Pegasus | `Assets.xcassets/AppIcon` |
@@ -57,6 +66,10 @@ to `AmphoraFlight.storekit`. Then try:
 
 ## 3. Adverts: what is needed from you
 
+**Status: test mode, on purpose.** AdMob stays on Google's public test IDs with `testing: true` until you have
+finished AdMob account verification. The TestFlight builds show only Google's test adverts. Do not switch to real
+IDs until the account is verified and you send them.
+
 No advert network was set up before this. I wired in **Google AdMob**, as recommended: it works with
 non-personalised adverts and has Google's UK/EU consent form built in. It is set up with **Google's public
 test IDs**, which only ever show test adverts.
@@ -69,7 +82,8 @@ To go live, create an AdMob account and an iOS app for `com.amphoraflight.game`,
 | Rewarded ad unit ID | `ca-app-pub-3940256099942544/1712485313` |
 | Interstitial ad unit ID | `ca-app-pub-3940256099942544/4411468910` |
 
-Then I set `testing: false` in `js/config.js`.
+Once your account is verified and you send these, I set `testing: false` in `js/config.js` and update
+`Info.plist`. Until then, nothing changes.
 
 **Also in AdMob:**
 - Create the **GDPR consent message** (Privacy and messaging), or the UK/EU consent form will not appear.
@@ -120,9 +134,18 @@ later, the planned leaderboard IDs are `amphoraflight.daily`, `amphoraflight.wee
 - **Support and privacy contact:** amphoraflight@gmail.com
 - **App Review contact email:** for you to confirm. It isn't set anywhere in the project.
 
-## 6. App Privacy (the "nutrition label")
+## 6. App Privacy (the "nutrition label"): PROVISIONAL
 
-Answer **"Yes, we collect data"**, then:
+**Provisional: do not submit these answers yet.** They are a draft until both of these are verified:
+- **the final AdMob setup:** real IDs, the consent message and the content rating, checked against Google's
+  disclosure guidance;
+- **the final leaderboard setup:** what the server stores and logs (score, nickname, day, and whether IP
+  addresses appear in the host's logs).
+
+Then I update this table, `ios/App/App/PrivacyInfo.xcprivacy` and `privacy.html` together, so all three match.
+TestFlight testing can go ahead without these answers; App Review needs them.
+
+Draft answers: **"Yes, we collect data"**, then:
 
 | Data type | Collected by | Linked to the player? | Used for tracking? | Purposes |
 |---|---|---|---|---|
@@ -134,7 +157,7 @@ Answer **"Yes, we collect data"**, then:
 | Coarse Location (from the IP address) | AdMob | No | No | Third-Party Advertising |
 | Crash Data / Performance Data | AdMob | No | No | Analytics |
 
-**To confirm against Google's current guidance** ("Prepare for Apple's App Store data disclosure
+**Still to confirm, with the rest of this section:** check against Google's current guidance ("Prepare for Apple's App Store data disclosure
 requirements") once your AdMob settings are final. Purchases are handled by Apple; the game sends no
 purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/PrivacyInfo.xcprivacy`).
 
@@ -183,7 +206,8 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
 
 ## 8. Steps that need your Apple account, a Mac or an iPhone
 
-**On a Mac with Xcode 16 or later:**
+**On a Mac with Xcode 26 or later (iOS 26 SDK):**
+0. Check Xcode, then About Xcode shows 26 or later, and run `xcodebuild -showsdks`: it must list iOS 26.
 1. `npm install`, then `npm run ios:sync`. This builds `dist/` and copies it into the app.
 2. Open `ios/App/App.xcodeproj` in Xcode.
 3. Xcode downloads the Swift packages (Capacitor, AdMob, UMP) the first time.
@@ -209,3 +233,30 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
    - test adverts: rewarded, interstitial, the consent form (try a UK sandbox or VPN);
    - leaderboard posting;
    - "Read the full story" and email links opening outside the app.
+
+## 9. Sound licences: to match against your ZapSplat Premium download records
+
+**Not yet verified.** Your ZapSplat download records were not available here, and the ZapSplat website can't be
+reached from this environment. Nothing below is a confirmation of a licence.
+
+These five original downloads carry the ESM, PM and GMA prefixes ZapSplat gives partner-library sounds. Each file's
+own embedded tags say where it came from:
+
+| Game file | Original download | Embedded tags (publisher, pack, year) |
+|---|---|---|
+| `laurel.mp3` | `esm_magic_game_time_chime_ding_2_fantasy_cast_craft_mobile_app_special_touch_pickup.mp3` | Epic Stock Media, "Phantom Magic", 2016; "Copyright Epic Stock Media" |
+| `artefact.mp3` | `esm_ancient_game_magic_heal_spell_instant_buff_fantasy_tonal_accent_hit_stab.mp3` | Epic Stock Media, "Ancient Game", 2016; "Copyright Epic Stock Media" |
+| `pillar-hit.mp3` | `pm_ri_source_89_rocks_impact_hit_single_stone.mp3` | Phil Michalski (PMSFX), "Rocky Impacts", 2019 |
+| `thunder-distant-a.mp3`, `thunder-distant-b.mp3` | `PM_4_Thunder_Isolated_Distant_Low_Rumble_ORTF_PCMD100.mp3` | Phil Michalski, "Rainy Day", 2020 |
+| `rain-loop.mp3` | `gma_rain_light_hard_surface_loop_01_748.mp3` | Gamemaster Audio; "Copyright Gamemaster Audio" |
+
+**To check in your ZapSplat account, for each of the five:**
+1. It is in your download history, downloaded while your Premium membership was active. Note the date.
+2. The licence that applied to it covers a paid commercial iOS app with the sound bundled inside. Partner sounds
+   can have their own terms, so check each one's page.
+3. Whether a credit is needed, and its exact wording (for ZapSplat and for the partner library).
+
+Send me the result for each file, or screenshots of the download history. Then I add the credit lines to About in
+the app and to `audio/README.md`. Any file that isn't covered gets replaced before release. The six Zapsplat-named
+files should be checked the same way, and their credit dropped if Premium doesn't need it.
+

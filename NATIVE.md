@@ -65,12 +65,14 @@ to is present. `dist/` is not committed; Capacitor's `webDir` will point at it.
 
 - **Age rating:** 9+. Not in the Kids category (decided 18 December 2026).
 - **Category:** Games, Arcade, with Family as the second category.
-- **Privacy policy:** https://ag47stack.github.io/amphoraflight/privacy.html (a contact email still
-  needs adding).
+- **Privacy policy:** https://ag47stack.github.io/amphoraflight/privacy.html (contact amphoraflight@gmail.com).
 - **Privacy labels:**
   - Data collected: Gameplay content (the Daily Flight score) and Other user content (the
     nickname). Neither is linked to the player's identity, and neither is used for tracking.
   - Add whatever the advert network and purchase plugin collect.
+  - **Provisional** until the final advert and leaderboard setup is verified (APP_STORE.md, section 6).
+- **Build tools:** Xcode 26 or later with the iOS 26 SDK.
+- **Adverts:** AdMob test mode until the owner's AdMob account is verified.
 - **Icons and screenshots:**
   - a 1024 × 1024 icon (`render-icons.js` can draw it at that size);
   - screenshots for 6.9" and 6.5" iPhones.

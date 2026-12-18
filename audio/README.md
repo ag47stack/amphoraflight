@@ -6,7 +6,15 @@ They are bundled with the game so it works offline. The original downloads are k
 
 **Licences are not yet confirmed.** Before the app is released, the owner must check each library's terms for use in
 a commercial iOS app and for bundling. Zapsplat's standard licence asks free members to credit Zapsplat; the credit
-line is under "Credits needed" below. The ESM, PM and GMA terms have not been checked.
+line is under "Credits needed" below. The ESM, PM and GMA files are still to be matched against the owner's ZapSplat
+Premium download records (APP_STORE.md, section 9).
+
+Their embedded tags show the publishers:
+- ESM is Epic Stock Media (the "Phantom Magic" and "Ancient Game" packs, 2016);
+- PM is Phil Michalski, PMSFX ("Rocky Impacts", 2019, and "Rainy Day", 2020);
+- GMA is Gamemaster Audio.
+
+These tags show who made each sound. They do not show what licence it was downloaded under.
 
 | Game file | Used for | Made from (original download) | Library |
 |---|---|---|---|
@@ -30,7 +38,8 @@ code by `js/audio.js` and needs no licence. If a recording fails to load, the ga
 ## Credits needed (draft, to confirm against each licence)
 
 - Sound effects from Zapsplat (https://www.zapsplat.com)
-- Further sound effects from the ESM, PM and GMA libraries (full names and wording to confirm)
+- Further sound effects from Epic Stock Media, PMSFX (Phil Michalski) and Gamemaster Audio (wording to confirm
+  against each licence)
 
 ## Rebuilding
 
