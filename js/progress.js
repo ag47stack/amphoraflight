@@ -236,7 +236,7 @@
   // a locked secret shows nothing at all about itself.
   const display = (s, a) => {
     const got = s.ach[a.id];
-    if (got) return { unlocked: true, look: 'gold', name: a.name, artefact: a.artefact, req: a.req, lore: a.lore, link: a.link, quote: a.quote || '', at: got.at, retro: !!got.retro, progress: progressOf(s, a) };
+    if (got) return { unlocked: true, look: 'painted', name: a.name, artefact: a.artefact, req: a.req, lore: a.lore, link: a.link, quote: a.quote || '', at: got.at, retro: !!got.retro, progress: progressOf(s, a) };
     if (a.secret) return { unlocked: false, look: 'secret', name: 'Undiscovered secret', artefact: '', req: 'This Greek Tragedy stays hidden until it finds you.', lore: '', link: '', quote: '', at: 0, progress: null };
     return { unlocked: false, look: 'sealed', name: 'Sealed artefact', artefact: '', req: a.req, lore: '', link: '', quote: '', at: 0, progress: progressOf(s, a) };
   };

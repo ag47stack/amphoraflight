@@ -156,12 +156,12 @@ test('locked awards never reveal their name, artefact, picture or story', () => 
   const s = P.newSave();
   for (const a of D.ACHIEVEMENTS) {
     const v = P.display(s, a), shown = JSON.stringify(v);
-    assert.equal(v.unlocked, false); assert.notEqual(v.look, 'gold');
+    assert.equal(v.unlocked, false); assert.ok(v.look === 'sealed' || v.look === 'secret');
     assert.ok(!shown.includes(a.name) && !shown.includes(a.artefact) && !shown.includes(a.lore.slice(0, 30)), a.id + ' leaks');
     if (a.secret) { assert.equal(v.look, 'secret'); assert.ok(!shown.includes(a.req), a.id + ' secret requirement leaks'); }
   }
   s.ach.hermes = { at: 1 }; const v = P.display(s, D.ACHIEVEMENTS.find(a => a.id === 'hermes'));
-  assert.equal(v.name, "Hermes' Flight"); assert.equal(v.artefact, 'Winged Sandals'); assert.equal(v.look, 'gold');
+  assert.equal(v.name, "Hermes' Flight"); assert.equal(v.artefact, 'Winged Sandals'); assert.equal(v.look, 'painted');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

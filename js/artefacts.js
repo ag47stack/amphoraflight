@@ -132,9 +132,9 @@
       circ(c, 50, 50, 40); fill(c, grad(c, k, 14, 14, 86, 86)); stroke(c, k.b, 2);
       circ(c, 50, 50, 34); stroke(c, k.b, 1.2); circ(c, 50, 50, 34); stroke(c, k.c, .6);
       c.strokeStyle = k.b; c.lineWidth = 1.4; for (let i = 0; i < 24; i++) { const a = i * TAU / 24; c.beginPath(); c.moveTo(50 + Math.cos(a) * 34, 50 + Math.sin(a) * 34); c.lineTo(50 + Math.cos(a + .14) * 38, 50 + Math.sin(a + .14) * 38); c.stroke(); }
-      circ(c, 50, 50, 24); fill(c, k.d); stroke(c, k.b, 1.2);
-      c.strokeStyle = k.e; c.lineWidth = 1; for (let i = 0; i < 3; i++) { c.beginPath(); for (let x = 30; x <= 70; x += 2) c.lineTo(x, 46 + i * 6 + Math.sin(x / 3) * 1.6); c.stroke(); }
-      circ(c, 50, 38, 7); fill(c, k.e); stroke(c, k.b, 1);
+      circ(c, 50, 50, 24); fill(c, k.d); stroke(c, k.b, 1.2); circ(c, 50, 50, 29); stroke(c, '#b5302a', 3);
+      c.strokeStyle = '#f4ead2'; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { c.beginPath(); for (let x = 30; x <= 70; x += 2) c.lineTo(x, 46 + i * 6 + Math.sin(x / 3) * 1.6); c.stroke(); }
+      circ(c, 50, 38, 7); fill(c, '#f6ecd2'); stroke(c, k.b, 1);
       for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.beginPath(); c.moveTo(50 + Math.cos(a) * 9, 38 + Math.sin(a) * 9); c.lineTo(50 + Math.cos(a) * 12, 38 + Math.sin(a) * 12); stroke(c, k.e, 1); }
     }],
     heracles: [pal('gold', '#c79a52', '#7a5222'), (c, k) => { // lion pelt
@@ -186,13 +186,13 @@
     spartan: [pal('bronze'), (c, k) => { // bronze hoplite shield with lambda
       circ(c, 50, 50, 40); fill(c, grad(c, k, 14, 14, 86, 86)); stroke(c, k.b, 2.2);
       circ(c, 50, 50, 34); stroke(c, k.b, 1.4);
-      c.lineCap = 'round'; c.lineJoin = 'round'; stroke(c, k.b, 7, P('M32 72 L 50 28 L 68 72')); stroke(c, k.c, 2, P('M33 70 L 50 30 L 67 70'));
+      c.lineCap = 'round'; c.lineJoin = 'round'; stroke(c, '#5e1d10', 9, P('M32 72 L 50 28 L 68 72')); stroke(c, '#b5302a', 6, P('M32 72 L 50 28 L 68 72'));
       c.lineCap = 'butt';
       for (let i = 0; i < 16; i++) { const a = i * TAU / 16; circ(c, 50 + Math.cos(a) * 37, 50 + Math.sin(a) * 37, 1.2); fill(c, k.c); }
     }],
     perseus: [pal('bronze', '#4e7a45', '#c9a24a'), (c, k) => { // Medusa's head on a shield (gorgoneion)
       circ(c, 50, 50, 40); fill(c, grad(c, k, 14, 14, 86, 86)); stroke(c, k.b, 2);
-      c.strokeStyle = k.d; c.lineWidth = 3; c.lineCap = 'round';
+      c.strokeStyle = k.b; c.lineWidth = 2.2; c.lineCap = 'round';
       for (let i = 0; i < 10; i++) { const a = -Math.PI * .95 + i * Math.PI * 1.9 / 9; c.beginPath(); c.moveTo(50 + Math.cos(a) * 16, 50 + Math.sin(a) * 16); c.quadraticCurveTo(50 + Math.cos(a + .3) * 26, 50 + Math.sin(a + .3) * 26, 50 + Math.cos(a) * 32, 50 + Math.sin(a) * 32); c.stroke(); circ(c, 50 + Math.cos(a) * 32, 50 + Math.sin(a) * 32, 2.2); fill(c, k.d); }
       c.lineCap = 'butt';
       circ(c, 50, 52, 17); fill(c, k.e); stroke(c, k.b, 1.4);
@@ -302,7 +302,6 @@
     stroke(c, STONE.e, 1, P('M22 20 L 78 20 M22 80 L 78 80'));
     c.font = '800 46px Cinzel, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = STONE.c; c.fillText('?', 51, 53); c.fillStyle = STONE.b; c.fillText('?', 50, 52);
-    stroke(c, STONE.b, .8, P('M70 30 L 66 40 L 72 46'));
   };
 
   // a locked award: the same tablet with a wax seal (a Greek key) instead of the artefact
@@ -315,13 +314,82 @@
     c.lineCap = 'square'; stroke(c, '#e1a083', 1.8, P('M43 56 L 43 44 L 57 44 L 57 56 L 47 56 L 47 48 L 53 48 L 53 52')); c.lineCap = 'butt';
   };
 
-  // c: canvas context; x, y: top left; size: px; look: 'gold' | 'sealed' | 'secret'
-  const draw = (c, id, x, y, size, look = 'gold') => {
+  // ---------- Black-figure painting ----------
+  // Unlocked artefacts are shown as a scene painted on a terracotta plate, in the black-figure technique of
+  // the vases: black glaze figures, detail scratched through to the clay, with touches of added red and white.
+  // Each drawing above is painted through this translator, which turns its colours into those four paints.
+  const VASE = { black: '#150d08', clay: '#d98a52', red: '#8e2a18', white: '#f1e4c6' };
+  const parseCol = s => {
+    if (typeof s !== 'string') return null;
+    if (s[0] === '#') { const h = s.length === 4 ? s.slice(1).split('').map(x => x + x).join('') : s.slice(1, 7); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); }
+    const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
+    const v = m[1].split(',').map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1];
+  };
+  const paintOf = col => {
+    const v = parseCol(col); if (!v) return { paint: VASE.black, a: 1 };
+    const [r, g, b, a] = v, L = (.299 * r + .587 * g + .114 * b) / 255;
+    if (L > .84) return { paint: VASE.white, a };
+    if (r > 120 && r > g * 1.6 && r > b * 1.6) return { paint: VASE.red, a };
+    return { paint: VASE.black, a, dark: L < .4 };
+  };
+  const vaseCtx = t => {
+    const st = { fill: { paint: VASE.black, a: 1 }, stroke: { paint: VASE.black, a: 1 } };
+    const fakeGrad = () => { const stops = []; return { _fake: true, stops, addColorStop(o, c) { stops.push(c); } }; };
+    const fromGrad = g => { const al = g.stops.map(c => (parseCol(c) || [0, 0, 0, 1])[3]); if (Math.min(...al) < .3) return { skip: true }; return paintOf(g.stops[Math.floor(g.stops.length / 2)]); };
+    const withFill = fn => { if (st.fill.skip) return; const a = t.globalAlpha; t.fillStyle = st.fill.paint; t.globalAlpha = a * Math.max(.6, st.fill.a); fn(); t.globalAlpha = a; };
+    return new Proxy(t, {
+      get(o, k) {
+        if (k === 'createLinearGradient' || k === 'createRadialGradient') return fakeGrad;
+        if (k === 'fill') return (...x) => withFill(() => o.fill(...x));
+        if (k === 'fillRect') return (...x) => withFill(() => o.fillRect(...x));
+        if (k === 'fillText') return (...x) => withFill(() => o.fillText(...x));
+        if (k === 'stroke') return (...x) => {
+          const s = st.stroke; if (s.skip) return;
+          // a thin dark line is an incision: the clay shows through the black
+          o.strokeStyle = s.paint === VASE.black && s.dark && o.lineWidth <= 2.4 ? VASE.clay : s.paint; o.stroke(...x);
+        };
+        const v = o[k]; return typeof v === 'function' ? v.bind(o) : v;
+      },
+      set(o, k, v) {
+        if (k === 'fillStyle') { st.fill = v && v._fake ? fromGrad(v) : paintOf(v); return true; }
+        if (k === 'strokeStyle') { st.stroke = v && v._fake ? fromGrad(v) : paintOf(v); return true; }
+        if (k === 'shadowBlur' || k === 'shadowColor') return true;
+        o[k] = v; return true;
+      },
+    });
+  };
+  // the plate: a terracotta tondo ringed by a Greek key (meander) band, as on the inside of a drinking cup
+  const plate = c => {
+    const g = c.createRadialGradient(44, 40, 6, 50, 50, 52); g.addColorStop(0, '#e59a62'); g.addColorStop(.7, '#cf7440'); g.addColorStop(1, '#a9501f');
+    circ(c, 50, 50, 49.5); c.fillStyle = g; c.fill();
+    circ(c, 50, 50, 49); stroke(c, VASE.black, 1.4);
+    circ(c, 50, 50, 37.4); stroke(c, VASE.black, 1.1);
+    // meander: each unit is a square spiral drawn in polar coordinates between r 38.5 and 47
+    const N = 22, r0 = 38.6, r1 = 47, at = (u, v, i) => { const a = (i + u) * TAU / N - Math.PI / 2, r = r0 + v * (r1 - r0); return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]; };
+    c.strokeStyle = VASE.black; c.lineWidth = 1.25; c.lineJoin = 'miter'; c.lineCap = 'square';
+    for (let i = 0; i < N; i++) {
+      const pts = [[0, 0], [0, 1], [.8, 1], [.8, .25], [.3, .25], [.3, .7], [.55, .7]];
+      c.beginPath(); pts.forEach(([u, v], j) => { const [x, y] = at(u, v, i); j ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+      c.beginPath(); let [x, y] = at(0, 0, i); c.moveTo(x, y); [x, y] = at(1, 0, i); c.lineTo(x, y); c.stroke();
+    }
+    c.lineJoin = 'round'; c.lineCap = 'butt';
+    // a light glaze sheen, as on fired clay
+    const h = c.createLinearGradient(20, 10, 70, 80); h.addColorStop(0, 'rgba(255,240,220,.2)'); h.addColorStop(.5, 'rgba(255,240,220,0)'); c.fillStyle = h; circ(c, 50, 50, 49); c.fill();
+  };
+  const painted = (c, art) => {
+    plate(c);
+    c.save(); circ(c, 50, 50, 36.8); c.clip(); c.translate(50, 50.5); c.scale(.66, .66); c.translate(-50, -50);
+    art[1](vaseCtx(c), art[0]); c.restore();
+  };
+
+  // c: canvas context; x, y: top left; size: px; look: 'painted' | 'gold' | 'sealed' | 'secret'
+  const draw = (c, id, x, y, size, look = 'painted') => {
     const art = ART[id]; if (!art) return;
     c.save(); c.translate(x, y); c.scale(size / 100, size / 100);
     c.lineCap = 'butt'; c.lineJoin = 'round'; c.shadowBlur = 0; c.globalAlpha = 1;
     if (look === 'secret') secretTablet(c);
     else if (look === 'sealed') sealedTablet(c);
+    else if (look === 'painted') painted(c, art);
     else art[1](c, art[0]);
     c.restore();
   };
