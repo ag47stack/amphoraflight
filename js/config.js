@@ -19,10 +19,12 @@
       },
       // Non-personalised adverts only, everywhere: no consent for personalisation is asked for or assumed,
       // "do not sell or share" is set for every player, and the Apple tracking prompt is never shown.
+      // In the UK, EU, EEA and Switzerland the player is asked first (the privacy screen in index.html): the
+      // SDK is started only after Accept. Decline, no answer or a failed check keeps it off (js/services.js).
       personalised: false,
-      // COPPA: must match the choice made in the LevelPlay dashboard. OWNER TO CONFIRM. Until then it is
-      // true, the cautious setting (child-directed: contextual adverts only).
-      childDirected: true,
+      // COPPA: matches the LevelPlay dashboard, where the app is set to "Not child-directed" (the game is
+      // rated 9+ and is not in the Kids category). Change both together if that ever changes.
+      childDirected: false,
       // Gentle full-screen adverts (MONETISATION.md): none in the first 5 flights; at most one every
       // 3 game overs and every 3 minutes; never after a new record, an artefact or an unlock.
       interstitial: { firstAfterFlights: 5, everyGameOvers: 3, minGapSec: 180 },

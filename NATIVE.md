@@ -34,7 +34,7 @@ to is present. `dist/` is not committed; Capacitor's `webDir` will point at it.
 | Save adapter (`js/save.js`) | `localStorage` | **done:** `@capacitor/preferences`, with confirmed writes (`persistNow`) before a purchase is finished |
 | `AmphoraHaptics` (`services.js`) | `navigator.vibrate` (not on iPhone) | **done:** `@capacitor/haptics`: light for laurels, medium for milestones, heavy for crashes |
 | `AmphoraLifecycle` (`services.js`) | page visibility and blur | `@capacitor/app` pause and resume. The game already pauses a flight and waits for the player. |
-| `AmphoraAdverts` (`services.js`) | `available()` is false | **done:** Unity LevelPlay, non-personalised for everyone, test mode (`js/config.js`) |
+| `AmphoraAdverts` (`services.js`) | `available()` is false | **done:** Unity LevelPlay, non-personalised for everyone, UK/EU consent screen before the SDK starts, test mode (`js/config.js`) |
 | Laurel packs | none | **done:** StoreKit 2 (`native/storekit-purchases`, `js/store.js`, `AmphoraProgress.applyPurchase`), with Restore purchases in Settings |
 | `AmphoraPantheon` (`services.js`) | the Fly.io leaderboard | the same leaderboard. Game Center can be added later; the game never claims it is connected. |
 | "Read the full story" links | open a new tab | `@capacitor/browser` (Safari in the app) |

@@ -53,5 +53,7 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 ## Still to decide before building
 
 - The advert network: Unity LevelPlay is wired in, in test mode (APP_STORE.md, section 3). Before real adverts:
-  the payout checks, the COPPA choice, and the UK/EU consent position.
+  the payout checks, and Unity's confirmation of the UK/EU consent set-up. COPPA is set to Not child-directed
+  in both the dashboard and the app. UK/EU players are asked first (Accept or Decline); Declining keeps every
+  part of the game, without adverts or advert rewards.
 - Final pack prices, and the price of Remove Adverts.

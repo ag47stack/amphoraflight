@@ -236,6 +236,16 @@ test('the advert gift gives 25 spendable laurels once a day', () => {
   assert.equal(s.laurels.balance, 25); assert.equal(s.laurels.lifetime, 0);
   assert.ok(P.takeAdGift(s, NOW + 86400e3)); assert.equal(s.laurels.balance, 50);
 });
+test('UK/EU advert choice: new saves are unanswered; a saved answer survives a reload', () => {
+  assert.deepEqual(P.newSave().adConsent, { v: '', at: 0, rev: 0 });
+  const s = P.newSave(); s.adConsent = { v: 'declined', at: NOW, rev: 1 };
+  assert.deepEqual(P.repair(JSON.parse(JSON.stringify(s))).adConsent, { v: 'declined', at: NOW, rev: 1 });
+});
+test('a damaged advert choice is treated as no answer, never as Accept', () => {
+  assert.equal(P.repair({ adConsent: { v: 'yes please', at: 'x', rev: 'y' } }).adConsent.v, '');
+  assert.equal(P.repair({ adConsent: 'accepted' }).adConsent.v, '');
+  assert.equal(P.repair({}).adConsent.v, '');
+});
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

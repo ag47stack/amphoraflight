@@ -23,6 +23,8 @@
     // credited exactly once: done holds every transaction already credited (id -> { p: product, n: laurels, at }).
     purchases: { done: {}, bought: 0, removeAds: false },
     adGift: { key: 0 },            // the day the daily advert gift (+25 laurels) was last taken
+    // UK/EU advert consent (App Store build): '' not answered yet, 'accepted' or 'declined'. rev: the wording it answered.
+    adConsent: { v: '', at: 0, rev: 0 },
     stats: {
       flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
       milestones: [0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
@@ -57,6 +59,7 @@
       s.purchases = { done, bought: Math.floor(num(raw.purchases.bought, 0)), removeAds: raw.purchases.removeAds === true };
     }
     if (raw.adGift && typeof raw.adGift === 'object') s.adGift = { key: num(raw.adGift.key, 0) };
+    if (raw.adConsent && typeof raw.adConsent === 'object') s.adConsent = { v: raw.adConsent.v === 'accepted' || raw.adConsent.v === 'declined' ? raw.adConsent.v : '', at: num(raw.adConsent.at, 0), rev: num(raw.adConsent.rev, 0) };
     if (raw.stats) for (const k of Object.keys(s.stats)) {
       if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
       else s.stats[k] = num(raw.stats[k], s.stats[k]);
