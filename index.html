@@ -75,6 +75,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
 .stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#dlim{position:absolute;inset:0;z-index:19;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08e0;border-radius:14px}#dlim .card{background:#150d08}#dlim[hidden]{display:none}#dlim h1{font-size:24px;line-height:1.15}#dlt{color:var(--gold);font:700 14px Cinzel,serif;letter-spacing:.06em;margin-top:10px}
 #settings{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#settings[hidden]{display:none}
 .setl{margin:6px 0 0;padding:0;list-style:none}.setl li{padding:10px 2px;border-bottom:1px solid #c8642e26}.setl .lab{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.setl .lab b{font:700 13px Cinzel,serif;color:var(--gold);min-width:3em;text-align:right}.setl .note{display:block;margin-top:3px;font-size:12px;color:#c9b38a}
 .setl input[type=range]{width:100%;margin:10px 0 2px;accent-color:#e9b545;height:28px}.setl li.off .lab,.setl li.off input{opacity:.45}
@@ -137,6 +138,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     </div>
   </div>
   <div id="stables" hidden role="dialog" aria-label="The Stables"><div class="tq" id="sq"></div></div>
+  <div id="dlim" hidden role="dialog" aria-labelledby="dlh"><div class="card">
+    <h1 id="dlh">Today's Flights Are Flown</h1>
+    <p id="dlp">You have flown all three of today's Daily Flights. Your best of the three is your score for today.</p>
+    <p id="dlt"></p>
+    <div class="btns"><button id="dlad" type="button" hidden>Watch an advert for one more</button><button id="dlfree" type="button">Free flight</button><button id="dlback" type="button" class="alt">Back</button></div>
+    <p class="keys" id="dln"></p>
+  </div></div>
   <div id="settings" hidden role="dialog" aria-label="Settings"><div class="tq" id="gq"></div></div>
   <div id="records" hidden role="dialog" aria-label="Flight Records"><div class="tq" id="rq"></div></div>
   <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
@@ -317,6 +325,9 @@ const liveCheck = () => {
   if (got.length) { flAch.push(...got); snd(got.some(id => (ACH.find(a => a.id === id) || {}).secret) ? 'secret' : 'achievement'); }   // the sound waits for the game-over summary
 };
 const start = (m = run, devScore) => {
+  // three Daily Flights a day (test runs never count); when they are flown, offer Free flight instead
+  if (m === 'daily' && devScore == null && SV()) { if (!PR.useDailyTry(SV())) return dailyLimit(); try { AmphoraSave.persist(); } catch (e) {} }
+  $('dlim').hidden = true;
   run = m; dev = devScore != null; rng = m === 'daily' && !dev ? mulberry(today().key * 2654435761) : Math.random;
   reset(); AU.unlock(); AU.newFlight(); AU.holdRewards(true); fl = newRecord(); flAch = [];
   if (dev) { score = devScore; $('score').textContent = score; checkMilestones(true); if (score >= CFG.finalMeteor.planFrom && score < 299) nextIn = 2.4; } // test runs that start near 299 get room for a fair warning
@@ -325,7 +336,7 @@ const start = (m = run, devScore) => {
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -444,7 +455,8 @@ const die = cause => {
   if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
   showArts(res);
   lbOffer(); if (dev) $('lbform').hidden = true;
-  $('daily').textContent = run === 'daily' ? 'Fly Daily again' : 'Daily Flight';
+  const left = SV() ? PR.dailyLeft(SV()) : 3;
+  $('daily').textContent = (run === 'daily' ? 'Fly Daily again' : 'Daily Flight') + (left ? ' (' + left + ' left)' : ': flown today');
   $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
   $('daily').className = run === 'daily' ? '' : 'alt'; $('free').className = run === 'free' ? '' : 'alt';
   info(); skinUI();
@@ -797,7 +809,7 @@ const paced = fdt => {
 const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
@@ -1131,6 +1143,27 @@ $('settings').addEventListener('input', e => {
 });
 $('settings').addEventListener('change', e => { if (e.target.closest('input[type=range]')) saveSettings(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });
+// ---- Daily Flight limit: three a day; in the App Store version an advert gives one more (two at most) ----
+const untilMidnight = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), sec = Math.max(60, (m - n) / 1000), h = Math.floor(sec / 3600), mi = Math.ceil(sec % 3600 / 60);
+  return h ? h + ' h ' + (mi === 60 ? 59 : mi) + ' min' : mi + ' min'; };
+const dailyLimit = () => {
+  const s = SV(), ads = AmphoraAdverts.available(), more = !!s && PR.canAddDailyTry(s);
+  $('dlt').textContent = 'A new course opens in ' + untilMidnight();
+  $('dlad').hidden = !(ads && more);
+  $('dln').textContent = ads ? (more ? '' : 'You have used today\'s extra flights.') : 'In the App Store version, an advert will earn one more Daily Flight.';
+  $('dlim').hidden = false; snd('stone');
+  ($('dlad').hidden ? $('dlfree') : $('dlad')).focus({ preventScroll: true });
+};
+$('dlfree').addEventListener('click', () => start('free'));
+$('dlback').addEventListener('click', () => { $('dlim').hidden = true; (!$('panel').hidden ? $('daily') : $('play')).focus({ preventScroll: true }); });
+$('dlad').addEventListener('click', async () => {
+  const b = $('dlad'); b.disabled = true; b.textContent = 'Loading advert…';
+  let ok = false; try { ok = await AmphoraAdverts.rewarded('dailyExtra'); } catch (e) {}
+  b.disabled = false; b.textContent = 'Watch an advert for one more';
+  if (ok && SV() && PR.addDailyTry(SV())) { try { AmphoraSave.persist(); } catch (e) {} start('daily'); }
+  else $('dln').textContent = 'The advert did not finish, so no flight was added.';
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlim').hidden) $('dlback').click(); });
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];

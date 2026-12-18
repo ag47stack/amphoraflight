@@ -74,6 +74,14 @@
     },
   };
 
+  // ---------- Adverts ----------
+  // Rewarded adverts exist only in the App Store build (see MONETISATION.md). On the web there are none:
+  // available() is false and rewarded() resolves false, so nothing is ever granted without an advert.
+  const Adverts = {
+    available() { return false; },              // App Store build: true once the advert plugin is ready
+    async rewarded(placement) { return false; }, // App Store build: resolves true only when the advert was watched
+  };
+
   // ---------- Lifecycle ----------
   const Lifecycle = {
     on(onPause, onResume) {
@@ -85,6 +93,6 @@
     },
   };
 
-  root.AmphoraPantheon = Pantheon; root.AmphoraHaptics = Haptics; root.AmphoraLifecycle = Lifecycle;
+  root.AmphoraPantheon = Pantheon; root.AmphoraHaptics = Haptics; root.AmphoraLifecycle = Lifecycle; root.AmphoraAdverts = Adverts;
   root.AmphoraPlatform = { isNative };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

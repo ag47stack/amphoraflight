@@ -123,6 +123,16 @@ test('Midnight, Crimson and Ocean are bought with laurels and never unlock by th
   }
   const s = P.newSave(); s.laurels.balance = 9999; for (const id of ['obsidian', 'celestial', 'immortal', 'aether', 'classic', 'nope']) assert.equal(P.buySkin(s, id), false, id);
 });
+test('three Daily Flight attempts a day, two more from adverts, a fresh three tomorrow', () => {
+  const s = P.newSave(), d1 = new Date(2026, 11, 18, 10).getTime(), d2 = new Date(2026, 11, 19, 0, 5).getTime();
+  assert.equal(P.dailyLeft(s, d1), 3);
+  for (let i = 0; i < 3; i++) assert.equal(P.useDailyTry(s, d1), true);
+  assert.equal(P.dailyLeft(s, d1), 0); assert.equal(P.useDailyTry(s, d1), false);
+  assert.equal(P.addDailyTry(s, d1), true); assert.equal(P.dailyLeft(s, d1), 1); assert.equal(P.useDailyTry(s, d1), true);
+  assert.equal(P.addDailyTry(s, d1), true); assert.equal(P.addDailyTry(s, d1), false, 'two adverts a day at most');
+  assert.equal(P.dailyLeft(s, d2), 3, 'new day'); assert.equal(P.canAddDailyTry(s, d2), true);
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.deepEqual(r.dailyTries, s.dailyTries);
+});
 test('granted laurels are spendable only and unlock nothing', () => {
   const s = P.newSave(); assert.equal(P.grantLaurels(s, 6000), true); P.reconcile(s);
   assert.equal(s.laurels.balance, 6000); assert.equal(s.laurels.lifetime, 0); assert.deepEqual(s.ach, {});

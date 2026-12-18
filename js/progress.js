@@ -17,6 +17,7 @@
     created: Date.now(),
     best: 0,
     today: { key: 0, best: 0 },
+    dailyTries: { key: 0, used: 0, extra: 0 },   // Daily Flight attempts on that day; extra from adverts
     laurels: { balance: 0, lifetime: 0 },
     stats: {
       flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
@@ -44,6 +45,7 @@
     s.created = num(raw.created, s.created);
     s.best = Math.floor(num(raw.best, 0));
     if (raw.today && typeof raw.today === 'object') s.today = { key: num(raw.today.key, 0), best: num(raw.today.best, 0) };
+    if (raw.dailyTries && typeof raw.dailyTries === 'object') s.dailyTries = { key: num(raw.dailyTries.key, 0), used: Math.floor(num(raw.dailyTries.used, 0)), extra: Math.floor(num(raw.dailyTries.extra, 0)) };
     if (raw.laurels) s.laurels = { balance: num(raw.laurels.balance, 0), lifetime: num(raw.laurels.lifetime, 0) };
     if (raw.stats) for (const k of Object.keys(s.stats)) {
       if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
@@ -196,6 +198,14 @@
   // laurels gathered, so they can't unlock the laurel awards or raise a rank.
   const grantLaurels = (s, n) => { n = Math.floor(n); if (!(n > 0)) return false; s.laurels.balance += n; return true; };
 
+  // Daily Flight: three attempts a day, plus up to two more from rewarded adverts (App Store build).
+  const DAILY_TRIES = 3, DAILY_EXTRA_MAX = 2;
+  const dailyDay = (s, now) => { const k = dayKey(now); if (s.dailyTries.key !== k) s.dailyTries = { key: k, used: 0, extra: 0 }; return s.dailyTries; };
+  const dailyLeft = (s, now = Date.now()) => { const d = s.dailyTries.key === dayKey(now) ? s.dailyTries : { used: 0, extra: 0 }; return Math.max(0, DAILY_TRIES + d.extra - d.used); };
+  const useDailyTry = (s, now = Date.now()) => { if (dailyLeft(s, now) <= 0) return false; dailyDay(s, now).used++; return true; };
+  const canAddDailyTry = (s, now = Date.now()) => (s.dailyTries.key === dayKey(now) ? s.dailyTries.extra : 0) < DAILY_EXTRA_MAX;
+  const addDailyTry = (s, now = Date.now()) => { if (!canAddDailyTry(s, now)) return false; dailyDay(s, now).extra++; return true; };
+
   // Everything that does not need a flight (Narcissus, retrospective unlocks, skins). Returns {ach, skins, rankUp}.
   const reconcile = (s, now = Date.now()) => {
     const ach = [];
@@ -259,7 +269,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
