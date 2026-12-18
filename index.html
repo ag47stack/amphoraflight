@@ -66,6 +66,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
 .row.small{gap:6px}.row.small button{min-height:34px;font-size:11px;padding:0 6px;flex:1 1 auto;width:auto;min-width:0;white-space:nowrap}
 #devp{width:100%;margin-top:2px;padding:6px;border:1px dashed #e8b04a;border-radius:8px;background:#150d08e6}#devp[hidden]{display:none}#devp p{margin:0 0 6px;font-size:12px;color:#e8b04a}
+.devt{display:grid;grid-template-columns:1fr 1fr;gap:4px}.devt button{margin:0;min-height:32px;padding:0 4px;font-size:11.5px;border-radius:5px}#devtools[hidden]{display:none}
 .devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
@@ -134,7 +135,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
       <div class="row"><button id="tstab" type="button" class="alt">The Stables</button><button id="ttreas" type="button" class="alt">The Treasury</button></div>
       <div class="row small"><button id="trec" type="button" class="alt" aria-label="Flight Records">Records</button><button id="thow" type="button" class="alt">How to Play</button><button id="tset" type="button" class="alt">Settings</button></div>
-      <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
+      <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div><div id="devtools" hidden><p style="margin-top:8px">Developer profile: separate from your real save, never on the leaderboard</p><div class="devt" id="devt"></div><p id="devmsg" style="margin:6px 0 0;color:#f4e4c1"></p></div></div>
       <p id="tbest"></p>
     </div>
   </div>
@@ -210,6 +211,10 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <script src="js/audio.js"></script>
 <script>
 AmphoraSave.load().catch(() => {}).then(() => {
+// ?dev: a separate developer profile. Nothing here touches the real save, and nothing is sent to the leaderboard.
+const DEVP = /[?&#]dev\b/.test(location.search + location.hash);
+const NAMEKEY = DEVP ? 'amphora.devname' : 'amphora.name';   // the developer profile has its own rider's name
+if (DEVP && AmphoraSave.data) { const fresh = !localStorage.getItem('amphora.devsave.v1'); AmphoraSave.enterDev(); if (fresh) { AmphoraSave.data.introSeen = true; AmphoraSave.data.nameAsked = true; AmphoraSave.persist(); } }
 const W = 360, H = 640, BAND = 58, TOPB = 20;
 const BLACK = '#150d08', CLAY = '#c8642e', CREAM = '#f4e4c1';
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
@@ -294,15 +299,15 @@ const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.
 const ro = new ResizeObserver(fit); ro.observe(cv);
 
 let best = 0;
-try { best = +localStorage.getItem('skyhoof.best') || 0; } catch (e) {}
-const saveBest = () => { try { localStorage.setItem('skyhoof.best', best); } catch (e) {} };
+try { best = DEVP ? (AmphoraSave.data ? AmphoraSave.data.best : 0) : +localStorage.getItem('skyhoof.best') || 0; } catch (e) {}
+const saveBest = () => { if (DEVP) return; try { localStorage.setItem('skyhoof.best', best); } catch (e) {} };   // the developer profile keeps its own best in its save
 
 // Daily Flight: the same columns and laurels for everyone on the same date.
 const today = () => { const d = new Date(); return { key: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), n: Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 18)) / 864e5) + 1, label: d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) }; };
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
 let rng = Math.random, run = 'daily', lastNew = false;
-const dailyBest = () => { try { const d = JSON.parse(localStorage.getItem('amphora.daily') || 'null'); return d && d.key === today().key ? d.best : 0; } catch (e) { return 0; } };
-const saveDaily = v => { try { localStorage.setItem('amphora.daily', JSON.stringify({ key: today().key, best: v })); } catch (e) {} };
+const dailyBest = () => { if (DEVP) { const d = AmphoraSave.data; return d && d.today.key === PR.dayKey() ? d.today.best : 0; } try { const d = JSON.parse(localStorage.getItem('amphora.daily') || 'null'); return d && d.key === today().key ? d.best : 0; } catch (e) { return 0; } };
+const saveDaily = v => { if (DEVP) return; try { localStorage.setItem('amphora.daily', JSON.stringify({ key: today().key, best: v })); } catch (e) {} };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rngIn = (a, b) => a + rng() * (b - a);
 const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
@@ -466,7 +471,8 @@ const die = cause => {
   if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
   showArts(res);
   lbOffer(); if (dev || run !== 'daily') $('lbform').hidden = true;
-  if (!dev && run === 'daily' && score >= 1 && riderName() && SET().autoPost) { $('lbform').hidden = true; autoPost(riderName()); }
+  if (DEVP) $('lbform').hidden = true;
+  if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) { $('lbform').hidden = true; autoPost(riderName()); }
   const left = SV() ? PR.dailyLeft(SV()) : 3;
   $('daily').textContent = (run === 'daily' ? 'Daily again' : 'Daily Flight') + (left ? ' · ' + left + ' left' : ' · flown today');
   $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
@@ -828,7 +834,7 @@ const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 // Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
 const LB = 'https://amphoraflight.fly.dev';
 let tab = 'day', sent = null, shown = 0;
-const lbOffer = () => { $('lbstat').hidden = true; const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
+const lbOffer = () => { $('lbstat').hidden = true; const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get(NAMEKEY, ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
 const PERIOD = { day: 'Today', week: 'This week', all: 'All time' };
 // Send waiting scores. Returns { done, last } where last is the server's answer for the newest score sent.
 let flushing = null;
@@ -854,7 +860,7 @@ const showBoard = async (more) => {
   if (!LB) return;
   $('lb').hidden = false;
   for (const k of Object.keys(PERIOD)) $('tab' + k).className = tab === k ? '' : 'alt';
-  const list = $('lblist'), note = $('lbnote'), me = ls.get('amphora.name', '').toLowerCase(), want = tab;
+  const list = $('lblist'), note = $('lbnote'), me = ls.get(NAMEKEY, '').toLowerCase(), want = tab;
   if (!more) { shown = 0; list.replaceChildren(); note.textContent = 'Loading…'; }
   $('lbmore').hidden = true;
   try {
@@ -930,10 +936,10 @@ $('sskip').addEventListener('click', e => { e.stopPropagation(); endStory(!!(sto
 $('thow').addEventListener('click', () => showStory());
 
 // ---- first Play: name your rider, then the story, then the first Daily Flight ----
-const testURL = /[?&#](dev|diag)\b/.test(location.search + location.hash);
-const riderName = () => ls.get('amphora.name', '');
+const testURL = /[?&#]diag\b/.test(location.search + location.hash);
+const riderName = () => ls.get(NAMEKEY, '');
 const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-const setRider = n => { n = cleanName(n); if (n) ls.set('amphora.name', n); else { try { localStorage.removeItem('amphora.name'); } catch (e) {} } const sv = SV(); if (sv) { sv.name = n; sv.nameAsked = true; try { AmphoraSave.persist(); } catch (e) {} } return n; };
+const setRider = n => { n = cleanName(n); if (n) ls.set(NAMEKEY, n); else { try { localStorage.removeItem(NAMEKEY); } catch (e) {} } const sv = SV(); if (sv) { sv.name = n; sv.nameAsked = true; try { AmphoraSave.persist(); } catch (e) {} } return n; };
 const beginDaily = () => {
   const sv = SV();
   if (sv && !testURL && !sv.introSeen) return showStory(true);
@@ -1202,6 +1208,23 @@ $('dlad').addEventListener('click', async () => {
   else $('dln').textContent = 'The advert did not finish, so no flight was added.';
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlim').hidden) $('dlback').click(); });
+// ---- developer profile tools (?dev only) ----
+if (DEVP) {
+  $('devtools').hidden = false;
+  Object.assign($('title').style, { overflowY: 'auto', justifyContent: 'flex-start', gap: '18px', paddingBottom: '90px', overscrollBehavior: 'contain' });   // room for the tools
+  const D = () => AmphoraSave.data, done = (msg, r) => { try { AmphoraSave.persist(); } catch (e) {} info(); $('devmsg').textContent = msg + (r && r.skins && r.skins.length ? ' · new: ' + r.skins.join(', ') : ''); snd('tap'); };
+  const tools = [
+    ['Replay first Play', () => { const d = D(); d.introSeen = false; d.nameAsked = false; try { localStorage.removeItem(NAMEKEY); } catch (e) {} done('Story and name screen will show on Play'); }],
+    ['Reset Daily tries', () => { D().dailyTries = { key: 0, used: 0, extra: 0 }; done('3 Daily Flights again'); }],
+    ['Use all Daily tries', () => { const d = D(); d.dailyTries = { key: PR.dayKey(), used: 3, extra: 0 }; done('Daily Flights used up'); }],
+    ['+500 laurels', () => { PR.grantLaurels(D(), 500); done('Laurels to spend: ' + D().laurels.balance); }],
+    ['+5,000 points', () => { D().stats.points += 5000; done('Points in total: ' + D().stats.points.toLocaleString('en-GB'), PR.reconcile(D())); }],
+    ['Best 300 (Immortal)', () => { D().best = Math.max(D().best, 300); best = Math.max(best, 300); done('Best set to 300', PR.reconcile(D())); }],
+    ['Unlock all artefacts', () => { const d = D(), t = Date.now(); for (const a of ACH) if (!d.ach[a.id]) d.ach[a.id] = { at: t }; done('All ' + ACH.length + ' artefacts unlocked', PR.reconcile(d)); }],
+    ['Reset dev profile', () => { AmphoraSave.resetDev(); const d = D(); d.introSeen = true; d.nameAsked = true; best = 0; done('Fresh developer profile'); }],
+  ];
+  for (const [t, f] of tools) { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = t; b.addEventListener('click', f); $('devt').append(b); }
+}
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];
