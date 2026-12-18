@@ -1,2 +1,5 @@
 # original sound downloads: kept locally, never published (licences usually forbid redistributing raw files)
 audio/source-originals/
+
+# App Store build output (node scripts/build.mjs)
+dist/

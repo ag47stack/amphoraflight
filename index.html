@@ -227,7 +227,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <script>
 AmphoraSave.load().catch(() => {}).then(() => {
 // ?dev: a separate developer profile. Nothing here touches the real save, and nothing is sent to the leaderboard.
-const DEVP = /[?&#]dev\b/.test(location.search + location.hash);
+// The App Store build (scripts/build.mjs) sets AMPHORA_RELEASE: no developer profile, test runs or diagnostics there.
+const RELEASE = !!window.AMPHORA_RELEASE;
+const DEVP = !RELEASE && /[?&#]dev\b/.test(location.search + location.hash);
 const NAMEKEY = DEVP ? 'amphora.devname' : 'amphora.name';   // the developer profile has its own rider's name
 if (DEVP && AmphoraSave.data) { const fresh = !localStorage.getItem('amphora.devsave.v1'); AmphoraSave.enterDev(); if (fresh) { AmphoraSave.data.introSeen = true; AmphoraSave.data.nameAsked = true; AmphoraSave.persist(); } }
 const W = 360, H = 640, BAND = 58, TOPB = 20;
@@ -990,7 +992,7 @@ $('sskip').addEventListener('click', e => { e.stopPropagation(); endStory(!!(sto
 $('thow').addEventListener('click', () => showStory());
 
 // ---- first Play: name your rider, then the story, then the first Daily Flight ----
-const testURL = /[?&#]diag\b/.test(location.search + location.hash);
+const testURL = !RELEASE && /[?&#]diag\b/.test(location.search + location.hash);
 const riderName = () => ls.get(NAMEKEY, '');
 const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const setRider = n => { n = cleanName(n); if (n) ls.set(NAMEKEY, n); else { try { localStorage.removeItem(NAMEKEY); } catch (e) {} } const sv = SV(); if (sv) { sv.name = n; sv.nameAsked = true; try { AmphoraSave.persist(); } catch (e) {} } return n; };
@@ -1304,13 +1306,13 @@ if (DEVP) {
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];
-document.querySelector('.over').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
-if (/[?&#]dev\b/.test(location.search + location.hash)) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
+if (!RELEASE) document.querySelector('.over').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
+if (DEVP) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
 addEventListener('pointerdown', () => AU.unlock(), { passive: true });
 for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => AU.unlock(), { passive: true, capture: true });   // iPhone needs one of these
 setTimeout(() => AU.preload(), 300);
 // Diagnostics for a phone (open the game with ?diag): sound state, a test beep two ways, and frame timing.
-if (/[?&#]diag\b/.test(location.search + location.hash)) {
+if (testURL) {
   const d = document.createElement('div'); d.id = 'diag';
   d.style.cssText = 'position:fixed;left:6px;right:6px;top:6px;z-index:99;background:#150d08e6;color:#f4e4c1;font:12px/1.45 Marcellus,serif;padding:8px 10px;border-radius:8px';
   d.innerHTML = '<div id="dtx"></div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="db1" class="alt" style="flex:1;font-size:12px;padding:6px">Beep (game sound)</button><button type="button" id="db2" class="alt" style="flex:1;font-size:12px;padding:6px">Beep (plain audio)</button><button type="button" id="db3" class="alt" style="flex:1;font-size:12px;padding:6px">Flap clip</button></div>';

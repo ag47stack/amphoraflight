@@ -41,8 +41,16 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
    - never during a flight, or right after a new record, an artefact or an unlock.
 8. **A one-off "remove adverts" purchase.**
 
-## To decide before building
+## Decided (18 December 2026)
 
-- Whether the game goes in Apple's Kids category. Apple restricts most advert networks there.
-- Apple's tracking-permission prompt and privacy labels for the chosen advert network.
+- **Age rating 9+, not Apple's Kids category.** Children can still play, and it stays family-friendly,
+  but normal adverts and purchases are allowed and the Wikipedia links can stay.
+- **Only adverts that don't track the player** (non-personalised). That means no Apple tracking prompt.
+  Privacy labels and `privacy.html` must be updated for the chosen advert network before release.
+- **No pressure tactics:** no countdown timers, "only today" offers or pop-ups pushing laurel packs.
+  This keeps the game within the UK Children's Code and consumer law for a young audience.
+
+## Still to decide before building
+
+- The advert network, chosen for non-personalised adverts.
 - Final pack prices.

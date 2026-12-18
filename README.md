@@ -1,35 +1,38 @@
 # Amphora Flight
 
-A one-tap browser game painted like an ancient Greek black-figure vase. Fly a winged horse between
-Doric columns, take the laurel wreaths (+2, in about 1 gap in 4) and beat your best score.
+A one-tap game painted like an ancient Greek black-figure vase. Ride Pegasus between Doric columns,
+collect laurel wreaths and reach Olympus at 300. It works offline as a web app and will be wrapped for
+the App Store (see `NATIVE.md`). Age rating 9+.
 
-- Tap, click, or press space or the up arrow to beat your wings.
-- Each gap you pass is +1 point; a laurel wreath is +2 more. Hit a column or the bottom border and the run ends.
-- Your best score is saved on your device.
+- Tap, click, or press space or the up arrow to beat your wings. P or Escape pauses.
+- Each gap you pass is +1 point; a laurel wreath is +2 more. Hit a column, a fireball or the bottom border and the flight ends.
+- **Daily Flight:** the same course for everyone each day, 3 tries a day (an advert can add up to 2 more in the app). The best goes on the leaderboard.
+- **Free flight:** unlimited. Counts for records, laurels and artefacts, never the leaderboard.
 
 ## Milestones
 
-Difficulty builds in six milestones, each announced in gold under the score for 2.5 seconds:
-
 | Score | Milestone | What changes |
 | --- | --- | --- |
-| 50 | Divine Winds | Speed eases up 5% over 4 seconds; wind streaks |
-| 100 | Narrow Passage | New column gaps are 7.5% smaller |
-| 150 | Zeus's Wrath | A storm rolls in over 6 seconds: clouds, rain, soft lightning and thunder (scenery only) |
-| 200 | Shifting Gates | 1 in 4 column pairs drifts gently up and down (1 in 3 from 250, 1 in 2 from 300) |
-| 250 | Rain of Fire | A meteor every 10 to 15 points, a faint dotted path and a glowing ember show where it comes from 2.2 s ahead; it crosses in the open air between columns |
-| 300 | Immortality | The storm parts, golden Olympus, a beam of light, and a white and gold Pegasus; unlocks the Immortal skin |
+| 50 | Divine Winds | A tailwind: speed rises 5% over 4 seconds, with wind streaks |
+| 100 | Zeus's Wrath | A storm: clouds, rain, lightning and thunder |
+| 150 | Narrow Passage | New column gaps are 7.5% smaller |
+| 200 | Shifting Gates | Every second column pair drifts up and down |
+| 250 | Rain of Fire | A fireball every 10 to 15 points, warned 2.2 seconds ahead |
+| 300 | Immortality | The storm parts, golden Olympus, and the Immortal Pegasus |
 
-Gravity, flap strength and the hitbox never change. Columns are never placed higher than Pegasus can
-climb to in time. Everything resets when a run starts. All thresholds and tuning values are in `CFG` at
-the top of the script in `index.html`.
+Gravity, flap strength and the hitbox never change. All tuning is in `CFG` at the top of the script in
+`index.html`.
 
-**Developer test mode:** tap "A tale from the vase" on the title screen five times quickly (or open the
-game with `?dev`) to start a run at 49, 99, 149, 199, 249 or 299. Test runs never save scores, go on the
-leaderboard or unlock the skin.
+## Around the game
 
-**Sound and music** are made in the browser (Web Audio), so they work offline. Sound and Music can be
-switched off on the title screen; the speaker button in the bottom corner mutes everything during a run.
+- **The Treasury of Delphi:** 31 artefacts in five collections, each with a myth, its ancient source and a "Did you know?". Locked ones never show their name or picture; the seven Greek Tragedies are secret.
+- **The Stables:** Pegasus colours. Three are bought with laurels; Obsidian, Celestial, Immortal and Aether can only be earned.
+- **Records, Settings, How to Play,** a "Did you know?" fact on the title screen, pause with a 3-2-1 countdown, and a privacy page (`privacy.html`).
+- **Sound:** recorded effects in `audio/` (see `audio/README.md` for sources and licences) plus sounds made in code by `js/audio.js`.
+
+**Developer tools (never in the App Store build):** open the game with `?dev` for a separate developer
+profile with test tools (it never touches the real save or the leaderboard), or `?diag` for sound and
+frame diagnostics. Tapping "A tale from the vase" five times shows test starts at each milestone.
 
 ## Play offline on an iPhone
 
@@ -41,12 +44,16 @@ switched off on the title screen; the speaker button in the bottom corner mutes 
 
 ## Files
 
-- `index.html`: the whole game (plain HTML, CSS and JavaScript, no build step)
-- `sw.js`: the service worker that keeps it playable offline
-- `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: app name and icons for the Home Screen
-- `cinzel.woff2`: the Cinzel font, under the SIL Open Font License (`CINZEL-OFL.txt`)
-- `marcellus.woff2`: the Marcellus font (body text), under the SIL Open Font License (`MARCELLUS-OFL.txt`)
-- `icon.html`, `render-icons.js`: redraw the icons from the game's own pegasus (`node render-icons.js`, needs Playwright)
+- `index.html`: the game (plain HTML, CSS and JavaScript, no build step for the web)
+- `js/data.js` (awards, colours, ranks, facts), `js/progress.js` (rules), `js/save.js` (saving), `js/services.js` (leaderboard, haptics, adverts hooks), `js/artefacts.js` (artefact pictures), `js/audio.js` (sound)
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: offline copy and Home Screen app
+- `privacy.html`: the privacy policy (also the App Store privacy URL)
+- Fonts: Cinzel, Cinzel Decorative and Marcellus, under the SIL Open Font License (the `*-OFL.txt` files)
+- `scripts/build.mjs`: the App Store copy, into `dist/` (`node scripts/build.mjs`)
+- `tests/progress.test.js`: rules tests (`node tests/progress.test.js`)
+- `server/server.mjs`: the leaderboard server (below)
+- `NATIVE.md`, `MONETISATION.md`, `RELEASE-V1.0.md`: the App Store plan, the money plan and the V1.0 report
+- `icon.html`, `render-icons.js`: redraw the icons from the game's own Pegasus (`node render-icons.js`, needs Playwright)
 
 ## Leaderboard
 
