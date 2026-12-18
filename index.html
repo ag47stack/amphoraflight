@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
-.row.small{gap:6px}.row.small button{min-height:34px;font-size:12px;padding:0 4px}
+.row.small{gap:6px}.row.small button{min-height:34px;font-size:11px;padding:0 6px;flex:1 1 auto;width:auto;min-width:0;white-space:nowrap}
 #devp{width:100%;margin-top:2px;padding:6px;border:1px dashed #e8b04a;border-radius:8px;background:#150d08e6}#devp[hidden]{display:none}#devp p{margin:0 0 6px;font-size:12px;color:#e8b04a}
 .devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
@@ -74,6 +74,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
 .stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#records{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#records[hidden]{display:none}
+.rhero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}.rt{background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:10px 6px;text-align:center}.rt b{display:block;font:800 26px/1.1 Cinzel,serif;color:var(--ink)}.rt span{display:block;font-size:11px;letter-spacing:.06em;color:#c9b38a;margin-top:3px}.rt.g b{color:var(--gold)}.rt.w b{font-size:15px;line-height:1.75}
+.rchart{margin-top:10px;background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:8px 8px 4px}.rchart canvas{display:block;width:100%;height:170px;background:none;border-radius:0}.rnote{margin:6px 0 2px;text-align:center;font-size:12px;color:#c9b38a}
+.rlist{margin:6px 0 0;padding:0;list-style:none}.rlist li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid #c8642e26;font-size:14px}.rlist li b{font:700 15px Cinzel,serif;color:var(--ink);white-space:nowrap}.rlist li.dim{color:#8f7a5c}.rlist li.dim b{color:#8f7a5c}
+.rnew{margin-top:16px;display:flex;gap:12px;align-items:center;background:#2c1a0c;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.rnew canvas{width:64px;height:64px;flex:none;background:none;border-radius:0}.rnew b{display:block;font:700 12px Cinzel,serif;letter-spacing:.14em;color:var(--gold)}.rnew p{margin:2px 0 0;font-size:14px}
 #stables{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#stables[hidden]{display:none}
 #treasury,#tdetail{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#treasury[hidden],#tdetail[hidden]{display:none}#tdetail{z-index:19}
 .tq{padding:16px 16px 28px}.tq header{position:relative;text-align:center;padding:8px 44px 4px}.tq h1{margin:0;font:800 23px/1.1 Cinzel,serif;color:var(--ink)}.tq h1 small{display:block;font:600 11px Cinzel,serif;letter-spacing:.34em;color:var(--gold);margin-bottom:4px}
@@ -120,12 +125,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <p id="tday"></p>
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
       <div class="row"><button id="tstab" type="button" class="alt">The Stables</button><button id="ttreas" type="button" class="alt">The Treasury</button></div>
-      <div class="row small"><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button></div>
+      <div class="row small"><button id="trec" type="button" class="alt" aria-label="Flight Records">Records</button><button id="thow" type="button" class="alt">How to Play</button><button id="tsound" type="button" class="alt"></button></div>
       <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
       <p id="tbest"></p>
     </div>
   </div>
   <div id="stables" hidden role="dialog" aria-label="The Stables"><div class="tq" id="sq"></div></div>
+  <div id="records" hidden role="dialog" aria-label="Flight Records"><div class="tq" id="rq"></div></div>
   <div id="treasury" hidden role="dialog" aria-label="The Treasury of Delphi"><div class="tq" id="tq"></div></div>
   <div id="tdetail" hidden role="dialog" aria-label="Artefact"><div class="dq" id="dq"></div></div>
   <div id="story" hidden role="dialog" aria-label="The story">
@@ -312,7 +318,7 @@ const start = (m = run, devScore) => {
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -940,7 +946,7 @@ $('tsound').addEventListener('click', () => setSound(SET().muted));
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
 $('mute').addEventListener('click', () => setSound(SET().muted));
 // a soft stone tap on every menu button
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' ? 'back' : 'tap'); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'tsound' && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab' || b.id === 'trec') return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' || b.id === 'rback' ? 'back' : 'tap'); } });
 const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; };
 
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
@@ -981,6 +987,65 @@ $('stables').addEventListener('click', e => {
   if (s.skins.equipped !== id) { s.skins.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} skinUI(); snd('gold'); const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stables').hidden) closeStables(); });
+// ---- Flight Records: your bests, the last ten flights and everything you have done in the sky ----
+const fmtDur = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+  return h ? h + ' h ' + m + ' min' : m ? m + ' min ' + (x ? x + ' s' : '') : x + ' s'; };
+const n0 = v => Math.round(v).toLocaleString('en-GB');
+const drawRecChart = (el, list, top) => {
+  const d = Math.min(3, devicePixelRatio || 1), w = el.clientWidth || 320, h = 170;
+  el.width = w * d; el.height = h * d; const c = el.getContext('2d'); c.scale(d, d);
+  const padT = 22, padB = 22, ch = h - padT - padB, n = 10, slot = w / n, max = Math.max(10, top, ...list.map(x => x.s));
+  c.font = '600 11px Cinzel, serif'; c.textAlign = 'center';
+  // personal best: a gold line across the chart
+  const by = padT + ch * (1 - top / max);
+  if (top > 0) { c.strokeStyle = 'rgba(242,194,79,.55)'; c.setLineDash([4, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(0, by); c.lineTo(w, by); c.stroke(); c.setLineDash([]); }
+  c.strokeStyle = '#c8642e66'; c.beginPath(); c.moveTo(0, padT + ch + .5); c.lineTo(w, padT + ch + .5); c.stroke();
+  const hi = Math.max(...list.map(x => x.s), 0);
+  list.forEach((f, i) => {
+    const k = n - list.length + i, x = k * slot + slot * .2, bw = slot * .6, bh = Math.max(2, ch * f.s / max), y = padT + ch - bh, isTop = f.s === hi && hi > 0;
+    // a column, painted like the vase: clay with a dark outline, gold for the best of the ten
+    c.fillStyle = isTop ? '#e9b545' : '#c8642e'; c.fillRect(x, y, bw, bh);
+    c.fillStyle = 'rgba(21,13,8,.35)'; c.fillRect(x + bw * .62, y, bw * .38, bh);
+    c.fillStyle = isTop ? '#f2c24f' : '#f3e3c3'; c.fillText(String(f.s), x + bw / 2, y - 6);
+    if (i === list.length - 1) { c.fillStyle = '#8f7a5c'; c.textAlign = 'right'; c.fillText('Latest', x + bw, h - 6); c.textAlign = 'center'; }
+  });
+  if (top > 0) { c.textAlign = 'right'; c.fillStyle = '#f2c24f'; c.fillText('Best ' + top, w - 2, Math.max(11, by - 4)); }
+};
+let recNew = [];
+const openRecords = () => {
+  const s = SV() || PR.newSave(), st = s.stats, q = $('rq');
+  const top = Math.max(s.best, best), tk = PR.dayKey(), today = s.today.key === tk ? s.today.best : 0;
+  const last = s.history.slice(-10), avg10 = last.length ? last.reduce((a, f) => a + f.s, 0) / last.length : 0;
+  let h = '<header><button class="x" type="button" id="rback" aria-label="Back">‹</button><h1><small>THE FLIGHT</small>Records</h1><p class="rank">' + esc(PR.rankOf(s).name) + '</p></header>';
+  if (recNew.length) {
+    h += recNew.map(id => { const a = ACH.find(x => x.id === id); return a ? '<div class="rnew" data-art="' + a.id + '"><span class="rc"></span><div><b>ARTEFACT DISCOVERED</b><p>' + esc(a.artefact) + ' · ' + esc(a.name) + '</p><p style="font-size:12px;color:#c9b38a">' + esc(a.link) + ' Find it in The Treasury.</p></div></div>' : ''; }).join('');
+  }
+  h += '<div class="rhero"><div class="rt g"><b>' + n0(top) + '</b><span>Best ever</span></div><div class="rt"><b>' + n0(today) + '</b><span>Today\'s best</span></div><div class="rt"><b>' + n0(st.flights) + '</b><span>Flights</span></div></div>';
+  h += '<h2>Last ten flights' + (last.length ? '<span>average ' + n0(avg10) + '</span>' : '') + '</h2>';
+  h += last.length ? '<div class="rchart"><canvas id="rchart" aria-label="Scores of your last ' + last.length + ' flights: ' + last.map(f => f.s).join(', ') + '"></canvas></div>' : '<p class="rnote">Your last ten flights will appear here once you have flown.</p>';
+  const li = (k, v, dim) => '<li' + (dim ? ' class="dim"' : '') + '><span>' + k + '</span><b>' + v + '</b></li>';
+  h += '<h2>In the sky</h2><ul class="rlist">' + li('Points scored', n0(st.points)) + li('Average score', st.flights ? n0(st.points / st.flights) : '0') + li('Time in the sky', fmtDur(st.time)) + li('Longest flight', fmtDur(st.longest))
+    + li('Columns passed', n0(st.pillars)) + (st.gates ? li('Gates passed', n0(st.gates)) : '') + (st.meteors ? li('Meteors survived', n0(st.meteors)) : '') + '</ul>';
+  h += '<h2>Laurels</h2><ul class="rlist">' + li('Laurels gathered', n0(s.laurels.lifetime)) + li('Most in one flight', n0(st.maxLaurels)) + li('Longest unbroken run', n0(st.bestStreak)) + '</ul>';
+  // A milestone's name stays hidden until you have reached it.
+  h += '<h2>Milestones</h2><ul class="rlist">' + CFG.milestones.map((m, i) => st.milestones[i] ? li(m.at + ' · ' + esc(m.name), st.milestones[i] === 1 ? 'once' : n0(st.milestones[i]) + ' times') : li(m.at + ' · Not yet reached', '', true)).join('') + '</ul>';
+  h += '<h2>The Treasury</h2><ul class="rlist">' + li('Artefacts discovered', PR.unlockedCount(s) + ' of ' + ACH.length) + li('Pegasus colours', Object.keys(s.skins.owned).length + ' of ' + AMPHORA_DATA.SKINS.length) + '</ul>';
+  q.innerHTML = h;
+  q.querySelectorAll('.rnew').forEach(el => el.querySelector('.rc').replaceWith(artCanvas(el.dataset.art, 64, 'painted')));
+  $('title').hidden = true; $('records').hidden = false; $('rback').focus({ preventScroll: true });
+  if (last.length) drawRecChart($('rchart'), last, top);
+};
+const closeRecords = () => { $('records').hidden = true; $('title').hidden = false; recNew = []; $('trec').focus({ preventScroll: true }); };
+$('trec').addEventListener('click', () => {
+  const s = SV();
+  if (s) { const r = PR.visitRecords(s); try { AmphoraSave.persist(); } catch (e) {} recNew = r && r.ach ? r.ach : [];
+    if (recNew.length) { const a = ACH.find(x => x.id === recNew[0]); snd(a && a.secret ? 'secret' : 'achievement'); } else snd('stone'); }
+  else snd('stone');
+  openRecords(); $('records').scrollTop = 0;
+});
+$('records').addEventListener('click', e => { if (e.target.closest('#rback')) closeRecords(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('records').hidden) closeRecords(); });
+addEventListener('resize', () => { if (!$('records').hidden && $('rchart')) { const s = SV(); drawRecChart($('rchart'), s.history.slice(-10), Math.max(s.best, best)); } });
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
 let devTaps = [];
