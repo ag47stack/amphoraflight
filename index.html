@@ -40,13 +40,47 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:44px 22px 84px;text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
+#title[hidden]{display:none}
+.crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both}
+.over{font:600 13px Cinzel,serif;letter-spacing:.42em;color:#150d08;margin:0 0 6px;padding-left:.42em}
+#title h2{margin:0;font:800 clamp(42px,15vw,60px)/.92 Cinzel,serif;color:#150d08;letter-spacing:.06em;padding-left:.06em;text-shadow:0 2px 0 #f4e4c166}
+#title h2 span{display:block;font-size:.62em;letter-spacing:.32em;padding-left:.32em;color:#3a1c0c}
+.key{height:12px;margin:12px auto 0;width:200px;background:repeating-linear-gradient(90deg,#150d08 0 3px,transparent 3px 12px),linear-gradient(#150d08,#150d08) top/100% 3px no-repeat,linear-gradient(#150d08,#150d08) bottom/100% 3px no-repeat;opacity:.85}
+.tag{margin:10px 0 0;font:600 15px Cinzel,serif;color:#2a140a}
+.menu{width:min(280px,100%);display:flex;flex-direction:column;gap:10px;animation:rise .7s .35s ease-out both}
+.menu button{margin:0;width:100%}
+#play{min-height:64px;font-size:26px;letter-spacing:.08em;background:var(--gold);box-shadow:0 5px 0 #7a5212,0 0 0 3px #150d08;animation:glow 2.2s 1.2s ease-in-out infinite}
+#play:active{box-shadow:0 2px 0 #7a5212,0 0 0 3px #150d08}
+#tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
+.row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
+#tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes glow{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.crest,.menu,#play{animation:none}}
+#back{display:none}#panel.board #back{display:block;margin:14px auto 0;width:100%}#panel.board #psub,#panel.board #nums,#panel.board #new,#panel.board #lbform,#panel.board .btns,#panel.board #info{display:none}
 </style>
 </head>
 <body>
 <main>
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
   <div id="hud"><div id="score" aria-live="polite">0</div></div>
-  <div id="panel">
+  <div id="title">
+    <div class="crest">
+      <p class="over">The flight of</p>
+      <h2>Amphora<span>Flight</span></h2>
+      <div class="key" aria-hidden="true"></div>
+      <p class="tag">Ride the winged horse of Olympus</p>
+    </div>
+    <div class="menu">
+      <button id="play" type="button">Play</button>
+      <p id="tday"></p>
+      <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
+      <p id="tbest"></p>
+    </div>
+  </div>
+  <div id="panel" hidden>
     <div class="card">
       <h1 id="ptitle">Amphora Flight</h1>
       <p id="day"></p>
@@ -63,6 +97,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <div class="btns">
         <button id="daily" type="button">Daily Flight</button>
         <button id="free" type="button" class="alt">Free flight</button>
+        <button id="menu" type="button" class="alt">Menu</button>
       </div>
       <p class="keys" id="info"></p>
       <section id="lb" hidden aria-label="Leaderboard">
@@ -70,6 +105,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
         <ol id="lblist"></ol>
         <p id="lbnote"></p>
       </section>
+      <button id="back" type="button" class="alt">Back</button>
     </div>
   </div>
 </main>
@@ -122,9 +158,9 @@ const tone = (f = 440, d = .12, type = 'triangle', vol = .05) => {
   } catch (e) {}
 };
 
-const start = (m = run) => { run = m; rng = m === 'daily' ? mulberry(today().key * 2654435761) : Math.random; reset(); mode = 'play'; $('panel').hidden = true; flap(); };
+const start = (m = run) => { run = m; rng = m === 'daily' ? mulberry(today().key * 2654435761) : Math.random; reset(); mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; flap(); };
 const flap = () => { peg.vy = -390; flapT = 1; tone(330, .06, 'triangle', .035); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { if (mode === 'play') flap(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 const addCol = () => {
   const gap = Math.max(132, 172 - score * 1.4);
@@ -143,7 +179,7 @@ const die = () => {
   const isNew = score > best; if (isNew) { best = score; saveBest(); }
   const db = dailyBest(), newDay = run === 'daily' && score > db; if (newDay) saveDaily(score);
   lastNew = isNew || newDay;
-  $('ptitle').textContent = 'Fallen';
+  $('panel').classList.remove('board'); $('ptitle').textContent = 'Fallen';
   $('psub').textContent = LINES.filter(l => score >= l[0]).pop()[1];
   $('nums').hidden = false; $('last').textContent = score;
   $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, score) : best;
@@ -307,7 +343,7 @@ const STEP = 1 / 120; let acc = 0;
 const loop = now => { acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= STEP) { step(STEP); acc -= STEP; } draw(); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
@@ -355,10 +391,17 @@ $('taball').addEventListener('click', () => { tab = 'all'; showBoard(); });
 addEventListener('online', () => flush().then(showBoard));
 flush().finally(showBoard);
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card')) { e.preventDefault(); press(); } });
+$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card') && !$('panel').classList.contains('board')) { e.preventDefault(); press(); } });
 $('daily').addEventListener('click', () => start('daily'));
 $('free').addEventListener('click', () => start('free'));
-addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+const toMenu = () => { reset(); mode = 'ready'; $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
+$('play').addEventListener('click', () => start('daily'));
+$('tfree').addEventListener('click', () => start('free'));
+$('menu').addEventListener('click', toMenu);
+$('back').addEventListener('click', toMenu);
+$('tboard').addEventListener('click', () => { $('title').hidden = true; const p = $('panel'); p.classList.add('board'); $('ptitle').textContent = 'Leaderboard'; $('day').hidden = false; p.hidden = false; tab = 'day'; showBoard(); $('back').focus({ preventScroll: true }); });
+$('hud').hidden = true;
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; if (e.target.closest && e.target.closest('button') && (e.code === 'Enter' || e.code === 'Space')) return; if (!$('panel').hidden && $('panel').classList.contains('board')) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
