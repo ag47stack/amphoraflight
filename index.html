@@ -682,7 +682,15 @@ const gateSounds = () => {
   }
 };
 const audioFrame = dt => { AU.scene(sceneNow()); gateSounds(); AU.tick(dt); };
-const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = Math.min(acc + fdt, .1); last = now; while (acc >= STEP) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
+// Smooth pacing: phones deliver frames a little unevenly (16.2 ms, 17.1 ms...). Frames that arrive roughly on time
+// advance the game by exactly one refresh interval, so every frame moves the same distance; late frames catch up.
+let frameEst = 1 / 60;
+const paced = fdt => {
+  if (fdt > 0 && fdt < .05) frameEst += (fdt - frameEst) * .05;
+  const ideal = Math.max(1, Math.round(frameEst / STEP)) * STEP;
+  return Math.abs(fdt - ideal) < ideal * .3 ? ideal : fdt;
+};
+const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
 const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
@@ -765,6 +773,8 @@ let devTaps = [];
 document.querySelector('.over').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
 if (/[?&#]dev\b/.test(location.search + location.hash)) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
 addEventListener('pointerdown', () => AU.unlock(), { passive: true });
+for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => AU.unlock(), { passive: true, capture: true });   // iPhone needs one of these
+setTimeout(() => AU.preload(), 300);
 addEventListener('keydown', () => AU.unlock());
 document.addEventListener('visibilitychange', () => (document.hidden ? AU.suspend() : AU.resume()));
 addEventListener('pagehide', () => AU.suspend());

@@ -209,20 +209,36 @@
   }
 
   // ---------- recorded assets (optional) ----------
-  const trimPadding = b => {
+  const trimPadding = (b, mk) => {
     const ch = [...Array(b.numberOfChannels)].map((_, i) => b.getChannelData(i)), n = b.length, q = 1e-4;
     let a = 0, z = n - 1; const loud = i => ch.some(d => Math.abs(d[i]) > q);
     while (a < n && !loud(a)) a++; while (z > a && !loud(z)) z--;
     if (a === 0 && z === n - 1) return b;
-    const out = ctx.createBuffer(b.numberOfChannels, z - a + 1, b.sampleRate);
+    const out = mk.createBuffer(b.numberOfChannels, z - a + 1, b.sampleRate);
     ch.forEach((d, i) => out.copyToChannel(d.subarray(a, z + 1), i)); return out;
   };
-  const decode = data => new Promise((ok, no) => { const p = ctx.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
+  const decode = (dc, data) => new Promise((ok, no) => { const p = dc.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
+  // Clips are decoded once, early, on a silent offline context (no tap needed), so the first flight never stalls on it.
+  // The decoded buffers play on the real context later.
+  let decoder = null, unlocked = false;
+  const decoderCtx = () => {
+    if (decoder) return decoder;
+    const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    try { decoder = OAC ? new OAC(1, 1, 44100) : null; } catch (e) { decoder = null; }
+    return decoder || ctx;
+  };
   const loadAsset = async name => {
     const a = CLIPS[name]; if (!a || buffers[name] !== undefined) return;
     buffers[name] = null;
-    try { const r = await fetch(a.url); if (!r.ok) return; buffers[name] = trimPadding(await decode(await r.arrayBuffer())); if (name === 'rain' && layer.rain) relayer('rain'); } catch (e) { buffers[name] = null; }
+    try {
+      const r = await fetch(a.url); if (!r.ok) { buffers[name] = undefined; return; }
+      const data = await r.arrayBuffer(), dc = decoderCtx();
+      if (!dc) { buffers[name] = undefined; return; }      // try again once the real context exists
+      buffers[name] = trimPadding(await decode(dc, data), dc);
+      if (name === 'rain' && layer.rain) relayer('rain');
+    } catch (e) { buffers[name] = null; }
   };
+  const loadAll = () => { for (const k of Object.keys(CLIPS)) loadAsset(k); };
   const has = name => !!buffers[name];
   const clipLen = (name, rate = 1) => (buffers[name] ? buffers[name].duration / rate : 0);
   // one recorded clip. o: { gain, rate, at, pan, flight, bus }
@@ -314,10 +330,14 @@
   const A = {
     ASSETS, SOUNDS,
     get ready() { return ready; },
+    preload() { loadAll(); },              // decode the recordings early, before any tap
     unlock() {
       if (!ctx && !build()) return;
-      if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
-      for (const k of Object.keys(CLIPS)) loadAsset(k);
+      // iPhone Safari starts sound only inside a tap that has ended (touchend or click); call this from those.
+      // 'interrupted' is iOS after a call, Siri or the lock screen.
+      if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
+      if (!unlocked) { try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); unlocked = true; } catch (e) {} }
+      loadAll();
       if (cur !== 'off' && !Object.keys(layer).length) setScene(cur);
     },
     settings(s) { cfg = { ...cfg, ...s }; applyLevels(false); },
