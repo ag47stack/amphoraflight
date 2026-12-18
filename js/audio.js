@@ -336,7 +336,7 @@
       // iPhone Safari starts sound only inside a tap that has ended (touchend or click); call this from those.
       // 'interrupted' is iOS after a call, Siri or the lock screen.
       if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
-      if (!unlocked) { try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); unlocked = true; } catch (e) {} }
+      if (ctx.state !== 'running') { try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); } catch (e) {} }
       loadAll();
       if (cur !== 'off' && !Object.keys(layer).length) setScene(cur);
     },
@@ -382,6 +382,8 @@
     suspend() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },
     resume() { if (ctx && ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {}); },
     loaded() { return Object.keys(CLIPS).filter(has); },
+    diag() { return { state: ctx ? ctx.state : 'not started', rate: ctx ? ctx.sampleRate : 0, session: navigator.audioSession ? navigator.audioSession.type : 'n/a', loaded: Object.keys(CLIPS).filter(has).length + '/' + Object.keys(CLIPS).length, failed: Object.keys(CLIPS).filter(k => buffers[k] === null).join(' '), muted: cfg.muted, master: cfg.master, sfx: cfg.sfx, offline: !!(root.OfflineAudioContext || root.webkitOfflineAudioContext) }; },
+    beep() { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = .25; o.connect(g).connect(ctx.destination); o.start(); o.stop(now() + .35); },
     stats() { return { loaded: Object.keys(CLIPS).filter(has).length, voices, live: live.size, layers: Object.keys(layer), scene: cur, state: ctx ? ctx.state : 'none', grind: grindLevel }; },
   };
   root.AmphoraAudio = A;

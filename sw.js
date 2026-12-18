@@ -1,6 +1,6 @@
 // Keeps Amphora Flight playable offline: every file is cached on the first visit.
 // Bump VERSION whenever a file changes, so phones fetch the new copy.
-const VERSION = 'amphora-flight-v17';
+const VERSION = 'amphora-flight-v18';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cinzel.woff2', 'marcellus.woff2', 'js/data.js', 'js/progress.js', 'js/save.js', 'js/services.js', 'js/artefacts.js', 'js/audio.js', 'audio/artefact.mp3', 'audio/choir-immortality.mp3', 'audio/flap.mp3', 'audio/laurel.mp3', 'audio/meteor-impact.mp3', 'audio/meteor-whoosh-final.mp3', 'audio/meteor-whoosh.mp3', 'audio/pillar-hit.mp3', 'audio/rain-loop.mp3', 'audio/stone-gate.mp3', 'audio/thunder-close.mp3', 'audio/thunder-distant-a.mp3', 'audio/thunder-distant-b.mp3', 'audio/wind-gust.mp3', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 });
 
 // The page itself: network first, so a new version shows at once when online; the cache when offline.
-// Everything else (font, icons): cache first.
+// Everything else: from this version's cache only (never an older version's), else the network.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const keep = res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return res; };
@@ -20,5 +20,5 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('./'))));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(keep)));
+  e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit || fetch(e.request).then(keep)));
 });
