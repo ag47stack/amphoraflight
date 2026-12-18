@@ -1,0 +1,12 @@
+{
+  "appId": "com.amphoraflight.game",
+  "appName": "Amphora Flight",
+  "webDir": "dist",
+  "backgroundColor": "#150d08",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#150d08",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  }
+}

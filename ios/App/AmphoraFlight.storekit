@@ -1,0 +1,93 @@
+{
+  "identifier": "66AEB194-3497-4D47-AE7D-86E4691CF311",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6740000001",
+      "localizations": [
+        {
+          "description": "300 laurels to spend in the Stables",
+          "displayName": "300 Laurels",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.amphoraflight.game.laurels300",
+      "referenceName": "Laurels 300",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.49",
+      "familyShareable": false,
+      "internalID": "6740000002",
+      "localizations": [
+        {
+          "description": "900 laurels to spend in the Stables",
+          "displayName": "900 Laurels",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.amphoraflight.game.laurels900",
+      "referenceName": "Laurels 900",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6740000003",
+      "localizations": [
+        {
+          "description": "2,000 laurels to spend in the Stables",
+          "displayName": "2,000 Laurels",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.amphoraflight.game.laurels2000",
+      "referenceName": "Laurels 2000",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6740000004",
+      "localizations": [
+        {
+          "description": "4,500 laurels to spend in the Stables",
+          "displayName": "4,500 Laurels",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.amphoraflight.game.laurels4500",
+      "referenceName": "Laurels 4500",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6740000005",
+      "localizations": [
+        {
+          "description": "No full-screen adverts between flights",
+          "displayName": "Remove Adverts",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.amphoraflight.game.removeads",
+      "referenceName": "Remove Adverts",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_developerTeamID": "4DMUMF3F7P",
+    "_failTransactionsEnabled": false,
+    "_locale": "en_GB",
+    "_storefront": "GBR",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

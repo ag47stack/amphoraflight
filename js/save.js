@@ -14,17 +14,21 @@
     async preload(keys) { for (const k of keys) { try { this.cache[k] = localStorage.getItem(k); } catch (e) { this.cache[k] = null; } } },
     get(k) { if (k in this.cache) return this.cache[k]; try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { this.cache[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    async setNow(k, v) { if (!this.set(k, v)) throw new Error('could not save'); },   // localStorage writes at once
     remove(k) { delete this.cache[k]; try { localStorage.removeItem(k); } catch (e) {} },
   };
-  // Prepared for the native app: uses @capacitor/preferences when it is present. Not active on the web.
+  // The App Store build: @capacitor/preferences (iOS UserDefaults), kept with the app, not cleared like web storage.
+  // Writes are queued in order; setNow() resolves only once iOS has the value (used before finishing a purchase).
   const CapacitorPreferencesAdapter = {
     name: 'capacitorPreferences',
-    cache: {},
+    cache: {}, chain: Promise.resolve(),
     plugin() { return root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Preferences; },
     async preload(keys) { const p = this.plugin(); for (const k of keys) { try { this.cache[k] = (await p.get({ key: k })).value ?? null; } catch (e) { this.cache[k] = null; } } },
     get(k) { return k in this.cache ? this.cache[k] : null; },
-    set(k, v) { this.cache[k] = v; try { this.plugin().set({ key: k, value: v }); return true; } catch (e) { return false; } },
-    remove(k) { delete this.cache[k]; try { this.plugin().remove({ key: k }); } catch (e) {} },
+    write(k, v) { const w = this.chain.then(() => this.plugin().set({ key: k, value: v })); this.chain = w.catch(() => {}); return w; },
+    set(k, v) { this.cache[k] = v; this.write(k, v); return true; },
+    setNow(k, v) { this.cache[k] = v; return this.write(k, v); },
+    remove(k) { delete this.cache[k]; this.chain = this.chain.then(() => this.plugin().remove({ key: k })).catch(() => {}); },
   };
   const pickAdapter = () => (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform() && CapacitorPreferencesAdapter.plugin()) ? CapacitorPreferencesAdapter : LocalStorageAdapter;
 
@@ -63,6 +67,15 @@
       if (prev && prev !== text && parse(prev)) this.adapter.set(BACKUP_KEY, prev);
       this.adapter.set(KEY, text);
     },
+    // Save and wait until the device has it. A purchase is finished with Apple only after this resolves.
+    async persistNow() {
+      if (!this.data) return;
+      const text = JSON.stringify(this.data);
+      if (this.dev) return this.adapter.setNow(DEV_KEY, text);
+      const prev = this.adapter.get(KEY);
+      if (prev && prev !== text && parse(prev)) this.adapter.set(BACKUP_KEY, prev);
+      await this.adapter.setNow(KEY, text);
+    },
     // Developer profile: a separate, temporary save. The real save is untouched until leaving.
     enterDev() {
       if (this.dev) return;
@@ -76,7 +89,9 @@
     resetDev() { if (!this.dev) return; this.data = P.newSave(); this.data.settings = { ...this.realData.settings }; this.data.tutorialDone = true; this.data.dev = true; this.persist(); },
     // Reset Progress: a new save, keeping settings. Leaves the older keys alone so nothing re-migrates.
     resetAll() {
-      const keep = { ...this.data.settings }; this.data = P.newSave(); this.data.settings = keep; this.data.tutorialDone = true;
+      // Bought laurels and purchases survive a reset: they were paid for and never expire.
+      const keep = { ...this.data.settings }, bought = this.data.purchases; this.data = P.newSave(); this.data.settings = keep; this.data.tutorialDone = true;
+      if (bought) { this.data.purchases = bought; this.data.laurels.balance = bought.bought; }
       if (!this.dev) { this.adapter.remove(BACKUP_KEY); for (const key of Object.values(LEGACY)) this.adapter.remove(key); }
       this.persist();
     },

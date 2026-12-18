@@ -3,3 +3,4 @@ audio/source-originals/
 
 # App Store build output (node scripts/build.mjs)
 dist/
+node_modules/

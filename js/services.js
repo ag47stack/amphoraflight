@@ -46,7 +46,8 @@
   };
 
   const Pantheon = {
-    provider: isNative() ? GameCenterProvider : WebProvider,
+    // The first App Store build keeps the game's own leaderboard; Game Center is not part of it (NATIVE.md).
+    provider: WebProvider,
     // queue lives in the save (save.pending); flush sends what it can, in order
     async flush(save, persist) {
       if (!save || !save.pending.length || !this.provider.status().available) return save ? save.pending.length === 0 : true;
@@ -75,12 +76,71 @@
   };
 
   // ---------- Adverts ----------
-  // Rewarded adverts exist only in the App Store build (see MONETISATION.md). On the web there are none:
-  // available() is false and rewarded() resolves false, so nothing is ever granted without an advert.
+  // Google AdMob in the App Store build (settings in js/config.js; MONETISATION.md for the rules).
+  // On the web there are none: available() is false and rewarded() resolves false, so nothing is granted.
+  // Non-personalised adverts only, so no Apple tracking prompt. In the UK and EU, Google's consent form is
+  // shown first where the law needs it. Any failure (offline, no advert to show) just means no advert.
   const Adverts = {
-    available() { return false; },              // App Store build: true once the advert plugin is ready
-    async rewarded(placement) { return false; }, // App Store build: resolves true only when the advert was watched
+    ready: false, rewardedLoaded: false, interLoaded: false, consent: null, lastInterAt: 0, starting: null,
+    plugin() { return isNative() && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob; },
+    cfg() { return (root.AMPHORA_CONFIG && root.AMPHORA_CONFIG.ads) || null; },
+    opts(unit) { const c = this.cfg(); return { adId: c.units[unit], isTesting: !!c.testing, npa: c.npa !== false }; },
+    init() { return this.starting || (this.starting = this.start().finally(() => { this.starting = null; })); },
+    async start() {
+      const A = this.plugin(), c = this.cfg(); if (!A || !c || this.ready) return;
+      try {
+        let ci = await A.requestConsentInfo({});
+        if (ci && ci.status === 'REQUIRED' && ci.isConsentFormAvailable) ci = await A.showConsentForm();
+        this.consent = ci;
+      } catch (e) { this.consent = null; }                      // offline: try again when back online
+      if (!this.consent || this.consent.canRequestAds === false) return;
+      try { await A.initialize({ initializeForTesting: !!c.testing, maxAdContentRating: c.maxAdContentRating, tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false }); }
+      catch (e) { return; }
+      this.ready = true; this.loadRewarded(); this.loadInterstitial();
+    },
+    async loadRewarded() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.prepareRewardVideoAd(this.opts('rewarded')); this.rewardedLoaded = true; } catch (e) { this.rewardedLoaded = false; } },
+    async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready) return; try { await A.prepareInterstitial(this.opts('interstitial')); this.interLoaded = true; } catch (e) { this.interLoaded = false; } },
+    available() { return this.ready && this.rewardedLoaded; },
+    // Resolves true only when the player watched to the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'
+    async rewarded(placement) {
+      const A = this.plugin(); if (!this.available()) return false;
+      this.rewardedLoaded = false;
+      const handles = []; let earned = false, finish;
+      const done = new Promise(r => { finish = r; });
+      try {
+        handles.push(await A.addListener('onRewardedVideoAdReward', () => { earned = true; }));
+        handles.push(await A.addListener('onRewardedVideoAdDismissed', () => finish()));
+        handles.push(await A.addListener('onRewardedVideoAdFailedToShow', () => finish()));
+        A.showRewardVideoAd().catch(() => finish());
+        await done;
+      } catch (e) {}
+      handles.forEach(h => { try { h.remove(); } catch (e) {} });
+      this.loadRewarded();
+      return earned;
+    },
+    // A gentle full-screen advert between flights. calm: no new record, artefact or unlock this flight.
+    async maybeInterstitial({ flights, gameOvers, calm, removeAds }) {
+      const A = this.plugin(), r = this.cfg() && this.cfg().interstitial;
+      if (!A || !r || !this.ready || !this.interLoaded || removeAds || !calm) return false;
+      if (flights <= r.firstAfterFlights || gameOvers % r.everyGameOvers !== 0) return false;   // none in the first 5 flights
+      if (Date.now() - this.lastInterAt < r.minGapSec * 1000) return false;
+      this.interLoaded = false; this.lastInterAt = Date.now();
+      const handles = []; let finish; const done = new Promise(res => { finish = res; });
+      try {
+        handles.push(await A.addListener('interstitialAdDismissed', () => finish()));
+        handles.push(await A.addListener('interstitialAdFailedToShow', () => finish()));
+        A.showInterstitial().catch(() => finish());
+        await done;
+      } catch (e) {}
+      handles.forEach(h => { try { h.remove(); } catch (e) {} });
+      this.loadInterstitial();
+      return true;
+    },
+    // UK/EU: the player can change their advert consent later (Settings, "Advert privacy choices").
+    privacyChoicesNeeded() { return !!(this.consent && this.consent.privacyOptionsRequirementStatus === 'REQUIRED'); },
+    async showPrivacyChoices() { const A = this.plugin(); if (!A) return; try { await A.showPrivacyOptionsForm(); this.consent = await A.requestConsentInfo({}); } catch (e) {} },
   };
+  root.addEventListener && root.addEventListener('online', () => { if (Adverts.plugin() && !Adverts.ready) Adverts.init(); else if (Adverts.ready) { if (!Adverts.rewardedLoaded) Adverts.loadRewarded(); if (!Adverts.interLoaded) Adverts.loadInterstitial(); } });
 
   // ---------- Lifecycle ----------
   const Lifecycle = {

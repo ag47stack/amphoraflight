@@ -47,12 +47,15 @@ frame diagnostics. Tapping "A tale from the vase" five times shows test starts a
 - `index.html`: the game (plain HTML, CSS and JavaScript, no build step for the web)
 - `js/data.js` (awards, colours, ranks, facts), `js/progress.js` (rules), `js/save.js` (saving), `js/services.js` (leaderboard, haptics, adverts hooks), `js/artefacts.js` (artefact pictures), `js/audio.js` (sound)
 - `sw.js`, `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: offline copy and Home Screen app
-- `privacy.html`: the privacy policy (also the App Store privacy URL)
 - Fonts: Cinzel, Cinzel Decorative and Marcellus, under the SIL Open Font License (the `*-OFL.txt` files)
 - `scripts/build.mjs`: the App Store copy, into `dist/` (`node scripts/build.mjs`)
 - `tests/progress.test.js`: rules tests (`node tests/progress.test.js`)
 - `server/server.mjs`: the leaderboard server (below)
-- `NATIVE.md`, `MONETISATION.md`, `RELEASE-V1.0.md`: the App Store plan, the money plan and the V1.0 report
+- `js/config.js` (advert and purchase IDs), `js/store.js` (buying laurels in the iOS app)
+- `ios/`, `capacitor.config.json`, `package.json`, `native/storekit-purchases/`: the iOS app (Capacitor 8 and a StoreKit 2 plugin)
+- `privacy.html`, `support.html`: the privacy policy and support page (also the App Store URLs)
+- `docs/approved-did-you-know-facts.pdf`: the owner's approved fact copy
+- `NATIVE.md`, `APP_STORE.md`, `MONETISATION.md`, `RELEASE-V1.0.md`: the iOS app, the TestFlight handoff, the money plan and the V1.0 report
 - `icon.html`, `render-icons.js`: redraw the icons from the game's own Pegasus (`node render-icons.js`, needs Playwright)
 
 ## Leaderboard
@@ -60,7 +63,7 @@ frame diagnostics. Tapping "A tale from the vase" five times shows test starts a
 Players add a score with just a name (no account). `server/server.mjs` is the score server: plain
 Node with no dependencies, keeping scores in one JSON file on a Fly.io volume (`DATA_DIR`, default
 `/data`). It keeps a top list for each Daily Flight and one for all time, one entry per name, and
-only accepts requests from the game's own site (`ALLOWED_ORIGINS`).
+only accepts requests from the game's own site and the iOS app (`ALLOWED_ORIGINS=https://ag47stack.github.io,capacitor://localhost`).
 
 - `GET /scores?period=day|week|all&day=YYYYMMDD&offset=0&limit=25&me=Name`: a page of the board, its total and your place
 - `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10 (older copies of the game)

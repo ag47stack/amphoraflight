@@ -188,5 +188,54 @@ test('locked awards never reveal their name, artefact, picture or story', () => 
   assert.equal(v.name, "Hermes' Flight"); assert.equal(v.artefact, 'Winged Sandals'); assert.equal(v.look, 'painted');
 });
 
+console.log('In-app purchases and the advert gift (App Store build)');
+const CAT = { 'com.amphoraflight.game.laurels300': { laurels: 300 }, 'com.amphoraflight.game.removeads': { removeAds: true } };
+const tx = (id, o = {}) => ({ transactionId: id, productId: 'com.amphoraflight.game.laurels300', verified: true, quantity: 1, revoked: false, ...o });
+test('a verified pack credits its laurels once, to the balance only, and records the transaction', () => {
+  const s = P.newSave();
+  assert.equal(P.applyPurchase(s, tx('1001'), CAT, NOW).status, 'credited');
+  assert.equal(s.laurels.balance, 300); assert.equal(s.laurels.lifetime, 0); assert.equal(s.purchases.bought, 300);
+  assert.deepEqual(s.purchases.done['1001'], { p: 'com.amphoraflight.game.laurels300', n: 300, at: NOW });
+});
+test('the same transaction again (relaunch after an interruption, or a duplicate event) credits nothing', () => {
+  const s = P.newSave(); P.applyPurchase(s, tx('1002'), CAT, NOW);
+  const again = P.repair(JSON.parse(JSON.stringify(s)));   // as reloaded from storage
+  assert.equal(P.applyPurchase(again, tx('1002'), CAT, NOW).status, 'duplicate'); assert.equal(again.laurels.balance, 300);
+});
+test('buying the same pack repeatedly credits every new transaction', () => {
+  const s = P.newSave(); for (const id of ['a1', 'a2', 'a3']) P.applyPurchase(s, tx(id), CAT, NOW);
+  assert.equal(s.laurels.balance, 900);
+});
+test('an unverified, unknown or empty transaction is rejected and credits nothing', () => {
+  const s = P.newSave();
+  assert.equal(P.applyPurchase(s, tx('b1', { verified: false }), CAT).status, 'rejected');
+  assert.equal(P.applyPurchase(s, tx('b2', { productId: 'other' }), CAT).status, 'rejected');
+  assert.equal(P.applyPurchase(s, null, CAT).status, 'rejected');
+  assert.equal(s.laurels.balance, 0); assert.deepEqual(s.purchases.done, {});
+});
+test('a refunded pack that was never credited is finished without credit', () => {
+  const s = P.newSave(); assert.equal(P.applyPurchase(s, tx('c1', { revoked: true }), CAT).status, 'refunded'); assert.equal(s.laurels.balance, 0);
+});
+test('bought laurels never expire: they survive spending on colours and a reload', () => {
+  const s = P.newSave(); P.applyPurchase(s, tx('d1'), CAT, NOW); assert.ok(P.buySkin(s, 'midnight', NOW));
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.laurels.balance, 0); assert.equal(r.purchases.bought, 300); assert.ok(r.skins.owned.midnight !== undefined);
+});
+test('remove adverts: owned once bought or restored, removed if refunded', () => {
+  const s = P.newSave();
+  assert.equal(P.applyPurchase(s, tx('e1', { productId: 'com.amphoraflight.game.removeads' }), CAT).status, 'credited'); assert.equal(s.purchases.removeAds, true);
+  assert.equal(P.applyPurchase(s, tx('e1', { productId: 'com.amphoraflight.game.removeads' }), CAT).status, 'duplicate'); assert.equal(s.purchases.removeAds, true);
+  P.applyPurchase(s, tx('e1', { productId: 'com.amphoraflight.game.removeads', revoked: true }), CAT); assert.equal(s.purchases.removeAds, false);
+  const fresh = P.newSave(); P.applyPurchase(fresh, tx('e1', { productId: 'com.amphoraflight.game.removeads' }), CAT); assert.equal(fresh.purchases.removeAds, true);
+});
+test('a damaged purchases record is repaired, not trusted', () => {
+  const r = P.repair({ purchases: { done: { x: 5, y: { p: 'p', n: 'nope' } }, bought: 'lots', removeAds: 'yes' } });
+  assert.deepEqual(Object.keys(r.purchases.done), ['y']); assert.equal(r.purchases.done.y.n, 0); assert.equal(r.purchases.bought, 0); assert.equal(r.purchases.removeAds, false);
+});
+test('the advert gift gives 25 spendable laurels once a day', () => {
+  const s = P.newSave(); assert.ok(P.takeAdGift(s, NOW)); assert.ok(!P.takeAdGift(s, NOW + 3600e3));
+  assert.equal(s.laurels.balance, 25); assert.equal(s.laurels.lifetime, 0);
+  assert.ok(P.takeAdGift(s, NOW + 86400e3)); assert.equal(s.laurels.balance, 50);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

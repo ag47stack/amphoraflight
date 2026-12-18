@@ -52,5 +52,5 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 
 ## Still to decide before building
 
-- The advert network, chosen for non-personalised adverts.
-- Final pack prices.
+- The advert network: Google AdMob is wired in with test IDs (APP_STORE.md); confirm it and send the real IDs.
+- Final pack prices, and the price of Remove Adverts.

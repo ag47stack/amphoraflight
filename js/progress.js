@@ -19,6 +19,10 @@
     today: { key: 0, best: 0 },
     dailyTries: { key: 0, used: 0, extra: 0 },   // Daily Flight attempts on that day; extra from adverts
     laurels: { balance: 0, lifetime: 0 },
+    // In-app purchases (App Store build). Saved in the same write as the laurel balance, so a purchase is
+    // credited exactly once: done holds every transaction already credited (id -> { p: product, n: laurels, at }).
+    purchases: { done: {}, bought: 0, removeAds: false },
+    adGift: { key: 0 },            // the day the daily advert gift (+25 laurels) was last taken
     stats: {
       flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
       milestones: [0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
@@ -48,6 +52,11 @@
     if (raw.today && typeof raw.today === 'object') s.today = { key: num(raw.today.key, 0), best: num(raw.today.best, 0) };
     if (raw.dailyTries && typeof raw.dailyTries === 'object') s.dailyTries = { key: num(raw.dailyTries.key, 0), used: Math.floor(num(raw.dailyTries.used, 0)), extra: Math.floor(num(raw.dailyTries.extra, 0)) };
     if (raw.laurels) s.laurels = { balance: num(raw.laurels.balance, 0), lifetime: num(raw.laurels.lifetime, 0) };
+    if (raw.purchases && typeof raw.purchases === 'object') {
+      const done = {}; if (raw.purchases.done && typeof raw.purchases.done === 'object') for (const [k, v] of Object.entries(raw.purchases.done)) if (v && typeof v === 'object') done[k] = { p: String(v.p || ''), n: num(v.n, 0), at: num(v.at, 0) };
+      s.purchases = { done, bought: Math.floor(num(raw.purchases.bought, 0)), removeAds: raw.purchases.removeAds === true };
+    }
+    if (raw.adGift && typeof raw.adGift === 'object') s.adGift = { key: num(raw.adGift.key, 0) };
     if (raw.stats) for (const k of Object.keys(s.stats)) {
       if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
       else s.stats[k] = num(raw.stats[k], s.stats[k]);
@@ -200,6 +209,35 @@
   // laurels gathered, so they can't unlock the laurel awards or raise a rank.
   const grantLaurels = (s, n) => { n = Math.floor(n); if (!(n > 0)) return false; s.laurels.balance += n; return true; };
 
+  // Apply a StoreKit transaction to the save. catalog: productId -> { laurels } or { removeAds: true }.
+  // Credits only a verified transaction, and only once (its id is recorded in the same save as the balance).
+  // Returns { status: 'credited' | 'duplicate' | 'refunded' | 'rejected', laurels, reason }. All but 'rejected' are
+  // finished with StoreKit once the save is written; 'rejected' is left unfinished.
+  const applyPurchase = (s, tx, catalog, now = Date.now()) => {
+    if (!tx || typeof tx !== 'object' || !tx.transactionId) return { status: 'rejected', laurels: 0, reason: 'no transaction' };
+    if (tx.verified !== true) return { status: 'rejected', laurels: 0, reason: 'not verified by Apple' };
+    const item = catalog && catalog[tx.productId];
+    if (!item) return { status: 'rejected', laurels: 0, reason: 'unknown product ' + tx.productId };
+    const id = String(tx.transactionId);
+    if (item.removeAds) {   // a non-consumable: owned while not refunded, also when restored on another device
+      s.purchases.removeAds = !tx.revoked;
+      if (s.purchases.done[id]) return { status: 'duplicate', laurels: 0 };
+      s.purchases.done[id] = { p: tx.productId, n: 0, at: now }; return { status: 'credited', laurels: 0 };
+    }
+    if (s.purchases.done[id]) return { status: 'duplicate', laurels: 0 };
+    if (tx.revoked) return { status: 'refunded', laurels: 0 };   // refunded before it was credited: finish it, credit nothing
+    const n = Math.floor(item.laurels) * Math.max(1, Math.floor(tx.quantity || 1));
+    if (!(n > 0)) return { status: 'rejected', laurels: 0, reason: 'no laurels in product' };
+    grantLaurels(s, n); s.purchases.bought += n;
+    s.purchases.done[id] = { p: tx.productId, n, at: now };
+    return { status: 'credited', laurels: n };
+  };
+
+  // The daily advert gift: +25 spendable laurels once a day, for watching a rewarded advert (App Store build).
+  const AD_GIFT = 25;
+  const canTakeAdGift = (s, now = Date.now()) => s.adGift.key !== dayKey(now);
+  const takeAdGift = (s, now = Date.now()) => { if (!canTakeAdGift(s, now)) return false; s.adGift = { key: dayKey(now) }; grantLaurels(s, AD_GIFT); return true; };
+
   // Daily Flight: three attempts a day, plus up to two more from rewarded adverts (App Store build).
   const DAILY_TRIES = 3, DAILY_EXTRA_MAX = 2;
   const dailyDay = (s, now) => { const k = dayKey(now); if (s.dailyTries.key !== k) s.dailyTries = { key: k, used: 0, extra: 0 }; return s.dailyTries; };
@@ -271,7 +309,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
