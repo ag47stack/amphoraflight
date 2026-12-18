@@ -50,14 +50,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .tag{margin:10px 0 0;font:600 15px Cinzel,serif;color:#2a140a}
 .menu{width:min(280px,100%);display:flex;flex-direction:column;gap:10px;animation:rise .7s .35s ease-out both}
 .menu button{margin:0;width:100%}
-#play{min-height:64px;font-size:26px;letter-spacing:.08em;background:var(--gold);box-shadow:0 5px 0 #7a5212,0 0 0 3px #150d08;animation:glow 2.2s 1.2s ease-in-out infinite}
-#play:active{box-shadow:0 2px 0 #7a5212,0 0 0 3px #150d08}
+#play{min-height:62px;font-size:26px;letter-spacing:.3em;padding:0 0 0 .3em;border-radius:6px;background:#150d08;color:var(--ink);border:2px solid var(--clay);box-shadow:inset 0 0 0 4px #150d08,inset 0 0 0 5px #c8642eaa,0 4px 14px #150d0866;animation:glow 2.6s 1.2s ease-in-out infinite}
+#play:active{transform:translateY(1px);box-shadow:inset 0 0 0 4px #150d08,inset 0 0 0 5px #c8642eaa}
+.row button{border-radius:6px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
 #tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
-@keyframes glow{50%{transform:scale(1.04)}}
+@keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
 @media (prefers-reduced-motion:reduce){.crest,.menu,#play{animation:none}}
 #back{display:none}#panel.board #back{display:block;margin:14px auto 0;width:100%}#panel.board #psub,#panel.board #nums,#panel.board #new,#panel.board #lbform,#panel.board .btns,#panel.board #info{display:none}
 </style>
