@@ -1,7 +1,7 @@
 # Amphora Flight
 
 A one-tap browser game painted like an ancient Greek black-figure vase. Fly a winged horse between
-Doric columns, take the laurel wreaths (+2) and beat your best score.
+Doric columns, take the laurel wreaths (+2, in about 1 gap in 4) and beat your best score.
 
 - Tap, click, or press space or the up arrow to beat your wings.
 - Each gap you pass is +1 point; a laurel wreath is +2 more. Hit a column or the bottom border and the run ends.

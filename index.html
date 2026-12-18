@@ -140,6 +140,7 @@ const CFG = {
   // The game's original curve, unchanged: faster and narrower until about 30 points.
   base: { speed: 150, speedPerPoint: 3, speedMax: 235, gap: 172, gapPerPoint: 1.4, gapMin: 132, spacing: 220 },
   physics: { flap: -390, gravity: 1300, maxFall: 590 },
+  wreaths: { chance: 0.25, points: 2 },                                   // share of gaps with a laurel wreath
   winds: { speedMul: 1.05, rampSec: 4, particles: 22 },                  // 50
   narrow: { gapMul: 0.925 },                                              // 100: new pillars only
   storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [7, 13], flash: 0.12, thunderDelaySec: [0.4, 1.3] }, // 150
@@ -346,7 +347,7 @@ const makeCol = () => {
     const minMid = prev.base + prev.gap / 2 - lim;
     if (top + gap / 2 < minMid) top = clamp(minMid - gap / 2, lo, hi);
   }
-  return { x: W + 10, w: 50, base: top, top, gap, amp, age: 0, passed: false, wr: w < .5 ? wy : null };
+  return { x: W + 10, w: 50, base: top, top, gap, amp, age: 0, passed: false, wr: w < CFG.wreaths.chance ? wy : null };
 };
 const peekCol = k => { while (ahead.length <= k) ahead.push(makeCol()); return ahead[k]; };
 const addCol = () => {
@@ -455,7 +456,7 @@ const step = dt => {
   }
   for (const g of wreaths) {
     g.x = g.c.x + 25; g.y = g.c.top + g.c.gap / 2 + g.dy;
-    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); tone(784, .14, 'triangle', .05); addScore(2); }
+    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); tone(784, .14, 'triangle', .05); addScore(CFG.wreaths.points); }
   }
   cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
 
