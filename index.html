@@ -69,6 +69,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .devt{display:grid;grid-template-columns:1fr 1fr;gap:4px}.devt button{margin:0;min-height:32px;padding:0 4px;font-size:11.5px;border-radius:5px}#devtools[hidden]{display:none}
 .devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
+#pause{position:absolute;left:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#pause[hidden]{display:none}#pause svg{width:20px;height:20px}
+#pausep{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08b3;border-radius:14px}#pausep[hidden]{display:none}#pausep .card{background:#150d08}
+#cd{position:absolute;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 96px/1 Cinzel,serif;color:#f4e4c1;text-shadow:0 3px 0 #150d08,0 0 24px #150d08aa}#cd[hidden]{display:none}#cd.go{animation:cdpop .9s ease-out both}@keyframes cdpop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
 #mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
@@ -122,6 +125,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
   <div id="hud"><div id="score" aria-live="polite">0</div><div id="pbm" hidden></div><div id="devtag" hidden>Test run</div></div>
   <button id="mute" type="button" aria-label="Sound on" hidden></button>
+  <button id="pause" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#f4e4c1"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#f4e4c1"/></svg></button>
+  <div id="pausep" hidden role="dialog" aria-labelledby="pph"><div class="card"><h1 id="pph">Paused</h1><p id="ppsub"></p><div class="btns"><button id="presume" type="button">Resume</button><button id="pend" type="button" class="alt">End flight</button></div><p class="keys" id="ppnote"></p></div></div>
+  <div id="cd" hidden aria-live="assertive"></div>
   <div id="title">
     <div class="crest">
       <p class="over">A tale from the vase</p>
@@ -348,11 +354,11 @@ const start = (m = run, devScore) => {
   reset(); AU.unlock(); AU.newFlight(); AU.holdRewards(true); fl = newRecord(); flAch = [];
   if (dev) { score = devScore; $('score').textContent = score; checkMilestones(true); if (score >= CFG.finalMeteor.planFrom && score < 299) nextIn = 2.4; } // test runs that start near 299 get room for a fair warning
   flightBest = dev ? 0 : best; pbUI();
-  mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false;
+  mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false; $('pause').hidden = false; paused = false; counting = 0;
   flap();
 };
 const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -456,8 +462,10 @@ const showArts = res => {
 const LINES = [[0, 'Even legends must learn to fly.'], [10, 'The heavens await.'], [25, 'The gods are watching.'], [50, 'Swift as Hermes himself.'], [100, 'You braved the wrath of Zeus.'], [150, 'Athena would be proud.'], [200, 'You conquered the gates of Hephaestus.'], [250, 'You survived the falling stars.'], [290, 'Immortality was within your grasp.'], [299, 'You flew too close to the sun.'], [300, 'Even immortals can fall.'], [310, 'Olympus welcomes you.'], [500, 'You have surpassed the gods themselves.']];
 let lastCause = '', devTapQ = null;
 const die = cause => {
-  lastCause = cause; mode = 'over'; buzz(70); pbUI(); overAt = performance.now(); shake = 1; AU.newFlight(); AU.grind(0);
-  snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
+  const ended = cause === 'ended';   // the player ended the flight from the pause screen: no crash, and no Greek Tragedy
+  if (ended && fl) fl.died = false;
+  lastCause = cause; mode = 'over'; $('pause').hidden = true; if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
+  if (!ended) snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
   if (cause === 'meteor') { for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
   meteor = null;
@@ -465,7 +473,7 @@ const die = cause => {
   const isNew = !dev && score > best; if (isNew) { best = score; saveBest(); }
   const db = dailyBest(), newDay = !dev && run === 'daily' && score > db; if (newDay) saveDaily(score);
   lastNew = isNew || newDay;
-  $('panel').classList.remove('board'); $('ptitle').textContent = dev ? 'Test run over' : 'Fallen';
+  $('panel').classList.remove('board'); $('ptitle').textContent = dev ? 'Test run over' : ended ? 'Flight Ended' : 'Fallen';
   $('psub').textContent = dev ? "Test runs don't count towards scores or unlocks." : LINES.filter(l => score >= l[0]).pop()[1];
   $('nums').hidden = false; $('last').textContent = score;
   $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, dev ? 0 : score) : best;
@@ -812,6 +820,27 @@ const draw = () => {
 
 let last = performance.now();
 const STEP = 1 / 120; let acc = 0;
+// ---- pause and the countdown back into the flight ----
+let paused = false, counting = 0, cdTimer = null;
+const frozen = () => paused || counting > 0;
+const pauseFlight = why => {
+  if (mode !== 'play' || paused) return;
+  clearTimeout(cdTimer); counting = 0; $('cd').hidden = true;
+  paused = true; AU.suspend();
+  $('ppsub').textContent = 'Score ' + score + (run === 'daily' && !dev ? ' · Daily Flight' : dev ? ' · test run' : ' · Free flight');
+  $('ppnote').textContent = why === 'away' ? 'Paused while you were away.' : '';
+  $('pausep').hidden = false; $('pause').hidden = true; $('presume').focus({ preventScroll: true });
+};
+const resumeFlight = () => {
+  if (!paused || counting) return;
+  $('pausep').hidden = true; AU.unlock(); AU.resume();
+  let n = 3; counting = n;
+  const tick = () => { const el = $('cd');
+    if (n === 0) { counting = 0; el.hidden = true; el.className = ''; paused = false; $('pause').hidden = mode !== 'play'; return; }
+    el.textContent = n; el.className = ''; void el.offsetWidth; el.className = 'go'; el.hidden = false; snd('tap'); counting = n--; cdTimer = setTimeout(tick, 800); };
+  tick();
+};
+const endPaused = () => { if (!paused) return; clearTimeout(cdTimer); counting = 0; $('cd').hidden = true; $('pausep').hidden = true; paused = false; AU.resume(); die('ended'); };
 const sceneNow = () => mode !== 'play' ? 'menu' : finalState === 1 ? 'final' : env.goldTo === 1 ? 'olympus' : lvl >= 5 ? 'fire' : lvl >= 2 ? 'storm' : lvl >= 1 ? 'winds' : 'calm';
 const gateSounds = () => {
   if (mode !== 'play' || lvl < 4) return;
@@ -829,7 +858,7 @@ const paced = fdt => {
   const ideal = Math.max(1, Math.round(frameEst / STEP)) * STEP;
   return Math.abs(fdt - ideal) < ideal * .3 ? ideal : fdt;
 };
-const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
+const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = frozen() ? 0 : Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
 const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
@@ -1014,7 +1043,7 @@ let lastArt = '';
 $('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
 
-const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
 $('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', toMenu);
@@ -1031,6 +1060,16 @@ const soundUI = () => {
 };
 const setSound = v => { SET().muted = !v; if (mode !== 'play') saveSettings(); AU.unlock(); soundUI(); if (v) snd('tap'); };
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
+$('pause').addEventListener('pointerdown', e => e.stopPropagation());
+$('pause').addEventListener('click', () => pauseFlight());
+$('presume').addEventListener('click', () => resumeFlight());
+$('pend').addEventListener('click', () => endPaused());
+$('pausep').addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input')) return;
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && mode === 'play' && !paused && !counting) { e.preventDefault(); pauseFlight(); }
+  else if (paused && !counting && (e.key === 'p' || e.key === 'P' || e.key === 'Escape')) { e.preventDefault(); resumeFlight(); }
+});
 $('mute').addEventListener('click', () => setSound(SET().muted));
 // a soft stone tap on every menu button
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'mute') { AU.unlock(); if (b.classList.contains('alc') || b.classList.contains('stall') || b.id === 'ttreas' || b.id === 'tstab' || b.id === 'trec' || b.classList.contains('tog')) return; snd(b.id === 'back' || b.id === 'menu' || b.id === 'tback' || b.id === 'dback' || b.id === 'sback' || b.id === 'rback' || b.id === 'gback' ? 'back' : 'tap'); } });
@@ -1258,7 +1297,8 @@ if (/[?&#]diag\b/.test(location.search + location.hash)) {
   $('db3').addEventListener('click', e => { e.stopPropagation(); AU.unlock(); setTimeout(() => snd('flap'), 60); });
 }
 addEventListener('keydown', () => AU.unlock());
-document.addEventListener('visibilitychange', () => (document.hidden ? AU.suspend() : AU.resume()));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseFlight('away'); AU.suspend(); } else if (!paused) AU.resume(); });
+addEventListener('blur', () => pauseFlight('away'));
 addEventListener('pagehide', () => AU.suspend());
 soundUI(); skinUI();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
