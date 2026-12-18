@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Amphora Flight: all player-facing text for review</title>
+<style>
+@font-face{font-family:Cinzel;font-weight:600 800;src:url(../cinzel.woff2) format('woff2')}
+@font-face{font-family:Marcellus;font-weight:400;src:url(../marcellus.woff2) format('woff2')}
+*,*::before,*::after{font-style:normal!important;font-synthesis:none;box-sizing:border-box}
+@page{size:A4;margin:16mm 15mm 16mm}
+body{margin:0;font:10.5pt/1.5 Marcellus,Georgia,serif;color:#1d130c}
+h1{font:800 26pt/1.1 Cinzel,serif;color:#8f3f16;margin:0 0 4pt}
+h2{font:800 15pt/1.2 Cinzel,serif;color:#8f3f16;margin:18pt 0 2pt;padding-bottom:3pt;border-bottom:1.5pt solid #c8642e;break-after:avoid}
+h2 + .blurb{margin:0 0 8pt;color:#6b4a2a}
+.cover p{margin:4pt 0}
+.note{border:1pt solid #c8642e;border-radius:6pt;padding:8pt 10pt;margin:10pt 0;background:#fbf3e6}
+.note b{font:700 9pt Cinzel,serif;letter-spacing:.08em;color:#8f3f16}
+.ach{display:grid;grid-template-columns:92pt 1fr;gap:10pt;padding:9pt 0;border-bottom:.6pt solid #e2cdb0;break-inside:avoid}
+.ach canvas{width:88pt;height:88pt}
+.ach h3{margin:0;font:800 13pt/1.2 Cinzel,serif;color:#1d130c}
+.ach .meta{margin:1pt 0 4pt;color:#8a5a14;font:600 10pt Cinzel,serif}
+.ach .meta span{font:400 11pt Georgia,serif;color:#1d130c;margin-left:6pt}
+.ach dl{margin:0;display:grid;grid-template-columns:86pt 1fr;gap:2pt 8pt}
+.ach dt{font:700 7.5pt/1.9 Cinzel,serif;letter-spacing:.1em;color:#8a5a14}
+.ach dd{margin:0}
+.tag{display:inline-block;font:700 7pt Cinzel,serif;letter-spacing:.08em;padding:1pt 5pt;border-radius:3pt;margin-left:6pt;vertical-align:2pt}
+.ok{background:#e3efd8;color:#2f5a1a}.chk{background:#f6e3c8;color:#8a4a10}.sec{background:#2a1a10;color:#e8b04a}
+table{border-collapse:collapse;width:100%;margin:6pt 0}td,th{border-bottom:.6pt solid #e2cdb0;padding:4pt 6pt;text-align:left;vertical-align:top}th{font:700 8pt Cinzel,serif;letter-spacing:.08em;color:#8a5a14}
+.pb{break-before:page}
+a{color:#8f3f16;word-break:break-all}
+</style></head><body>
+<script src="../js/data.js"></script><script src="../js/progress.js"></script><script src="../js/artefacts.js"></script>
+<script>
+const D = AMPHORA_DATA, esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// facts checked against the linked Wikipedia article on 18 December 2026
+const CHECKED = { immortality: 1, delphi: 1, sisyphus: 1, tantalus: 1, beyond: 1, plutus: 1, jason: 1, leonidas: 1, icarus: 1 };
+let h = '<div class="cover"><h1>Amphora Flight</h1><p style="font:600 13pt Cinzel,serif;color:#8a5a14">All player-facing text, for review · version 1.0 draft · 18 December 2026</p>'
+ + '<div class="note"><b>HOW TO READ THIS</b><p>Every entry is printed from the game\'s own data file (js/data.js), so this is exactly what players will see. Each artefact appears here unlocked; in the game it stays a sealed tablet (or "?" for the seven secrets) until earned, and its name, picture and story are hidden until then.</p>'
+ + '<p><span class="tag ok">FACT CHECKED</span> the "Did you know?" was checked against the linked Wikipedia article. <span class="tag chk">PLEASE CHECK</span> written from my knowledge of the ancient sources, not yet checked against a reference. All 31 "Read the full story" links were opened and lead to the right article. The line numbers in "Where the story comes from" have not been checked against an edition.</p>'
+ + '<p>Book titles are set upright, as the app uses no italics.</p></div></div>';
+for (const cat of D.CATEGORIES) {
+  h += '<h2>' + esc(cat.name) + '</h2><p class="blurb">' + esc(cat.blurb) + '</p>';
+  for (const a of D.ACHIEVEMENTS.filter(x => x.cat === cat.id)) {
+    h += '<div class="ach"><div data-art="' + a.id + '"></div><div><h3>' + esc(a.name) + (a.secret ? '<span class="tag sec">SECRET</span>' : '') + (CHECKED[a.id] ? '<span class="tag ok">FACT CHECKED</span>' : '<span class="tag chk">PLEASE CHECK</span>') + '</h3>'
+      + '<p class="meta">' + esc(a.artefact) + '<span lang="grc">' + esc(a.greek) + '</span> <span style="font-family:Marcellus;font-size:9.5pt;color:#6b4a2a">say ' + esc(a.say) + '</span></p><dl>'
+      + '<dt>REQUIREMENT</dt><dd>' + esc(a.req) + '</dd>'
+      + (a.milestone ? '<dt>MILESTONE</dt><dd>' + esc(a.milestone) + '</dd>' : '')
+      + (a.quote ? '<dt>QUOTATION</dt><dd>“' + esc(a.quote) + '”</dd>' : '')
+      + '<dt>THE MYTH</dt><dd>' + esc(a.lore) + '</dd>'
+      + '<dt>IN THE GAME</dt><dd>' + esc(a.link) + '</dd>'
+      + '<dt>SOURCE</dt><dd>' + esc(a.source) + '</dd>'
+      + '<dt>DID YOU KNOW?</dt><dd>' + esc(a.fact) + '</dd>'
+      + '<dt>FULL STORY</dt><dd><a href="' + esc(a.more) + '">' + esc(decodeURIComponent(a.more)) + '</a></dd></dl></div></div>';
+  }
+}
+h += '<h2 class="pb">Ranks</h2><p class="blurb">Earned by the number of artefacts unlocked (of 31).</p><table><tr><th>ARTEFACTS</th><th>RANK</th></tr>' + D.RANKS.map(r => '<tr><td>' + r.at + '</td><td>' + esc(r.name) + '</td></tr>').join('') + '</table>';
+h += '<h2>The Stables: Pegasus skins</h2><table><tr><th>SKIN</th><th>DESCRIPTION</th><th>HOW TO UNLOCK</th></tr>' + D.SKINS.map(s => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.desc) + '</td><td>' + esc(s.req) + '</td></tr>').join('') + '</table>';
+h += '<h2>Locked states (what players see before unlocking)</h2><table><tr><th>CASE</th><th>TITLE</th><th>TEXT</th></tr><tr><td>Standard award</td><td>Sealed artefact</td><td>Its requirement and progress only</td></tr><tr><td>Secret (Greek Tragedies)</td><td>Undiscovered secret</td><td>This Greek Tragedy stays hidden until it finds you.</td></tr></table>';
+h += '<h2>Milestones</h2><table><tr><th>POINTS</th><th>NAME</th></tr>' + [[50,'Divine Winds'],[100,'Narrow Passage'],[150,"Zeus's Wrath"],[200,'Shifting Gates'],[250,'Rain of Fire'],[300,'Immortality']].map(m => '<tr><td>' + m[0] + '</td><td>' + m[1] + '</td></tr>').join('') + '</table>';
+h += '<h2>Current game text</h2><p class="blurb">The title, menu and game-over text in the game today. Much of this changes with the new V1.0 screens; the new wording will follow in the next review.</p><table><tr><th>WHERE</th><th>TEXT</th></tr>'
+ + [['Title', 'A tale from the vase · Amphora Flight · Ride the winged horse of Olympus'], ['Title hint', 'Tap to beat your wings. Fly between the columns.'], ['Card intro', 'Beat your wings to rise. Fly between the columns and take the laurels.'], ['New best', 'A new record, worthy of Olympus'], ['Immortal unlock', 'Immortal Pegasus unlocked. Choose it on the title screen.'], ['Game over, 0+', 'The gods frown. Rise again?'], ['Game over, 5+', 'A fair flight. Rise again?'], ['Game over, 15+', 'Heroic flying. Rise again?'], ['Game over, 30+', 'The Muses will sing of this.'], ['Game over, 50+', 'The winds of Olympus bore you far.'], ['Game over, 150+', 'You braved the wrath of Zeus.'], ['Game over, 250+', 'Not even falling stars could stop you for long.'], ['Game over, 300+', 'Immortal. The gods salute you.'], ['Leaderboard, offline', 'The leaderboard needs signal. Your game works offline.'], ['Leaderboard, empty', 'No scores yet today. Be the first.'], ['Name box', 'Type your name']].map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>';
+document.body.insertAdjacentHTML('beforeend', h);
+document.querySelectorAll('[data-art]').forEach(el => el.append(AmphoraArtefacts.canvas(el.dataset.art, 118, 'painted')));
+</script></body></html>

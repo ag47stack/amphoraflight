@@ -139,16 +139,16 @@ test("today's best resets on a new local day", () => {
 });
 test('history keeps the last 20 flights', () => { const s = P.newSave(); for (let i = 0; i < 30; i++) play(s, { score: i }); assert.equal(s.history.length, 20); assert.equal(s.history[19].s, 29); });
 test('migration from the earlier web version keeps the best, name, queue, skin and sound, and invents no statistics', () => {
-  const s = P.fromLegacy({ best: 312, daily: { key: 20261218, best: 40 }, name: 'Alex', queue: [{ name: 'Alex', score: 5, day: '20261218' }], immortal: true, skin: 'immortal', sound: true, music: false }, NOW);
-  assert.equal(s.best, 312); assert.equal(s.name, 'Alex'); assert.equal(s.pending.length, 1); assert.equal(s.skins.equipped, 'immortal'); assert.equal(s.settings.music, 0);
+  const s = P.fromLegacy({ best: 312, daily: { key: 20261218, best: 40 }, name: 'Alex', queue: [{ name: 'Alex', score: 5, day: '20261218' }], immortal: true, skin: 'immortal', sound: false, music: false }, NOW);
+  assert.equal(s.best, 312); assert.equal(s.name, 'Alex'); assert.equal(s.pending.length, 1); assert.equal(s.skins.equipped, 'immortal'); assert.equal(s.settings.muted, true); assert.equal(s.settings.music, undefined);
   assert.ok(['hermes', 'athena', 'zeus', 'hephaestus', 'asteria', 'immortality'].every(id => s.ach[id] && s.ach[id].retro)); assert.ok(!s.ach.beyond);
   assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 0); assert.equal(s.laurels.lifetime, 0);
 });
 test('migration with a best of 37 unlocks nothing', () => { const s = P.fromLegacy({ best: 37 }, NOW); assert.deepEqual(s.ach, {}); assert.equal(s.skins.owned.immortal, undefined); });
 test('a damaged save is repaired field by field', () => {
-  const s = P.repair({ best: 'x', stats: { flights: -4, points: 90, milestones: [1, 'a'] }, ach: { hermes: { at: 5 }, bogus: { at: 1 }, zeus: 'no' }, skins: { owned: { immortal: 3 }, equipped: 'aether' }, settings: { music: 7, haptics: false } });
+  const s = P.repair({ best: 'x', stats: { flights: -4, points: 90, milestones: [1, 'a'] }, ach: { hermes: { at: 5 }, bogus: { at: 1 }, zeus: 'no' }, skins: { owned: { immortal: 3 }, equipped: 'aether' }, settings: { music: .3, master: 7, ambience: .2, haptics: false } });
   assert.equal(s.best, 0); assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 90); assert.deepEqual(s.stats.milestones, [1, 0, 0, 0, 0, 0]);
-  assert.deepEqual(Object.keys(s.ach), ['hermes']); assert.equal(s.skins.equipped, 'classic'); assert.equal(s.settings.music, 0.7); assert.equal(s.settings.haptics, false);
+  assert.deepEqual(Object.keys(s.ach), ['hermes']); assert.equal(s.skins.equipped, 'classic'); assert.equal(s.settings.music, undefined); assert.equal(s.settings.master, 0.8); assert.equal(s.settings.ambience, 0.2); assert.equal(s.settings.haptics, false);
 });
 test('repair of nonsense gives a fresh save', () => { assert.deepEqual(Object.keys(P.repair('junk')), Object.keys(P.newSave())); });
 

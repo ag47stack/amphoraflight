@@ -9,7 +9,8 @@
 
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
-  const DEFAULT_SETTINGS = { music: 0.7, sfx: 0.8, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true };
+  // No music: master, effects and environmental ambience (kept quieter than effects by default)
+  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true };
 
   const newSave = () => ({
     v: SAVE_VERSION,
@@ -82,8 +83,7 @@
     if (Array.isArray(legacy.queue)) s.pending = legacy.queue.filter(p => p && typeof p.score === 'number').slice(-20);
     if (legacy.immortal === true || best >= 300) s.skins.owned.immortal = now;
     if (legacy.skin === 'immortal' && s.skins.owned.immortal !== undefined) s.skins.equipped = 'immortal';
-    if (legacy.sound === false) { s.settings.sfx = 0; s.settings.music = 0; }
-    if (legacy.music === false) s.settings.music = 0;
+    if (legacy.sound === false) s.settings.muted = true;   // the old music switch has nothing to map to: there is no music
     // A saved best proves the single-flight score achievements up to it.
     for (const a of D.ACHIEVEMENTS) if (a.kind === 'flightScore' && best >= a.goal) s.ach[a.id] = { at: now, retro: true };
     if (s.ach.immortality && s.skins.owned.immortal === undefined) s.skins.owned.immortal = now;
