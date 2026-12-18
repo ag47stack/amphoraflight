@@ -1,0 +1,168 @@
+// Run: node tests/progress.test.js
+// Checks every achievement, skin, rank and save rule in js/progress.js.
+const assert = require('node:assert/strict');
+const D = require('../js/data.js');
+const P = require('../js/progress.js');
+
+let passed = 0, failed = 0;
+const test = (name, fn) => { try { fn(); passed++; console.log('  ok  ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
+
+let fid = 0;
+const flight = (o = {}) => ({ id: ++fid, legit: true, score: 0, laurels: 0, available: 0, missed: 0, bestStreak: 0, pillars: 0, gates: 0, meteors: 0, lvl: 0, immortal: false, duration: 30, died: true, bestBefore: 0, ...o });
+const play = (s, o) => P.finishFlight(s, flight({ bestBefore: s.best, ...o }));
+const has = (s, id) => !!s.ach[id];
+const NOW = Date.UTC(2026, 11, 18, 12);
+
+console.log('Data');
+test('31 achievements: 24 standard and 7 secret, in five categories of 6/6/6/6/7', () => {
+  assert.equal(D.ACHIEVEMENTS.length, 31);
+  assert.equal(D.ACHIEVEMENTS.filter(a => a.secret).length, 7);
+  assert.deepEqual(D.CATEGORIES.map(c => D.ACHIEVEMENTS.filter(a => a.cat === c.id).length), [6, 6, 6, 6, 7]);
+  assert.ok(D.ACHIEVEMENTS.filter(a => a.secret).every(a => a.cat === 'tragedies'));
+});
+test('every achievement has a name, artefact, requirement, lore and connection', () => {
+  for (const a of D.ACHIEVEMENTS) for (const k of ['name', 'artefact', 'req', 'lore', 'link']) assert.ok(a[k] && a[k].length > 3, a.id + ' ' + k);
+});
+test('Heracles, never Hercules', () => assert.ok(!JSON.stringify(D).includes('Hercules')));
+test('no milestone is called Wrath of the Gods or The Final Trial', () => { const j = JSON.stringify(D); assert.ok(!j.includes('Wrath of the Gods') && !j.includes('Final Trial')); });
+
+console.log('Trials of Olympus and Beyond Olympus (single-flight scores)');
+for (const [id, goal] of [['hermes', 50], ['athena', 100], ['zeus', 150], ['hephaestus', 200], ['asteria', 250], ['immortality', 300], ['beyond', 500]]) {
+  test(`${id} at ${goal}, not at ${goal - 1}`, () => {
+    const s = P.newSave();
+    P.checkLive(s, flight({ score: goal - 1 })); assert.ok(!has(s, id));
+    P.checkLive(s, flight({ score: goal })); assert.ok(has(s, id));
+  });
+}
+test('lower trials do not unlock higher ones', () => { const s = P.newSave(); P.checkLive(s, flight({ score: 120 })); assert.ok(has(s, 'athena') && !has(s, 'zeus')); });
+test('reaching 300 unlocks the Immortal skin; 299 does not', () => {
+  const a = P.newSave(); play(a, { score: 299 }); assert.equal(a.skins.owned.immortal, undefined);
+  const b = P.newSave(); play(b, { score: 305, immortal: true, lvl: 6 }); assert.ok(b.skins.owned.immortal !== undefined);
+});
+
+console.log('Riches of the Gods (lifetime laurels)');
+for (const [id, goal] of [['apollo', 25], ['demeter', 100], ['jason', 500], ['midas', 1000], ['delphi', 5000], ['plutus', 10000]]) {
+  test(`${id} at ${goal} lifetime laurels`, () => {
+    const s = P.newSave(); s.laurels.lifetime = goal - 3;
+    P.checkLive(s, flight({ laurels: 2 })); assert.ok(!has(s, id));
+    P.checkLive(s, flight({ laurels: 3 })); assert.ok(has(s, id));
+  });
+}
+test('spending laurels never lowers lifetime progress', () => {
+  const s = P.newSave(); play(s, { laurels: 20 }); s.laurels.balance -= 15;   // a future spend
+  assert.equal(s.laurels.lifetime, 20); play(s, { laurels: 5 }); assert.ok(has(s, 'apollo')); assert.equal(s.laurels.balance, 10);
+});
+
+console.log('Labours of Heracles');
+test('Bellerophon at 50 completed flights', () => { const s = P.newSave(); for (let i = 0; i < 49; i++) play(s, { score: 1 }); assert.ok(!has(s, 'bellerophon')); play(s, { score: 1 }); assert.ok(has(s, 'bellerophon')); });
+test('Achilles at 100 flights of 50+, flights of 49 do not count', () => { const s = P.newSave(); for (let i = 0; i < 99; i++) play(s, { score: 50 }); play(s, { score: 49 }); assert.ok(!has(s, 'achilles')); play(s, { score: 51 }); assert.ok(has(s, 'achilles')); });
+test('Heracles at 12 flights of 150+', () => { const s = P.newSave(); for (let i = 0; i < 11; i++) play(s, { score: 150 }); play(s, { score: 149 }); assert.ok(!has(s, 'heracles')); play(s, { score: 160 }); assert.ok(has(s, 'heracles')); });
+test('Odysseus at 5 hours of flight time', () => { const s = P.newSave(); play(s, { duration: 17999 }); assert.ok(!has(s, 'odysseus')); play(s, { duration: 1 }); assert.ok(has(s, 'odysseus')); });
+test('Atlas at 25,000 lifetime points', () => { const s = P.newSave(); s.stats.points = 24990; play(s, { score: 9 }); assert.ok(!has(s, 'atlas')); play(s, { score: 1 }); assert.ok(has(s, 'atlas')); });
+test('Leonidas at 3 Immortal flights', () => { const s = P.newSave(); play(s, { score: 301, immortal: true }); play(s, { score: 320, immortal: true }); assert.ok(!has(s, 'leonidas')); play(s, { score: 300, immortal: true }); assert.ok(has(s, 'leonidas')); });
+
+console.log('Feats of Legend');
+test('Eagle Eye at a streak of 10', () => { const s = P.newSave(); P.checkLive(s, flight({ bestStreak: 9 })); assert.ok(!has(s, 'eagle')); P.checkLive(s, flight({ bestStreak: 10 })); assert.ok(has(s, 'eagle')); });
+test('Spartan Discipline: 100 with no laurels; 1 laurel spoils it', () => {
+  const s = P.newSave(); P.checkLive(s, flight({ score: 100, laurels: 1 })); assert.ok(!has(s, 'spartan'));
+  P.checkLive(s, flight({ score: 99, laurels: 0 })); assert.ok(!has(s, 'spartan'));
+  P.checkLive(s, flight({ score: 100, laurels: 0 })); assert.ok(has(s, 'spartan'));
+});
+test('Perseus at 25 meteors survived in total', () => { const s = P.newSave(); play(s, { meteors: 20 }); P.checkLive(s, flight({ meteors: 4 })); assert.ok(!has(s, 'perseus')); P.checkLive(s, flight({ meteors: 5 })); assert.ok(has(s, 'perseus')); });
+test('Theseus at 100 moving gates in total', () => { const s = P.newSave(); play(s, { gates: 60 }); play(s, { gates: 39 }); assert.ok(!has(s, 'theseus')); play(s, { gates: 1 }); assert.ok(has(s, 'theseus')); });
+test('Divine Perfection: 300 with no laurel missed; one miss spoils it', () => {
+  const s = P.newSave(); P.checkLive(s, flight({ score: 300, missed: 1, available: 51 })); assert.ok(!has(s, 'perfection'));
+  P.checkLive(s, flight({ score: 299, missed: 0, available: 50 })); assert.ok(!has(s, 'perfection'));
+  P.checkLive(s, flight({ score: 300, missed: 0, available: 50 })); assert.ok(has(s, 'perfection'));
+});
+
+console.log('Greek Tragedies (secret)');
+test('Narcissus at the 25th Flight Records visit', () => { const s = P.newSave(); for (let i = 0; i < 24; i++) P.visitRecords(s); assert.ok(!has(s, 'narcissus')); P.visitRecords(s); assert.ok(has(s, 'narcissus')); });
+test('Sisyphus: same score in 3 flights in a row; a different score in between resets it', () => {
+  const s = P.newSave(); play(s, { score: 7 }); play(s, { score: 7 }); play(s, { score: 8 }); play(s, { score: 7 }); play(s, { score: 7 }); assert.ok(!has(s, 'sisyphus'));
+  play(s, { score: 7 }); assert.ok(has(s, 'sisyphus'));
+});
+test("Achilles' Heel: one below the best set before the flight", () => {
+  const s = P.newSave(); play(s, { score: 40 }); play(s, { score: 38 }); assert.ok(!has(s, 'heel')); play(s, { score: 41 }); assert.ok(!has(s, 'heel'));
+  play(s, { score: 40 }); assert.ok(has(s, 'heel'));   // best was 41 before this flight
+});
+test('Phoenix: a zero, then a new best in the very next flight', () => {
+  const s = P.newSave(); play(s, { score: 20 }); play(s, { score: 0 }); play(s, { score: 5 }); play(s, { score: 25 }); assert.ok(!has(s, 'phoenix'));
+  play(s, { score: 0 }); play(s, { score: 26 }); assert.ok(has(s, 'phoenix'));
+});
+test('Phoenix needs an existing best to beat (a first-ever 0 then 1 does not count)', () => { const s = P.newSave(); play(s, { score: 0 }); play(s, { score: 1 }); assert.ok(!has(s, 'phoenix')); });
+test('Tantalus: two falls from 290 to 298, not in a row; 289 and 299 do not count', () => {
+  const s = P.newSave(); play(s, { score: 289 }); play(s, { score: 299 }); play(s, { score: 290 }); assert.ok(!has(s, 'tantalus'));
+  play(s, { score: 10 }); play(s, { score: 298 }); assert.ok(has(s, 'tantalus'));
+});
+test('Icarus only at exactly 299', () => { const s = P.newSave(); play(s, { score: 298 }); play(s, { score: 300, immortal: true }); assert.ok(!has(s, 'icarus')); play(s, { score: 299 }); assert.ok(has(s, 'icarus')); });
+test('Fall of Bellerophon: 300 to 309 after Immortality in the same flight; 310 does not count', () => {
+  const s = P.newSave(); play(s, { score: 310, immortal: true }); play(s, { score: 305, immortal: false }); assert.ok(!has(s, 'fall'));
+  play(s, { score: 309, immortal: true }); assert.ok(has(s, 'fall'));
+});
+test('Tantalus, Icarus and Bellerophon ranges never overlap', () => {
+  for (let sc = 280; sc <= 320; sc++) { const s = P.newSave(); s.secret.tantalus = 1; play(s, { score: sc, immortal: sc >= 300 }); const hit = ['tantalus', 'icarus', 'fall'].filter(i => has(s, i)); assert.ok(hit.length <= 1, sc + ': ' + hit); }
+});
+test('a flight ended from the pause menu (not a fall) never counts as a tragic death', () => { const s = P.newSave(); play(s, { score: 299, died: false }); assert.ok(!has(s, 'icarus')); });
+
+console.log('Ranks, skins and Aether');
+test('rank thresholds 0/5/10/15/20/25/31', () => {
+  const names = [0, 4, 5, 9, 10, 15, 20, 24, 25, 30, 31].map(n => D.RANKS[P.rankIndex(n)].name);
+  assert.deepEqual(names, ['Mortal', 'Mortal', 'Warrior', 'Warrior', 'Hero', 'Champion', 'Demigod', 'Demigod', 'Olympian', 'Olympian', 'Eternal']);
+});
+test('all 31 achievements give the Eternal rank, with a rank-up reported', () => {
+  const s = P.newSave(); for (const a of D.ACHIEVEMENTS.slice(0, 30)) s.ach[a.id] = { at: 1 }; P.reconcile(s);
+  s.ach[D.ACHIEVEMENTS[30].id] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
+});
+test('skins unlock at 500/1500/3000/5000/10000 lifetime points', () => {
+  for (const [id, goal] of [['midnight', 500], ['crimson', 1500], ['ocean', 3000], ['obsidian', 5000], ['celestial', 10000]]) {
+    const s = P.newSave(); s.stats.points = goal - 1; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
+    s.stats.points = goal; P.reconcile(s); assert.ok(s.skins.owned[id] !== undefined, id);
+  }
+});
+test('Aether needs all 24 standard artefacts; the secrets are optional', () => {
+  const s = P.newSave(); for (const id of P.STANDARD.slice(0, 23)) s.ach[id] = { at: 1 }; P.reconcile(s); assert.equal(s.skins.owned.aether, undefined);
+  s.ach[P.STANDARD[23]] = { at: 1 }; P.reconcile(s); assert.ok(s.skins.owned.aether !== undefined);
+});
+
+console.log('Flights, statistics and saves');
+test('a flight is never recorded twice', () => { const s = P.newSave(); const f = flight({ score: 10 }); P.finishFlight(s, f); assert.equal(P.finishFlight(s, f), null); assert.equal(s.stats.flights, 1); });
+test('test (non-legit) flights record nothing', () => { const s = P.newSave(); P.finishFlight(s, flight({ legit: false, score: 400, immortal: true })); assert.equal(s.stats.flights, 0); assert.equal(s.best, 0); assert.deepEqual(s.ach, {}); });
+test('statistics add up', () => {
+  const s = P.newSave(); play(s, { score: 120, laurels: 9, pillars: 102, duration: 100, lvl: 2, bestStreak: 4 }); play(s, { score: 60, laurels: 3, pillars: 54, duration: 50, lvl: 1 });
+  assert.equal(s.stats.flights, 2); assert.equal(s.stats.points, 180); assert.equal(s.stats.pillars, 156); assert.equal(s.laurels.lifetime, 12);
+  assert.equal(s.stats.maxLaurels, 9); assert.equal(s.stats.longest, 100); assert.deepEqual(s.stats.milestones, [2, 1, 0, 0, 0, 0]); assert.equal(s.best, 120); assert.equal(s.history.length, 2);
+});
+test("today's best resets on a new local day", () => {
+  const s = P.newSave(); P.finishFlight(s, flight({ score: 50 }), new Date(2026, 11, 18, 23, 59).getTime()); assert.equal(s.today.best, 50);
+  P.finishFlight(s, flight({ score: 10 }), new Date(2026, 11, 19, 0, 1).getTime()); assert.equal(s.today.best, 10); assert.equal(s.best, 50);
+});
+test('history keeps the last 20 flights', () => { const s = P.newSave(); for (let i = 0; i < 30; i++) play(s, { score: i }); assert.equal(s.history.length, 20); assert.equal(s.history[19].s, 29); });
+test('migration from the earlier web version keeps the best, name, queue, skin and sound, and invents no statistics', () => {
+  const s = P.fromLegacy({ best: 312, daily: { key: 20261218, best: 40 }, name: 'Alex', queue: [{ name: 'Alex', score: 5, day: '20261218' }], immortal: true, skin: 'immortal', sound: true, music: false }, NOW);
+  assert.equal(s.best, 312); assert.equal(s.name, 'Alex'); assert.equal(s.pending.length, 1); assert.equal(s.skins.equipped, 'immortal'); assert.equal(s.settings.music, 0);
+  assert.ok(['hermes', 'athena', 'zeus', 'hephaestus', 'asteria', 'immortality'].every(id => s.ach[id] && s.ach[id].retro)); assert.ok(!s.ach.beyond);
+  assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 0); assert.equal(s.laurels.lifetime, 0);
+});
+test('migration with a best of 37 unlocks nothing', () => { const s = P.fromLegacy({ best: 37 }, NOW); assert.deepEqual(s.ach, {}); assert.equal(s.skins.owned.immortal, undefined); });
+test('a damaged save is repaired field by field', () => {
+  const s = P.repair({ best: 'x', stats: { flights: -4, points: 90, milestones: [1, 'a'] }, ach: { hermes: { at: 5 }, bogus: { at: 1 }, zeus: 'no' }, skins: { owned: { immortal: 3 }, equipped: 'aether' }, settings: { music: 7, haptics: false } });
+  assert.equal(s.best, 0); assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 90); assert.deepEqual(s.stats.milestones, [1, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Object.keys(s.ach), ['hermes']); assert.equal(s.skins.equipped, 'classic'); assert.equal(s.settings.music, 0.7); assert.equal(s.settings.haptics, false);
+});
+test('repair of nonsense gives a fresh save', () => { assert.deepEqual(Object.keys(P.repair('junk')), Object.keys(P.newSave())); });
+
+test('locked awards never reveal their name, artefact, picture or story', () => {
+  const s = P.newSave();
+  for (const a of D.ACHIEVEMENTS) {
+    const v = P.display(s, a), shown = JSON.stringify(v);
+    assert.equal(v.unlocked, false); assert.notEqual(v.look, 'gold');
+    assert.ok(!shown.includes(a.name) && !shown.includes(a.artefact) && !shown.includes(a.lore.slice(0, 30)), a.id + ' leaks');
+    if (a.secret) { assert.equal(v.look, 'secret'); assert.ok(!shown.includes(a.req), a.id + ' secret requirement leaks'); }
+  }
+  s.ach.hermes = { at: 1 }; const v = P.display(s, D.ACHIEVEMENTS.find(a => a.id === 'hermes'));
+  assert.equal(v.name, "Hermes' Flight"); assert.equal(v.artefact, 'Winged Sandals'); assert.equal(v.look, 'gold');
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

@@ -45,6 +45,7 @@ switched off on the title screen; the speaker button in the bottom corner mutes 
 - `sw.js`: the service worker that keeps it playable offline
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: app name and icons for the Home Screen
 - `cinzel.woff2`: the Cinzel font, under the SIL Open Font License (`CINZEL-OFL.txt`)
+- `marcellus.woff2`: the Marcellus font (body text), under the SIL Open Font License (`MARCELLUS-OFL.txt`)
 - `icon.html`, `render-icons.js`: redraw the icons from the game's own pegasus (`node render-icons.js`, needs Playwright)
 
 ## Leaderboard

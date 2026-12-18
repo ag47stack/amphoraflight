@@ -1,0 +1,250 @@
+// Amphora Flight: the save format, migration from older saves, and every progression rule
+// (statistics, achievements, skins, ranks). Pure functions with no page or storage access,
+// so tests/progress.test.js can check each rule directly.
+(function (root) {
+  const D = root.AMPHORA_DATA || (typeof require === 'function' ? require('./data.js') : null);
+  const SAVE_VERSION = 1;
+  const HISTORY_KEEP = 20;
+  const STANDARD = D.ACHIEVEMENTS.filter(a => !a.secret).map(a => a.id);
+
+  const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+  const DEFAULT_SETTINGS = { music: 0.7, sfx: 0.8, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true };
+
+  const newSave = () => ({
+    v: SAVE_VERSION,
+    created: Date.now(),
+    best: 0,
+    today: { key: 0, best: 0 },
+    laurels: { balance: 0, lifetime: 0 },
+    stats: {
+      flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
+      milestones: [0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
+    },
+    secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0 },
+    history: [],
+    ach: {},                       // id -> { at: ms, retro?: true }
+    skins: { owned: { classic: 0 }, equipped: 'classic' },
+    rank: 0,
+    settings: { ...DEFAULT_SETTINGS },
+    tutorialDone: false,
+    name: '',
+    pending: [],                   // leaderboard scores waiting for a connection
+    lastFlightId: 0,
+  });
+
+  // Fill any missing or damaged field from a fresh save, so an old or corrupted save still loads.
+  const repair = raw => {
+    const base = newSave();
+    if (!raw || typeof raw !== 'object') return base;
+    const num = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : d);
+    const s = base;
+    s.created = num(raw.created, s.created);
+    s.best = Math.floor(num(raw.best, 0));
+    if (raw.today && typeof raw.today === 'object') s.today = { key: num(raw.today.key, 0), best: num(raw.today.best, 0) };
+    if (raw.laurels) s.laurels = { balance: num(raw.laurels.balance, 0), lifetime: num(raw.laurels.lifetime, 0) };
+    if (raw.stats) for (const k of Object.keys(s.stats)) {
+      if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
+      else s.stats[k] = num(raw.stats[k], s.stats[k]);
+    }
+    if (raw.secret) s.secret = {
+      same: raw.secret.same && typeof raw.secret.same === 'object' ? { score: typeof raw.secret.same.score === 'number' ? raw.secret.same.score : -1, n: num(raw.secret.same.n, 0) } : s.secret.same,
+      lastZero: raw.secret.lastZero === true, tantalus: num(raw.secret.tantalus, 0),
+    };
+    if (Array.isArray(raw.history)) s.history = raw.history.filter(h => h && typeof h.s === 'number').slice(-HISTORY_KEEP);
+    if (raw.ach && typeof raw.ach === 'object') for (const a of D.ACHIEVEMENTS) if (raw.ach[a.id] && typeof raw.ach[a.id].at === 'number') s.ach[a.id] = { ...raw.ach[a.id] };
+    if (raw.skins && typeof raw.skins === 'object') {
+      if (raw.skins.owned && typeof raw.skins.owned === 'object') for (const k of D.SKINS.map(x => x.id)) if (typeof raw.skins.owned[k] === 'number') s.skins.owned[k] = raw.skins.owned[k];
+      s.skins.owned.classic = s.skins.owned.classic || 0;
+      if (s.skins.owned[raw.skins.equipped] !== undefined) s.skins.equipped = raw.skins.equipped;
+    }
+    s.rank = Math.floor(num(raw.rank, 0));
+    if (raw.settings && typeof raw.settings === 'object') for (const k of Object.keys(DEFAULT_SETTINGS)) {
+      const v = raw.settings[k], d = DEFAULT_SETTINGS[k];
+      if (typeof d === 'boolean' && typeof v === 'boolean') s.settings[k] = v;
+      if (typeof d === 'number' && typeof v === 'number' && v >= 0 && v <= 1) s.settings[k] = v;
+    }
+    s.tutorialDone = raw.tutorialDone === true;
+    if (typeof raw.name === 'string') s.name = raw.name.slice(0, 16);
+    if (Array.isArray(raw.pending)) s.pending = raw.pending.filter(p => p && typeof p.score === 'number').slice(-20);
+    s.lastFlightId = num(raw.lastFlightId, 0);
+    return s;
+  };
+
+  // Older versions kept separate keys. Bring across only what they prove; invent nothing.
+  // legacy: { best, daily: {key,best}, name, queue: [...], immortal: bool, skin: 'immortal'|'classic', sound: bool, music: bool }
+  const fromLegacy = (legacy, now = Date.now()) => {
+    const s = newSave();
+    const best = Math.max(0, Math.floor(+legacy.best || 0));
+    s.best = best;
+    if (legacy.daily && +legacy.daily.key) s.today = { key: +legacy.daily.key, best: Math.max(0, +legacy.daily.best || 0) };
+    if (typeof legacy.name === 'string') s.name = legacy.name.slice(0, 16);
+    if (Array.isArray(legacy.queue)) s.pending = legacy.queue.filter(p => p && typeof p.score === 'number').slice(-20);
+    if (legacy.immortal === true || best >= 300) s.skins.owned.immortal = now;
+    if (legacy.skin === 'immortal' && s.skins.owned.immortal !== undefined) s.skins.equipped = 'immortal';
+    if (legacy.sound === false) { s.settings.sfx = 0; s.settings.music = 0; }
+    if (legacy.music === false) s.settings.music = 0;
+    // A saved best proves the single-flight score achievements up to it.
+    for (const a of D.ACHIEVEMENTS) if (a.kind === 'flightScore' && best >= a.goal) s.ach[a.id] = { at: now, retro: true };
+    if (s.ach.immortality && s.skins.owned.immortal === undefined) s.skins.owned.immortal = now;
+    s.migratedFrom = 'legacy';
+    return s;
+  };
+
+  const unlockedCount = s => Object.keys(s.ach).length;
+  const rankIndex = n => { let r = 0; D.RANKS.forEach((k, i) => { if (n >= k.at) r = i; }); return r; };
+  const rankOf = s => D.RANKS[rankIndex(unlockedCount(s))];
+
+  // Progress toward an achievement: {cur, goal} for counting ones, null for one-off conditions.
+  // f is the flight in progress (or null), so live progress can include it.
+  const progressOf = (s, a, f) => {
+    const st = s.stats, fl = f || {};
+    switch (a.kind) {
+      case 'flightScore': return { cur: Math.min(a.goal, Math.max(s.best, fl.score || 0)), goal: a.goal };
+      case 'lifeLaurels': return { cur: Math.min(a.goal, s.laurels.lifetime + (fl.laurels || 0)), goal: a.goal };
+      case 'flights': return { cur: Math.min(a.goal, st.flights), goal: a.goal };
+      case 'flights50': return { cur: Math.min(a.goal, st.flights50), goal: a.goal };
+      case 'flights150': return { cur: Math.min(a.goal, st.flights150), goal: a.goal };
+      case 'flightTime': return { cur: Math.min(a.goal, Math.floor(st.time + (fl.duration || 0))), goal: a.goal };
+      case 'lifePoints': return { cur: Math.min(a.goal, st.points), goal: a.goal };
+      case 'immortals': return { cur: Math.min(a.goal, st.immortals), goal: a.goal };
+      case 'streak': return { cur: Math.min(a.goal, Math.max(st.bestStreak, fl.bestStreak || 0)), goal: a.goal };
+      case 'meteors': return { cur: Math.min(a.goal, st.meteors + (fl.meteors || 0)), goal: a.goal };
+      case 'gates': return { cur: Math.min(a.goal, st.gates + (fl.gates || 0)), goal: a.goal };
+      case 'visits': return { cur: Math.min(a.goal, st.visits), goal: a.goal };
+      case 'tantalus': return { cur: Math.min(a.goal, s.secret.tantalus), goal: a.goal };
+      default: return null;
+    }
+  };
+
+  // Conditions that can be met in the middle of a flight. f: the flight in progress.
+  const liveMet = (s, a, f) => {
+    switch (a.kind) {
+      case 'flightScore': return f.score >= a.goal;
+      case 'lifeLaurels': return s.laurels.lifetime + f.laurels >= a.goal;
+      case 'streak': return f.bestStreak >= a.goal;
+      case 'spartan': return f.score >= a.goal && f.laurels === 0;
+      case 'meteors': return s.stats.meteors + f.meteors >= a.goal;
+      case 'gates': return s.stats.gates + f.gates >= a.goal;
+      case 'perfect': return f.score >= a.goal && f.missed === 0 && f.available > 0;
+      default: return false;
+    }
+  };
+
+  // Conditions on the save alone (counts kept across flights).
+  const totalsMet = (s, a) => {
+    const st = s.stats;
+    switch (a.kind) {
+      case 'flights': return st.flights >= a.goal;
+      case 'flights50': return st.flights50 >= a.goal;
+      case 'flights150': return st.flights150 >= a.goal;
+      case 'flightTime': return st.time >= a.goal;
+      case 'lifePoints': return st.points >= a.goal;
+      case 'immortals': return st.immortals >= a.goal;
+      case 'lifeLaurels': return s.laurels.lifetime >= a.goal;
+      case 'meteors': return st.meteors >= a.goal;
+      case 'gates': return st.gates >= a.goal;
+      case 'visits': return st.visits >= a.goal;
+      case 'tantalus': return s.secret.tantalus >= a.goal;
+      default: return false;
+    }
+  };
+
+  const unlock = (s, id, now, out) => { if (s.ach[id]) return; s.ach[id] = { at: now }; out.push(id); };
+
+  // Called during a flight whenever its counters change. Unlocks only in memory; the game saves later.
+  const checkLive = (s, f, now = Date.now()) => {
+    const out = [];
+    if (!f.legit) return out;
+    for (const a of D.ACHIEVEMENTS) if (!s.ach[a.id] && liveMet(s, a, f)) unlock(s, a.id, now, out);
+    return out;
+  };
+
+  const skinMet = (s, k) => {
+    switch (k.kind) {
+      case 'free': return true;
+      case 'lifePoints': return s.stats.points >= k.goal;
+      case 'immortal': return s.best >= 300 || !!s.ach.immortality;
+      case 'aether': return STANDARD.every(id => s.ach[id]);
+      default: return false;
+    }
+  };
+  const skinProgress = (s, k) => {
+    if (k.kind === 'lifePoints') return { cur: Math.min(k.goal, s.stats.points), goal: k.goal };
+    if (k.kind === 'immortal') return { cur: Math.min(300, s.best), goal: 300 };
+    if (k.kind === 'aether') return { cur: STANDARD.filter(id => s.ach[id]).length, goal: STANDARD.length };
+    return null;
+  };
+  const checkSkins = (s, now = Date.now()) => {
+    const out = [];
+    for (const k of D.SKINS) if (s.skins.owned[k.id] === undefined && skinMet(s, k)) { s.skins.owned[k.id] = now; out.push(k.id); }
+    return out;
+  };
+
+  // Everything that does not need a flight (Narcissus, retrospective unlocks, skins). Returns {ach, skins, rankUp}.
+  const reconcile = (s, now = Date.now()) => {
+    const ach = [];
+    for (const a of D.ACHIEVEMENTS) if (!s.ach[a.id] && totalsMet(s, a)) unlock(s, a.id, now, ach);
+    const skins = checkSkins(s, now);
+    const before = s.rank, after = rankIndex(unlockedCount(s));
+    s.rank = Math.max(before, after);
+    return { ach, skins, rankUp: after > before ? { from: before, to: after } : null };
+  };
+
+  // A completed flight. f: { id, legit, score, laurels, available, missed, bestStreak, pillars, gates, meteors,
+  //   lvl, immortal, duration, died, bestBefore }
+  // Returns null for a repeated id (so a flight is never recorded twice).
+  const finishFlight = (s, f, now = Date.now()) => {
+    if (!f.legit) return { ach: [], skins: [], rankUp: null, newBest: false, todayBest: false, recorded: false };
+    if (f.id && f.id <= s.lastFlightId) return null;
+    if (f.id) s.lastFlightId = f.id;
+    const st = s.stats, score = Math.max(0, Math.floor(f.score));
+    const ach = checkLive(s, f, now);   // anything met at the very end
+    st.flights++; st.points += score; st.pillars += f.pillars;
+    s.laurels.lifetime += f.laurels; s.laurels.balance += f.laurels;
+    st.maxLaurels = Math.max(st.maxLaurels, f.laurels); st.bestStreak = Math.max(st.bestStreak, f.bestStreak);
+    st.time += f.duration; st.longest = Math.max(st.longest, f.duration); st.highestLvl = Math.max(st.highestLvl, f.lvl);
+    for (let i = 0; i < f.lvl && i < 6; i++) st.milestones[i]++;
+    if (f.immortal) st.immortals++;
+    st.meteors += f.meteors; st.gates += f.gates;
+    if (score >= 50) st.flights50++;
+    if (score >= 150) st.flights150++;
+    const newBest = score > s.best; if (newBest) s.best = score;
+    const key = dayKey(now); if (s.today.key !== key) s.today = { key, best: 0 };
+    const todayBest = score > s.today.best; if (todayBest) s.today.best = score;
+    s.history.push({ s: score, t: now, l: f.laurels, d: Math.round(f.duration) }); s.history = s.history.slice(-HISTORY_KEEP);
+
+    // Greek Tragedies, from this flight and the ones before it
+    const sec = s.secret;
+    if (f.died) {
+      if (score === sec.same.score) sec.same.n++; else sec.same = { score, n: 1 };
+      if (sec.same.n >= 3) unlock(s, 'sisyphus', now, ach);
+      if (f.bestBefore >= 1 && score === f.bestBefore - 1) unlock(s, 'heel', now, ach);
+      if (score >= 290 && score <= 298) { sec.tantalus++; if (sec.tantalus >= 2) unlock(s, 'tantalus', now, ach); }
+      if (score === 299) unlock(s, 'icarus', now, ach);
+      if (f.immortal && score >= 300 && score <= 309) unlock(s, 'fall', now, ach);
+    } else sec.same = { score: -1, n: 0 };
+    if (sec.lastZero && f.bestBefore > 0 && score > f.bestBefore) unlock(s, 'phoenix', now, ach);   // there must be an existing best to beat
+    sec.lastZero = score === 0;
+
+    const r = reconcile(s, now);
+    return { ach: ach.concat(r.ach), skins: r.skins, rankUp: r.rankUp, newBest, todayBest, recorded: true };
+  };
+
+  // What the Treasury may show for an achievement. Nothing is spoiled: until an award is unlocked its name,
+  // artefact, picture and story stay hidden. A locked standard award shows only its requirement and progress;
+  // a locked secret shows nothing at all about itself.
+  const display = (s, a) => {
+    const got = s.ach[a.id];
+    if (got) return { unlocked: true, look: 'gold', name: a.name, artefact: a.artefact, req: a.req, lore: a.lore, link: a.link, quote: a.quote || '', at: got.at, retro: !!got.retro, progress: progressOf(s, a) };
+    if (a.secret) return { unlocked: false, look: 'secret', name: 'Undiscovered secret', artefact: '', req: 'This Greek Tragedy stays hidden until it finds you.', lore: '', link: '', quote: '', at: 0, progress: null };
+    return { unlocked: false, look: 'sealed', name: 'Sealed artefact', artefact: '', req: a.req, lore: '', link: '', quote: '', at: 0, progress: progressOf(s, a) };
+  };
+
+  const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
+
+  const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins };
+  root.AmphoraProgress = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

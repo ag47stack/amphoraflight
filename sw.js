@@ -1,7 +1,7 @@
 // Keeps Amphora Flight playable offline: every file is cached on the first visit.
 // Bump VERSION whenever a file changes, so phones fetch the new copy.
 const VERSION = 'amphora-flight-v13';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cinzel.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cinzel.woff2', 'marcellus.woff2', 'js/data.js', 'js/progress.js', 'js/save.js', 'js/services.js', 'js/artefacts.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
