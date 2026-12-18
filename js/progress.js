@@ -192,6 +192,10 @@
     s.laurels.balance -= k.cost; s.skins.owned[id] = now; return true;
   };
 
+  // Laurels from a purchase or a rewarded advert (App Store build): spendable only. They never count as
+  // laurels gathered, so they can't unlock the laurel awards or raise a rank.
+  const grantLaurels = (s, n) => { n = Math.floor(n); if (!(n > 0)) return false; s.laurels.balance += n; return true; };
+
   // Everything that does not need a flight (Narcissus, retrospective unlocks, skins). Returns {ach, skins, rankUp}.
   const reconcile = (s, now = Date.now()) => {
     const ach = [];
@@ -255,7 +259,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,47 @@
+# Amphora Flight: colours, laurels and adverts (agreed plan)
+
+Agreed with the owner on 18 Dec 2026. Only the laurel prices are live (the web version has no adverts
+and no purchases). Everything under "App Store build" waits for that build, which is on hold until
+the owner has reviewed V1.0.
+
+## Pegasus colours
+
+| Colour | How it is obtained | Casual player (scores ~25) | Skilled player (~60) |
+|---|---|---|---|
+| Classic | Free | — | — |
+| Midnight | 300 laurels | ~100 flights | ~43 |
+| Ocean | 750 laurels | ~250 | ~107 |
+| Crimson | 1,500 laurels | ~500 | ~215 |
+| Obsidian | 10,000 points in total, earned only | ~400 | ~170 |
+| Celestial | 20,000 points in total, earned only | ~800 | ~330 |
+| Immortal | Reach 300 in one flight, earned only | — | — |
+| Aether | All 24 standard artefacts, earned only | — | — |
+
+Flight counts are estimates. They assume about one laurel for every 9 points, from a laurel in one gap
+in four and roughly 60% of laurels caught. They are not measured from real players.
+
+The model is a long grind with paid and advert shortcuts, as in Bike Race.
+
+## App Store build (not built yet)
+
+1. **Laurel packs** (consumable in-app purchases). Suggested prices, still to be confirmed:
+   - £0.99 for 300 laurels;
+   - £2.49 for 900;
+   - £4.99 for 2,000, marked "best value";
+   - £9.99 for 4,500.
+2. **Rewarded advert on the game-over screen:** "Watch an advert to double this flight's laurels".
+3. **Optional daily rewarded advert** for +25 laurels.
+4. **Earned colours are never for sale:** Obsidian, Celestial, Immortal and Aether.
+5. **Bought and advert laurels go only to the spendable balance.** They never count towards lifetime
+   laurels, the laurel awards (Plutus' Fortune and the 5,000-laurel award) or ranks.
+6. **Full-screen adverts, kept gentle:**
+   - none in a player's first 5 flights;
+   - at most one every 3 game overs and every 3 minutes;
+   - never during a flight, or right after a new record, an artefact or an unlock.
+7. **A one-off "remove adverts" purchase.**
+
+## To decide before building
+
+- Whether the game goes in Apple's Kids category. Apple restricts most advert networks there.
+- Apple's tracking-permission prompt and privacy labels for the chosen advert network.
+- Final pack prices.
