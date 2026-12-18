@@ -59,6 +59,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @keyframes glow{50%{border-color:var(--gold);color:var(--gold)}}
+.row.small{gap:6px}.row.small button{min-height:34px;font-size:12px;padding:0 4px}#tskin[hidden]{display:none}
+#devp{width:100%;margin-top:2px;padding:6px;border:1px dashed #e8b04a;border-radius:8px;background:#150d08e6}#devp[hidden]{display:none}#devp p{margin:0 0 6px;font-size:12px;color:#e8b04a}
+.devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
+#devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
+#mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
+#unlock{color:var(--gold);font:600 16px Cinzel,serif;margin-top:8px;padding:8px;border:1px solid var(--gold);border-radius:8px}#unlock[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.crest,.menu,#play{animation:none}}
 #back{display:none}#panel.board #back{display:block;margin:14px auto 0;width:100%}#panel.board #psub,#panel.board #nums,#panel.board #new,#panel.board #lbform,#panel.board .btns,#panel.board #info{display:none}
 </style>
@@ -66,7 +72,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <body>
 <main>
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
-  <div id="hud"><div id="score" aria-live="polite">0</div></div>
+  <div id="hud"><div id="score" aria-live="polite">0</div><div id="devtag" hidden>Test run</div></div>
+  <button id="mute" type="button" aria-label="Sound on" hidden></button>
   <div id="title">
     <div class="crest">
       <p class="over">A tale from the vase</p>
@@ -78,6 +85,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <button id="play" type="button">Play</button>
       <p id="tday"></p>
       <div class="row"><button id="tfree" type="button" class="alt">Free flight</button><button id="tboard" type="button" class="alt">Leaderboard</button></div>
+      <div class="row small"><button id="tsound" type="button" class="alt"></button><button id="tmusic" type="button" class="alt"></button><button id="tskin" type="button" class="alt" hidden></button></div>
+      <div id="devp" hidden><p>Test: start at a score (never counts)</p><div class="devb" id="devb"></div></div>
       <p id="tbest"></p>
     </div>
   </div>
@@ -91,6 +100,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
         <div><small id="bestlabel">Best</small><b id="best2">0</b></div>
       </div>
       <div id="new" hidden>A new record, worthy of Olympus</div>
+      <div id="unlock" hidden>Immortal Pegasus unlocked. Choose it on the title screen.</div>
       <form id="lbform" hidden autocomplete="off">
         <input id="lbname" name="lbname" maxlength="16" placeholder="Type your name" aria-label="Your name for the leaderboard" enterkeyhint="send">
         <button id="lbsend" type="submit">Add to leaderboard</button>
@@ -116,6 +126,138 @@ const W = 360, H = 640, BAND = 58, TOPB = 20;
 const BLACK = '#150d08', CLAY = '#c8642e', CREAM = '#f4e4c1';
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
+
+// ---- Milestones and difficulty. Every threshold and tuning value is here, in one place. ----
+const CFG = {
+  milestones: [
+    { at: 50, name: 'Divine Winds' },
+    { at: 100, name: 'Narrow Passage' },
+    { at: 200, name: "Zeus's Wrath" },
+    { at: 300, name: 'Shifting Gates' },
+    { at: 400, name: 'Wrath of the Gods' },
+    { at: 500, name: 'Immortality' },
+  ],
+  // The game's original curve, unchanged: faster and narrower until about 30 points.
+  base: { speed: 150, speedPerPoint: 3, speedMax: 235, gap: 172, gapPerPoint: 1.4, gapMin: 132, spacing: 220 },
+  physics: { flap: -390, gravity: 1300, maxFall: 590 },
+  winds: { speedMul: 1.05, rampSec: 4, particles: 22 },                  // 50
+  narrow: { gapMul: 0.925 },                                              // 100: new pillars only
+  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [7, 13], flash: 0.12, thunderDelaySec: [0.4, 1.3] }, // 200
+  gates: { everyByLevel: [0, 0, 0, 0, 4, 3, 2], amp: 26, periodSec: 3.6 }, // 300: 1 in 4 pairs move, 1 in 3 from 400, 1 in 2 from 500
+  meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 400
+  immortal: { partSec: 3, goldSec: 4, transformSec: 1.6, beamSec: 4.5 }, // 500
+  fair: { climbPerSec: 240, margin: 30 },   // the next gap is never higher than Pegasus can climb in time
+  announce: { sec: 2.5, fadeSec: 0.5 },
+  devScores: [49, 99, 199, 299, 399, 499],
+  music: { bpm: { calm: 88, storm: 96, gold: 100 }, root: 50, prog: [0, 6, 5, 4], arp: [0, 2, 4, 7, 4, 2, 4, 2],
+    scales: { calm: [0, 2, 3, 5, 7, 9, 10], storm: [0, 1, 3, 5, 7, 8, 10], gold: [0, 2, 4, 6, 7, 9, 11] }, vol: 0.45 },
+};
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const appr = (v, to, perSec, dt) => v < to ? Math.min(to, v + perSec * dt) : Math.max(to, v - perSec * dt);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join() + ')'; };
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let sfxOn = ls.get('amphora.sound', true), musicOn = ls.get('amphora.music', true);
+const skinUnlocked = () => ls.get('amphora.immortal', false) === true;
+const skinChosen = () => skinUnlocked() && ls.get('amphora.skin', 'classic') === 'immortal';
+
+// ---- Sound: everything is made in the browser, so it works offline ----
+let actx, bus, sfxBus, musBus, noiseBuf;
+const audio = () => {
+  if (!sfxOn) return null;
+  if (!actx) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      bus = actx.createGain(); bus.connect(actx.destination);
+      sfxBus = actx.createGain(); sfxBus.connect(bus);
+      musBus = actx.createGain(); musBus.gain.value = musicOn ? CFG.music.vol : 0; musBus.connect(bus);
+      const n = actx.sampleRate * 2; noiseBuf = actx.createBuffer(1, n, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { actx = null; return null; }
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+};
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const note = (f, when, dur, type = 'sine', vol = .05, out = sfxBus) => {
+  const n = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + .015); g.gain.exponentialRampToValueAtTime(.0001, n + dur);
+  o.connect(g).connect(out); o.start(n); o.stop(n + dur + .05);
+};
+const noise = (dur, { type = 'lowpass', f = 800, f2 = f, q = .7, vol = .2, at = .01, when = 0, out } = {}) => {
+  const n = actx.currentTime + when, s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, n); fl.frequency.exponentialRampToValueAtTime(f2, n + dur);
+  g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + at); g.gain.exponentialRampToValueAtTime(.0001, n + dur);
+  s.connect(fl).connect(g).connect(out || sfxBus); s.start(n, Math.random()); s.stop(n + dur + .05);
+};
+const tone = (f = 440, d = .12, type = 'triangle', vol = .05) => {
+  if (!audio()) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * 1.25, n + d);
+    g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d + .1);
+    o.connect(g).connect(sfxBus); o.start(); o.stop(n + d + .12);
+  } catch (e) {}
+};
+const sfx = fn => { if (audio()) try { fn(); } catch (e) {} };
+const chime = () => sfx(() => [74, 78, 81, 86].forEach((m, i) => { note(mtof(m), i * .09, 1.3, 'sine', .05); note(mtof(m + 12), i * .09, .6, 'triangle', .012); }));
+const gust = () => sfx(() => noise(1.8, { type: 'bandpass', f: 350, f2: 1500, q: 1.2, vol: .07, at: .6 }));
+const thunder = (when = 0) => sfx(() => { noise(3, { f: 520, f2: 80, vol: .32, at: .09, when }); noise(1.1, { f: 1500, f2: 220, vol: .1, at: .02, when }); });
+const meteorWarn = () => sfx(() => [0, .5, 1].forEach(w => { note(196, w, .32, 'triangle', .05); note(185, w, .32, 'sine', .04); }));
+const whoosh = () => sfx(() => noise(1, { type: 'bandpass', f: 2600, f2: 260, q: 1.8, vol: .16, at: .12 }));
+const boom = () => sfx(() => { noise(1.2, { f: 900, f2: 60, vol: .35, at: .005 }); note(70, 0, .6, 'sine', .12); });
+const brass = (m, when, dur, vol = .045) => {
+  const n = actx.currentTime + when, o = actx.createOscillator(), fl = actx.createBiquadFilter(), g = actx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mtof(m); fl.type = 'lowpass'; fl.Q.value = 1;
+  fl.frequency.setValueAtTime(500, n); fl.frequency.exponentialRampToValueAtTime(2600, n + .06); fl.frequency.exponentialRampToValueAtTime(1100, n + dur);
+  g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + .03); g.gain.setValueAtTime(vol, n + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, n + dur + .25);
+  o.connect(fl).connect(g).connect(sfxBus); o.start(n); o.stop(n + dur + .3);
+};
+const fanfare = () => sfx(() => {
+  const D = [62, 66, 69], G = [62, 67, 71], A = [64, 69, 73], D2 = [66, 69, 74, 78];
+  [[0, D, .26], [.32, D, .14], [.5, D, .14], [.7, G, .45], [1.2, A, .45], [1.75, D2, 2]].forEach(([w, ch, d]) => ch.forEach(m => brass(m, w, d)));
+  [0, .7, 1.75].forEach(w => { note(73, w, .7, 'sine', .14); noise(.5, { f: 300, f2: 70, vol: .12, when: w }); });
+  [86, 90, 93, 98].forEach((m, i) => note(mtof(m), 1.9 + i * .12, 1.6, 'sine', .03));
+});
+
+// Music: a plucked lyre (Karplus-Strong), calm in the sky, darker in the storm, bright on Olympus.
+const plucks = {};
+const pluckBuf = m => {
+  if (plucks[m]) return plucks[m];
+  const sr = actx.sampleRate, len = Math.floor(sr * 1.6), b = actx.createBuffer(1, len, sr), d = b.getChannelData(0);
+  const P = sr / mtof(m) - .5, n0 = Math.ceil(P) + 2; let prev = 0;
+  for (let i = 0; i < n0; i++) { prev = (prev + Math.random() * 2 - 1) / 2; d[i] = prev; }
+  const rd = x => { const i = Math.floor(x), f = x - i; return d[i] * (1 - f) + d[i + 1] * f; };
+  for (let i = n0; i < len; i++) d[i] = .996 * .5 * (rd(i - P) + rd(i - P - 1));
+  let pk = 0; for (let i = 0; i < len; i++) pk = Math.max(pk, Math.abs(d[i]));
+  const fade = Math.floor(sr * .05); for (let i = 0; i < len; i++) d[i] *= .6 / (pk || 1) * Math.min(1, (len - i) / fade);
+  return plucks[m] = b;
+};
+const pluck = (m, when, vol) => { const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = pluckBuf(m); g.gain.value = vol; s.connect(g).connect(musBus); s.start(when); };
+const drum = when => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(110, when); o.frequency.exponentialRampToValueAtTime(48, when + .25); g.gain.setValueAtTime(.35, when); g.gain.exponentialRampToValueAtTime(.001, when + .35); o.connect(g).connect(musBus); o.start(when); o.stop(when + .4); };
+let musNext = 0, musStep = 0;
+const musicTick = () => {
+  if (!actx || !sfxOn || !musicOn || actx.state !== 'running' || document.hidden) return;
+  const M = CFG.music, now = actx.currentTime;
+  if (musNext < now) musNext = now + .05;
+  const st = env.gold > .5 ? 'gold' : env.storm > .5 ? 'storm' : 'calm', sc = M.scales[st], beat = 60 / M.bpm[st] / 2;
+  const pitch = d => M.root + 12 + Math.floor(d / 7) * 12 + sc[d % 7];
+  try {
+    while (musNext < now + .3) {
+      const i = musStep % 8, root = M.prog[Math.floor(musStep / 8) % M.prog.length], playing = mode === 'play';
+      if (playing || i % 2 === 0) pluck(pitch(root + M.arp[i]), musNext, i === 0 ? .32 : .22);
+      if (i === 0 || (playing && i === 4)) pluck(pitch(root) - 24, musNext, .4);
+      if (st === 'gold' && playing && i % 2) pluck(pitch(root + M.arp[i]) + 12, musNext, .1);
+      if (st === 'storm' && playing && (i === 0 || i === 3 || i === 6)) drum(musNext);
+      musNext += beat; musStep++;
+    }
+  } catch (e) {}
+};
+setInterval(musicTick, 80);
+
 // The sky and sun never change, so they are painted once per size and copied each frame.
 const bg = document.createElement('canvas'), bx = bg.getContext('2d');
 const paintBg = () => {
@@ -126,7 +268,24 @@ const paintBg = () => {
   for (let k = 0; k < 16; k++) { bx.rotate(Math.PI / 8); bx.beginPath(); bx.moveTo(-5, -52); bx.lineTo(0, -82 - (k % 2) * 12); bx.lineTo(5, -52); bx.fill(); }
   bx.beginPath(); bx.arc(0, 0, 46, 0, 7); bx.fill(); bx.strokeStyle = '#8f3f16'; bx.lineWidth = 2; bx.beginPath(); bx.arc(0, 0, 38, 0, 7); bx.stroke(); bx.restore();
 };
-const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h || (w === cv.width && h === cv.height)) return; cv.width = bg.width = w; cv.height = bg.height = h; paintBg(); };
+// Mount Olympus in gold, painted once per size like the normal sky.
+const bgG = document.createElement('canvas'), gx = bgG.getContext('2d');
+const paintGold = () => {
+  gx.setTransform(bgG.width / W, 0, 0, bgG.height / H, 0, 0);
+  const g = gx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fbe7ae'); g.addColorStop(.45, '#f2c462'); g.addColorStop(1, '#d8913a');
+  gx.fillStyle = g; gx.fillRect(0, 0, W, H);
+  const r = gx.createRadialGradient(180, 170, 8, 180, 170, 300); r.addColorStop(0, 'rgba(255,252,235,1)'); r.addColorStop(.22, 'rgba(255,243,200,.7)'); r.addColorStop(1, 'rgba(255,243,200,0)');
+  gx.fillStyle = r; gx.fillRect(0, 0, W, H);
+  gx.fillStyle = '#fffaf0'; gx.beginPath(); gx.arc(180, 170, 32, 0, TAU); gx.fill();
+  gx.fillStyle = '#e7b465'; gx.beginPath(); gx.moveTo(-20, H - BAND); gx.lineTo(60, 440); gx.lineTo(115, 462); gx.lineTo(185, 335); gx.lineTo(250, 445); gx.lineTo(300, 418); gx.lineTo(390, H - BAND); gx.closePath(); gx.fill();
+  gx.fillStyle = '#fff6df'; gx.beginPath(); gx.moveTo(185, 335); gx.lineTo(160, 381); gx.lineTo(174, 373); gx.lineTo(186, 388); gx.lineTo(199, 371); gx.lineTo(212, 382); gx.closePath(); gx.fill();
+  const tx = 167, ty = 335; gx.fillStyle = '#a8742c';
+  gx.fillRect(tx, ty - 3, 36, 3); for (let k = 0; k < 5; k++) gx.fillRect(tx + 2 + k * 7.6, ty - 15, 2.6, 12); gx.fillRect(tx - 1, ty - 18, 38, 3);
+  gx.beginPath(); gx.moveTo(tx - 2, ty - 18); gx.lineTo(tx + 18, ty - 26); gx.lineTo(tx + 38, ty - 18); gx.fill();
+  const puff = (x, y, s, a) => { gx.globalAlpha = a; gx.fillStyle = '#fffaf0'; gx.beginPath(); [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [-.4, -.35, .7], [.45, -.3, .65]].forEach(([dx, dy, rr]) => { gx.moveTo(x + dx * s + rr * s, y + dy * s); gx.arc(x + dx * s, y + dy * s, rr * s, 0, TAU); }); gx.fill(); gx.globalAlpha = 1; };
+  puff(40, 420, 26, .9); puff(130, 470, 30, .85); puff(260, 470, 32, .9); puff(340, 430, 24, .85); puff(70, 120, 16, .6); puff(300, 80, 18, .55); puff(330, 250, 14, .5);
+};
+const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h || (w === cv.width && h === cv.height)) return; cv.width = bg.width = bgG.width = w; cv.height = bg.height = bgG.height = h; paintBg(); paintGold(); };
 const ro = new ResizeObserver(fit); ro.observe(cv);
 
 let best = 0;
@@ -144,78 +303,180 @@ const rngIn = (a, b) => a + rng() * (b - a);
 const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
-let mode = 'ready', peg, cols, wreaths, dust, pops, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0;
-const reset = () => { peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; wreaths = []; dust = []; pops = []; score = 0; speed = 150; nextIn = .6; $('score').textContent = '0'; };
+let mode = 'ready', peg, cols, ahead, wreaths, dust, pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
+let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0;
+const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
+// Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
+const reset = () => {
+  peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; pops = []; trail = [];
+  score = 0; colIdx = 0; speed = CFG.base.speed; nextIn = .6; lvl = 0; meteor = null; bolt = null; ann = null; unlockedNow = false;
+  const k = skinChosen() ? 1 : 0;
+  env = { speedMul: 1, speedTo: 1, wind: 0, windTo: 0, storm: 0, stormTo: 0, stormRate: 1 / CFG.storm.fadeSec, part: 0, partTo: 0, gold: 0, goldTo: 0, skin: k, skinTo: k, beamT: 0, flash: 0, nextBolt: 3, nextMeteor: Infinity };
+  $('score').textContent = '0';
+};
+// Weather that drifts across the screen
+const windP = Array.from({ length: CFG.winds.particles }, () => ({ x: rnd(0, W), y: rnd(TOPB + 10, H - BAND - 10), l: rnd(14, 34), s: rnd(.9, 1.4) }));
+const rain = Array.from({ length: CFG.storm.rain }, () => ({ x: rnd(0, W + 60), y: rnd(0, H) }));
+const clouds = Array.from({ length: 10 }, (_, i) => ({ x: i * 42 - 10 + rnd(-8, 8), y: rnd(8, 62), r: rnd(30, 46), side: i < 5 ? -1 : 1, p: rnd(0, 6) }));
 reset();
 
-let actx;
-const tone = (f = 440, d = .12, type = 'triangle', vol = .05) => {
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
-    o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * 1.25, n + d);
-    g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d + .1);
-    o.connect(g).connect(actx.destination); o.start(); o.stop(n + d + .12);
-  } catch (e) {}
+const start = (m = run, devScore) => {
+  run = m; dev = devScore != null; rng = m === 'daily' && !dev ? mulberry(today().key * 2654435761) : Math.random;
+  reset();
+  if (dev) { score = devScore; $('score').textContent = score; checkMilestones(true); }
+  mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false;
+  flap();
 };
-
-const start = (m = run) => { run = m; rng = m === 'daily' ? mulberry(today().key * 2654435761) : Math.random; reset(); mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; flap(); };
-const flap = () => { peg.vy = -390; flapT = 1; tone(330, .06, 'triangle', .035); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
+const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; tone(330, .06, 'triangle', .035); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
 const press = () => { if (mode === 'play') flap(); else if (!$('title').hidden) start('daily'); else if (mode === 'ready' || performance.now() - overAt > 450) start(); };
 
-const addCol = () => {
-  const gap = Math.max(132, 172 - score * 1.4);
-  const top = TOPB + 70 + rng() * (H - BAND - TOPB - 160 - gap);
-  cols.push({ x: W + 10, w: 50, top, gap, passed: false });
+// Columns are planned a few ahead when meteors need to know where the next gaps are.
+// The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
+const makeCol = () => {
+  const B = CFG.base, prev = ahead.length ? ahead[ahead.length - 1] : cols[cols.length - 1];
+  colIdx++;
+  const g0 = Math.max(B.gapMin, B.gap - score * B.gapPerPoint), gap = lvl >= 2 ? g0 * CFG.narrow.gapMul : g0;
+  let top = TOPB + 70 + rng() * (H - BAND - TOPB - 160 - gap);
   const w = rng(), wy = rngIn(-gap / 4, gap / 4);
-  if (w < .5) wreaths.push({ x: W + 10 + 25, y: top + gap / 2 + wy, got: false });
+  const every = CFG.gates.everyByLevel[lvl] || 0, amp = every && colIdx % every === 0 ? CFG.gates.amp : 0;
+  const lo = TOPB + 70 + amp, hi = H - BAND - 90 - gap - amp;
+  top = clamp(top, lo, hi);
+  if (prev) { // never higher than Pegasus can climb before reaching it, counting any movement of either gate
+    const lim = CFG.fair.climbPerSec * B.spacing / (baseSpeed() * env.speedTo) - CFG.fair.margin - amp - prev.amp;
+    const minMid = prev.base + prev.gap / 2 - lim;
+    if (top + gap / 2 < minMid) top = clamp(minMid - gap / 2, lo, hi);
+  }
+  return { x: W + 10, w: 50, base: top, top, gap, amp, age: 0, passed: false, wr: w < .5 ? wy : null };
 };
+const peekCol = k => { while (ahead.length <= k) ahead.push(makeCol()); return ahead[k]; };
+const addCol = () => {
+  const c = ahead.length ? ahead.shift() : makeCol();
+  c.x = W + 10; c.age = 0; c.top = c.base; cols.push(c);
+  if (c.wr !== null) wreaths.push({ c, dy: c.wr, x: c.x + 25, y: c.top + c.gap / 2 + c.wr, got: false });
+};
+const gateTop = c => c.amp ? c.base + c.amp * Math.sin(c.age * TAU / CFG.gates.periodSec) : c.base;
+const midAt = (c, age) => (c.amp ? c.base + c.amp * Math.sin(age * TAU / CFG.gates.periodSec) : c.base) + c.gap / 2;
 
 const hitRect = (rx, ry, rw, rh) => { const nx = Math.max(rx, Math.min(peg.x, rx + rw)), ny = Math.max(ry, Math.min(peg.y, ry + rh)); return (peg.x - nx) ** 2 + (peg.y - ny) ** 2 < (peg.r - 2) ** 2; };
 const hit = c => hitRect(c.x - 7, -60, c.w + 14, c.top + 60) || hitRect(c.x - 7, c.top + c.gap, c.w + 14, H);
 
-const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise again?'], [15, 'Heroic flying. Rise again?'], [30, 'The Muses will sing of this.']];
+// Meteors: planned so they cross Pegasus's path in the open air halfway between two columns, never inside a
+// column, with a marked path shown for warnSec before they fall. Pegasus only has to be a little above or below it.
+const planMeteor = () => {
+  const M = CFG.meteors, S = CFG.base.spacing, half = S / 2, need = M.warnSec + M.minFlightSec, list = [];
+  for (const c of cols) if (c.x + c.w / 2 > peg.x - half) list.push({ c, T: (c.x + c.w / 2 - (peg.x - half)) / speed, age0: c.age });
+  for (let k = 0; k < 6; k++) { const c = peekCol(k), d = nextIn + k * S / speed; list.push({ c, T: d + (W + 10 + c.w / 2 - (peg.x - half)) / speed, age0: -d }); }
+  const i = list.findIndex(e => e.T >= need); if (i < 0 || i + 1 >= list.length) return;
+  const a = list[i], b = list[i + 1];
+  const y = clamp((midAt(a.c, a.age0 + a.T) + midAt(b.c, b.age0 + a.T)) / 2 + rnd(-M.offset, M.offset), TOPB + 40, H - BAND - 40);
+  const len = Math.hypot(1, M.slope), dx = -1 / len, dy = M.slope / len, s0 = (W + 20 - peg.x) / -dx;
+  meteor = { px: peg.x, py: y, sx: peg.x - dx * s0, sy: y - dy * s0, dx, dy, v: s0 / (a.T - M.warnSec), t: 0, x: W + 40, y: -40, live: false };
+  meteorWarn();
+};
+
+// Milestones
+const addScore = n => { score += n; $('score').textContent = score; checkMilestones(false); };
+const checkMilestones = instant => { while (lvl < CFG.milestones.length && score >= CFG.milestones[lvl].at) { lvl++; enter(lvl, instant); } };
+const enter = (L, instant) => {
+  const m = CFG.milestones[L - 1], I = CFG.immortal;
+  if (L === 1) { env.speedTo = CFG.winds.speedMul; env.windTo = 1; }
+  if (L === 3) { env.stormTo = 1; env.stormRate = 1 / CFG.storm.fadeSec; env.nextBolt = 2.5; }
+  if (L === 5) env.nextMeteor = score + CFG.meteors.firstAfterPoints;
+  if (L === 6) {
+    env.stormTo = 0; env.stormRate = 1 / I.partSec; env.partTo = 1; env.goldTo = 1; env.skinTo = 1; env.beamT = I.beamSec;
+    if (!dev && !skinUnlocked()) { ls.set('amphora.immortal', true); unlockedNow = true; }
+  }
+  if (instant) { env.speedMul = env.speedTo; env.wind = env.windTo; env.storm = env.stormTo; env.part = env.partTo; env.gold = env.goldTo; env.skin = env.skinTo; return; }
+  ann = { name: m.name, at: m.at, t: 0 };
+  if (L === 6) fanfare(); else { chime(); if (L === 1) gust(); if (L === 3) thunder(.8); }
+};
+
+const LINES = [[0, 'The gods frown. Rise again?'], [5, 'A fair flight. Rise again?'], [15, 'Heroic flying. Rise again?'], [30, 'The Muses will sing of this.'], [50, 'The winds of Olympus bore you far.'], [200, 'You braved the wrath of Zeus.'], [400, 'Not even falling stars could stop you for long.'], [500, 'Immortal. The gods salute you.']];
 const die = () => {
   mode = 'over'; overAt = performance.now(); shake = 1; tone(110, .35, 'sawtooth', .03);
-  const isNew = score > best; if (isNew) { best = score; saveBest(); }
-  const db = dailyBest(), newDay = run === 'daily' && score > db; if (newDay) saveDaily(score);
+  if (meteor && meteor.live) { boom(); for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
+  meteor = null;
+  // Test runs never touch saved scores, the leaderboard or unlocks.
+  const isNew = !dev && score > best; if (isNew) { best = score; saveBest(); }
+  const db = dailyBest(), newDay = !dev && run === 'daily' && score > db; if (newDay) saveDaily(score);
   lastNew = isNew || newDay;
-  $('panel').classList.remove('board'); $('ptitle').textContent = 'Fallen';
-  $('psub').textContent = LINES.filter(l => score >= l[0]).pop()[1];
+  $('panel').classList.remove('board'); $('ptitle').textContent = dev ? 'Test run over' : 'Fallen';
+  $('psub').textContent = dev ? "Test runs don't count towards scores or unlocks." : LINES.filter(l => score >= l[0]).pop()[1];
   $('nums').hidden = false; $('last').textContent = score;
-  $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, score) : best;
-  $('new').hidden = !(run === 'daily' ? newDay : isNew) || !score;
-  lbOffer();
+  $('bestlabel').textContent = run === 'daily' ? "Today's best" : 'Best ever'; $('best2').textContent = run === 'daily' ? Math.max(db, dev ? 0 : score) : best;
+  $('new').hidden = dev || !(run === 'daily' ? newDay : isNew) || !score;
+  $('unlock').hidden = !unlockedNow;
+  lbOffer(); if (dev) $('lbform').hidden = true;
   $('daily').textContent = run === 'daily' ? 'Fly Daily again' : 'Daily Flight';
   $('free').textContent = run === 'free' ? 'Fly free again' : 'Free flight';
   $('daily').className = run === 'daily' ? '' : 'alt'; $('free').className = run === 'free' ? '' : 'alt';
-  info();
+  info(); skinUI();
   setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; ($('lbform').hidden ? $('daily') : $('lbname')).focus({ preventScroll: true }); } }, 380);
 };
 
 const step = dt => {
   t += dt; flapT = Math.max(0, flapT - dt * 4); shake = Math.max(0, shake - dt * 3);
+  // smooth transitions
+  const I = CFG.immortal;
+  env.speedMul = appr(env.speedMul, env.speedTo, (CFG.winds.speedMul - 1) / CFG.winds.rampSec, dt);
+  env.wind = appr(env.wind, env.windTo, .5, dt);
+  env.storm = appr(env.storm, env.stormTo, env.stormRate, dt);
+  env.part = appr(env.part, env.partTo, 1 / I.partSec, dt);
+  env.gold = appr(env.gold, env.goldTo, 1 / I.goldSec, dt);
+  env.skin = appr(env.skin, env.skinTo, 1 / I.transformSec, dt);
+  env.beamT = Math.max(0, env.beamT - dt); env.flash = Math.max(0, env.flash - dt * .25);
+  if (ann && (ann.t += dt) > CFG.announce.sec) ann = null;
+  const sc = env.storm > .5 && env.gold < .5 ? CREAM : BLACK; if ($('score').dataset.c !== sc) { $('score').dataset.c = sc; $('score').style.color = sc; }
+
   const v = mode === 'play' ? speed : 30;
   hills.forEach(m => { m.x -= v * .1 * dt; if (m.x < -m.w) m.x += 650; });
   birds.forEach(b => { b.x -= (v * .3 + 10) * dt; if (b.x < -20) { b.x = W + rnd(20, 200); b.y = rnd(80, 260); } });
   bandX = (bandX + v * dt) % 24;
+  if (env.wind > 0) windP.forEach(p => { p.x -= (v * 1.8 + 60) * p.s * dt; if (p.x < -p.l) { p.x = W + rnd(0, 80); p.y = rnd(TOPB + 10, H - BAND - 10); } });
+  if (env.storm > 0) rain.forEach(r => { r.y += 640 * dt; r.x -= (160 + v * .3) * dt; if (r.y > H - BAND) { r.y -= H - BAND + rnd(0, 40); r.x = rnd(0, W + 80); } });
+  clouds.forEach(c => { c.x -= 6 * dt; if (c.x < -60) c.x += W + 110; });
+  if (bolt && (bolt.l -= dt * 1.6) <= 0) bolt = null;
+  if (env.skin > .5 && mode !== 'over' && (trailIn -= dt) <= 0) { trailIn = .03; trail.push({ x: peg.x - 14, y: peg.y + rnd(-6, 6), vx: -(v * .6 + 40), vy: rnd(-20, 20), l: 1 }); }
+  trail.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.5; }); trail = trail.filter(p => p.l > 0);
   dust.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 2; });
   pops.forEach(p => { p.y -= 40 * dt; p.l -= dt * 1.4; });
   dust = dust.filter(s => s.l > 0); pops = pops.filter(p => p.l > 0);
   if (mode === 'ready') { peg.y = H / 2 - 40 + Math.sin(t * 2.6) * 12; peg.vy = Math.cos(t * 2.6) * 40; return; }
   if (mode === 'over') { if (peg.y < H - BAND + 30) { peg.vy = Math.min(peg.vy + 1500 * dt, 650); peg.y += peg.vy * dt; } return; }
-  peg.vy = Math.min(peg.vy + 1300 * dt, 590); peg.y += peg.vy * dt;
-  nextIn -= dt; if (nextIn <= 0) { addCol(); nextIn = 220 / speed; }
+
+  const P = CFG.physics;
+  peg.vy = Math.min(peg.vy + P.gravity * dt, P.maxFall); peg.y += peg.vy * dt;
+  speed = baseSpeed() * env.speedMul;
+  nextIn -= dt; if (nextIn <= 0) { addCol(); nextIn = CFG.base.spacing / speed; }
   for (const c of cols) {
-    c.x -= speed * dt;
-    if (!c.passed && c.x + c.w < peg.x - peg.r) { c.passed = true; score++; $('score').textContent = score; speed = Math.min(235, 150 + score * 3); tone(523, .07, 'sine', .03); }
+    c.x -= speed * dt; c.age += dt; c.top = gateTop(c);
+    if (!c.passed && c.x + c.w < peg.x - peg.r) { c.passed = true; tone(523, .07, 'sine', .03); addScore(1); }
     if (hit(c)) return die();
   }
   for (const g of wreaths) {
-    g.x -= speed * dt;
-    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; score += 2; $('score').textContent = score; pops.push({ x: g.x, y: g.y, l: 1 }); tone(784, .14, 'triangle', .05); }
+    g.x = g.c.x + 25; g.y = g.c.top + g.c.gap / 2 + g.dy;
+    if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); tone(784, .14, 'triangle', .05); addScore(2); }
   }
   cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
+
+  // Zeus's lightning: atmosphere only, one soft flash at a time, never rapid.
+  if (env.storm > .7 && env.gold < .1 && (env.nextBolt -= dt) <= 0) {
+    const S = CFG.storm, x0 = rnd(50, W - 50), pts = [[x0, 50]];
+    for (let y = 50; y < 300;) { y += rnd(22, 40); pts.push([pts[pts.length - 1][0] + rnd(-22, 22), y]); }
+    bolt = { pts, l: 1 }; env.flash = S.flash; env.nextBolt = rnd(...S.boltEverySec); thunder(rnd(...S.thunderDelaySec));
+  }
+
+  // Meteors (from 400)
+  if (lvl >= 5 && !meteor && score >= env.nextMeteor) planMeteor();
+  if (meteor) {
+    const m = meteor, M = CFG.meteors; m.t += dt;
+    if (!m.live && m.t >= M.warnSec) { m.live = true; whoosh(); }
+    if (m.live) {
+      const s = (m.t - M.warnSec) * m.v; m.x = m.sx + m.dx * s; m.y = m.sy + m.dy * s;
+      if ((m.x - peg.x) ** 2 + (m.y - peg.y) ** 2 < (peg.r - 2 + M.radius) ** 2) return die();
+      if (m.x < -40 || m.y > H + 40) { meteor = null; env.nextMeteor = score + Math.round(rnd(...M.everyPoints)); }
+    }
+  }
   if (peg.y + peg.r > H - BAND) return die();
   if (peg.y - peg.r < TOPB) { peg.y = TOPB + peg.r; peg.vy = 0; }
 };
@@ -233,21 +494,50 @@ const meander = (y, h, off) => {
   cx.fillStyle = CLAY; cx.fillRect(0, y + 3, W, 1.5); cx.fillRect(0, y + h - 4.5, W, 1.5);
 };
 
+const GOLD = '#e8b04a';
 const sky = () => {
   cx.drawImage(bg, 0, 0, W, H);
+  if (env.gold > 0) { // golden Mount Olympus, radiant sun
+    cx.globalAlpha = env.gold; cx.drawImage(bgG, 0, 0, W, H);
+    cx.save(); cx.translate(180, 170); cx.rotate(t * .05); cx.fillStyle = '#fffbe9';
+    cx.globalAlpha = env.gold * .28;
+    for (let k = 0; k < 14; k++) { cx.rotate(TAU / 14); cx.beginPath(); cx.moveTo(-7, -44); cx.lineTo(0, -230); cx.lineTo(7, -44); cx.fill(); }
+    cx.restore(); cx.globalAlpha = 1;
+  }
   // birds
-  cx.strokeStyle = '#3a1a0b'; cx.lineWidth = 1.8;
+  cx.globalAlpha = 1 - env.storm; cx.strokeStyle = '#3a1a0b'; cx.lineWidth = 1.8;
   birds.forEach(b => { const f = Math.sin(t * 6 + b.p) * 3; cx.beginPath(); cx.moveTo(b.x - 7, b.y - f); cx.quadraticCurveTo(b.x - 3, b.y - 4, b.x, b.y); cx.quadraticCurveTo(b.x + 3, b.y - 4, b.x + 7, b.y - f); cx.stroke(); });
+  cx.globalAlpha = 1;
   // hills with temples
+  const hill = env.gold ? mix('#9a4719', '#d9a24f', env.gold) : '#9a4719', tem = env.gold ? mix('#6e2f0f', '#a8742c', env.gold) : '#6e2f0f';
   hills.forEach(m => {
     const base = H - BAND + 2;
-    cx.fillStyle = '#9a4719'; cx.beginPath(); cx.moveTo(m.x, base); cx.quadraticCurveTo(m.x + m.w / 2, base - m.h * 2, m.x + m.w, base); cx.fill();
+    cx.fillStyle = hill; cx.beginPath(); cx.moveTo(m.x, base); cx.quadraticCurveTo(m.x + m.w / 2, base - m.h * 2, m.x + m.w, base); cx.fill();
     if (m.temple) {
-      const tx = m.x + m.w / 2 - 22, ty = base - m.h + 2; cx.fillStyle = '#6e2f0f';
+      const tx = m.x + m.w / 2 - 22, ty = base - m.h + 2; cx.fillStyle = tem;
       cx.fillRect(tx, ty - 3, 44, 3); for (let k = 0; k < 6; k++) cx.fillRect(tx + 2 + k * 7.6, ty - 17, 3, 14); cx.fillRect(tx - 1, ty - 20, 46, 3);
       cx.beginPath(); cx.moveTo(tx - 2, ty - 20); cx.lineTo(tx + 22, ty - 29); cx.lineTo(tx + 46, ty - 20); cx.fill();
     }
   });
+  // Zeus's storm: the sky darkens (columns are drawn after this, so they stay clear)
+  if (env.storm > 0) {
+    cx.globalAlpha = env.storm * CFG.storm.darkness; cx.fillStyle = '#2a1a22'; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1;
+    if (bolt) {
+      cx.lineCap = 'round'; cx.lineJoin = 'round';
+      [[8, .22], [2.5, 1]].forEach(([lw, a]) => { cx.globalAlpha = bolt.l * a; cx.strokeStyle = CREAM; cx.lineWidth = lw; cx.beginPath(); bolt.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); });
+      cx.globalAlpha = 1;
+    }
+  }
+  const ca = Math.min(1, env.storm * 1.6);
+  if (ca > 0) { // storm clouds, which part to either side at 500
+    clouds.forEach(c => {
+      const x = c.x + c.side * env.part * W * .8 + Math.sin(t * .3 + c.p) * 5, y = c.y + Math.sin(t * .4 + c.p) * 2;
+      cx.globalAlpha = ca; cx.fillStyle = '#20131a';
+      cx.beginPath(); cx.ellipse(x, y, c.r, c.r * .55, 0, 0, TAU); cx.ellipse(x - c.r * .6, y + 8, c.r * .6, c.r * .4, 0, 0, TAU); cx.ellipse(x + c.r * .6, y + 6, c.r * .55, c.r * .38, 0, 0, TAU); cx.fill();
+      cx.strokeStyle = env.flash > .04 ? CREAM : CLAY; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(x, y + 4, c.r * .5, .3, Math.PI - .3); cx.stroke();
+    });
+    cx.globalAlpha = 1;
+  }
 };
 
 const column = (x, y, w, h, capAt) => {
@@ -264,6 +554,10 @@ const column = (x, y, w, h, capAt) => {
   cx.fill();
   cx.fillRect(x - 8, down ? e - 6 : e, w + 16, 6);
   cx.fillStyle = CLAY; cx.fillRect(x - 2, down ? e - 15 : e + 13, w + 4, 1.5);
+  if (env.storm > .05) { // a pale rim keeps columns easy to see against the storm
+    cx.globalAlpha = env.storm * .7; cx.strokeStyle = '#f0b77c'; cx.lineWidth = 1.4;
+    cx.strokeRect(x + 4, y, w - 8, h); cx.strokeRect(x - 8, down ? e - 6 : e, w + 16, 6); cx.globalAlpha = 1;
+  }
 };
 
 const wreath = g => {
@@ -280,47 +574,94 @@ const wreath = g => {
   cx.restore();
 };
 
+// The same pegasus; the Immortal skin turns it white with golden wings (k from 0 to 1).
+const OUTL = '#8a5a14';
 const pegasus = () => {
+  const k = env.skin, BODY = k ? mix(BLACK, '#fdf6e4', k) : BLACK, WING = k ? mix(BLACK, '#f6cf63', k) : BLACK, INC = k ? mix(CLAY, '#c18b2c', k) : CLAY;
+  const fo = () => { cx.fill(); if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth = 1.2; cx.stroke(); cx.restore(); } };
+  const so = () => { if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth += 2; cx.stroke(); cx.restore(); } cx.stroke(); };
   const tilt = Math.max(-.45, Math.min(.7, peg.vy / 800));
   cx.save(); cx.translate(peg.x, peg.y); cx.rotate(tilt);
   const flapA = mode === 'over' ? .6 : flapT > 0 ? .9 - 1.5 * flapT : .5 + Math.sin(t * 7) * .45;
   const gal = Math.sin(t * (mode === 'play' ? 11 : 5));
-  cx.fillStyle = BLACK; cx.strokeStyle = BLACK; cx.lineCap = 'round'; cx.lineJoin = 'round';
-  // far wing
+  cx.fillStyle = BODY; cx.strokeStyle = BODY; cx.lineCap = 'round'; cx.lineJoin = 'round';
   const wing = (a, sc) => {
     cx.save(); cx.translate(-1, -5); cx.rotate(-a); cx.scale(sc, sc);
-    cx.fillStyle = BLACK; cx.beginPath(); cx.moveTo(4, 0);
+    cx.fillStyle = WING; cx.beginPath(); cx.moveTo(4, 0);
     cx.quadraticCurveTo(0, -18, -10, -38);
     [[-16, -32], [-20, -25], [-22, -17], [-21, -10], [-17, -4], [-10, 0]].forEach(([px, py], i, arr) => { const [qx, qy] = i ? arr[i - 1] : [-10, -38]; cx.quadraticCurveTo((qx + px) / 2 - 4, (qy + py) / 2 - 1, px, py); });
-    cx.closePath(); cx.fill();
-    cx.strokeStyle = CLAY; cx.lineWidth = 1;
+    cx.closePath();
+    if (k > 0) { cx.shadowColor = 'rgba(255,214,110,' + (.9 * k) + ')'; cx.shadowBlur = 14 * k; }
+    cx.fill(); cx.shadowBlur = 0;
+    if (k > 0) { cx.save(); cx.globalAlpha = k; cx.strokeStyle = OUTL; cx.lineWidth = 1.2; cx.stroke(); cx.restore(); }
+    cx.strokeStyle = INC; cx.lineWidth = 1;
     [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { cx.beginPath(); cx.moveTo(a1, b1); cx.lineTo(a2, b2); cx.stroke(); });
     cx.beginPath(); cx.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); cx.stroke();
     cx.restore();
   };
   wing(flapA - .35, .85);
   // tail
-  cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-14, -1); cx.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); cx.stroke();
-  cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-15, 0); cx.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); cx.stroke();
+  cx.strokeStyle = BODY;
+  cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-14, -1); cx.quadraticCurveTo(-26, -6 + gal * 2, -31, 7 + gal * 3); so();
+  cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-15, 0); cx.quadraticCurveTo(-24, 2, -27, 11 + gal * 2); so();
   // legs, galloping
   cx.lineWidth = 3;
-  const leg = (hx, hy, k, back) => { const s = back ? -1 : 1, sw = gal * (k ? -1 : 1); cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + s * (6 + sw * 2), hy + 7); cx.lineTo(hx + s * (10 + sw * 3), hy + 6 - sw * 2); cx.stroke(); };
+  const leg = (hx, hy, j, back) => { const s = back ? -1 : 1, sw = gal * (j ? -1 : 1); cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + s * (6 + sw * 2), hy + 7); cx.lineTo(hx + s * (10 + sw * 3), hy + 6 - sw * 2); so(); };
   leg(10, 6, 0, false); leg(7, 7, 1, false); leg(-10, 5, 0, true); leg(-7, 7, 1, true);
   // body
-  cx.beginPath(); cx.ellipse(0, 1, 15, 8, 0, 0, 7); cx.fill();
+  cx.fillStyle = BODY;
+  cx.beginPath(); cx.ellipse(0, 1, 15, 8, 0, 0, 7); fo();
   // neck and head
-  cx.beginPath(); cx.moveTo(7, -4); cx.quadraticCurveTo(11, -16, 17, -21); cx.lineTo(23, -16); cx.quadraticCurveTo(16, -6, 14, 4); cx.closePath(); cx.fill();
-  cx.beginPath(); cx.ellipse(21, -19, 6.5, 4, .5, 0, 7); cx.fill();
-  cx.beginPath(); cx.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); cx.fill();
-  cx.beginPath(); cx.moveTo(17, -22); cx.lineTo(18, -28); cx.lineTo(21, -22); cx.fill();
+  cx.beginPath(); cx.moveTo(7, -4); cx.quadraticCurveTo(11, -16, 17, -21); cx.lineTo(23, -16); cx.quadraticCurveTo(16, -6, 14, 4); cx.closePath(); fo();
+  cx.beginPath(); cx.ellipse(21, -19, 6.5, 4, .5, 0, 7); fo();
+  cx.beginPath(); cx.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); fo();
+  cx.beginPath(); cx.moveTo(17, -22); cx.lineTo(18, -28); cx.lineTo(21, -22); fo();
   // incised detail: mane, eye, bridle, chest
-  cx.strokeStyle = CLAY; cx.lineWidth = 1;
-  for (let k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(9 + k * 2.2, -6 - k * 3.4); cx.lineTo(12 + k * 2.2, -8 - k * 3.4); cx.stroke(); }
+  cx.strokeStyle = INC; cx.lineWidth = 1;
+  for (let j = 0; j < 4; j++) { cx.beginPath(); cx.moveTo(9 + j * 2.2, -6 - j * 3.4); cx.lineTo(12 + j * 2.2, -8 - j * 3.4); cx.stroke(); }
   cx.beginPath(); cx.moveTo(-8, -4); cx.quadraticCurveTo(0, -1, 8, -4); cx.stroke();
   cx.beginPath(); cx.arc(-9, 2, 4, -.8, .9); cx.stroke();
-  cx.fillStyle = mode === 'over' ? CLAY : CREAM; cx.beginPath(); cx.arc(21.5, -20, 1.5, 0, 7); cx.fill();
+  cx.fillStyle = mode === 'over' ? CLAY : k > .5 ? '#5a3510' : CREAM; cx.beginPath(); cx.arc(21.5, -20, 1.5, 0, 7); cx.fill();
   // near wing
   wing(flapA, 1);
+  cx.restore();
+};
+
+const line = (x1, y1, x2, y2) => { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); };
+const drawMeteorWarning = m => {
+  const M = CFG.meteors, k = m.t / M.warnSec, pulse = .5 + .5 * Math.sin(t * 12);
+  const ex = m.px + m.dx * 420, ey = m.py + m.dy * 420;
+  cx.save(); cx.lineCap = 'butt';
+  cx.strokeStyle = 'rgba(21,13,8,.45)'; cx.lineWidth = 4; cx.setLineDash([8, 7]); cx.lineDashOffset = -t * 40; line(m.sx, m.sy, ex, ey);
+  cx.globalAlpha = .55 + .4 * pulse; cx.strokeStyle = env.gold > .4 ? '#c2341a' : '#ffd66e'; cx.lineWidth = 2; line(m.sx, m.sy, ex, ey); cx.globalAlpha = 1;
+  cx.setLineDash([]);
+  // where it comes in: a marker with a countdown ring
+  const s1 = Math.max(0, (m.sx - (W - 16)) / -m.dx, (TOPB + 16 - m.sy) / m.dy), mx = m.sx + m.dx * s1, my = m.sy + m.dy * s1;
+  cx.fillStyle = BLACK; cx.beginPath(); cx.arc(mx, my, 12, 0, TAU); cx.fill();
+  cx.strokeStyle = '#ffd66e'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(mx, my, 12, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); cx.stroke();
+  cx.fillStyle = '#ffd66e'; cx.font = '800 15px Cinzel, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('!', mx, my + 1);
+  cx.restore();
+};
+const drawMeteor = m => {
+  const R = CFG.meteors.radius;
+  for (let j = 7; j >= 1; j--) { cx.globalAlpha = .5 * (1 - j / 8); cx.fillStyle = j > 3 ? '#e8642a' : '#ffb13b'; cx.beginPath(); cx.arc(m.x - m.dx * j * 6, m.y - m.dy * j * 6, R * (1 - j / 10), 0, TAU); cx.fill(); }
+  cx.globalAlpha = 1;
+  cx.fillStyle = BLACK; cx.beginPath(); cx.arc(m.x, m.y, R + 2, 0, TAU); cx.fill();
+  const g = cx.createRadialGradient(m.x - 2, m.y - 2, 1, m.x, m.y, R); g.addColorStop(0, '#fff6c8'); g.addColorStop(.5, '#ffc24a'); g.addColorStop(1, '#e05a1e');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(m.x, m.y, R, 0, TAU); cx.fill();
+};
+const drawAnnouncement = () => {
+  const A = CFG.announce, a = Math.min(1, ann.t / A.fadeSec, (A.sec - ann.t) / A.fadeSec);
+  if (a <= 0) return;
+  // in the bottom border, so it never covers the flight path
+  const y0 = H - BAND + 6, h = BAND - 12;
+  cx.save(); cx.globalAlpha = a;
+  cx.fillStyle = BLACK; cx.fillRect(44, y0, W - 88, h);
+  cx.strokeStyle = GOLD; cx.lineWidth = 1; cx.strokeRect(46.5, y0 + 2.5, W - 93, h - 5); cx.strokeRect(49.5, y0 + 5.5, W - 99, h - 11);
+  const g = cx.createLinearGradient(0, y0 + 8, 0, y0 + 30); g.addColorStop(0, '#fff0b8'); g.addColorStop(1, '#d99a32');
+  cx.fillStyle = g; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+  cx.font = '800 17px Cinzel, serif'; cx.fillText(ann.name.toUpperCase(), W / 2, y0 + 24);
+  cx.fillStyle = GOLD; cx.font = '600 10px Cinzel, serif'; cx.fillText(ann.at + ' POINTS', W / 2, y0 + 37);
   cx.restore();
 };
 
@@ -330,13 +671,37 @@ const draw = () => {
   sky();
   cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
   wreaths.forEach(wreath);
-  dust.forEach(s => { cx.globalAlpha = Math.max(0, s.l) * .8; cx.fillStyle = BLACK; cx.beginPath(); cx.ellipse(s.x, s.y, 3 * s.l + .5, 1.2, -.5, 0, 7); cx.fill(); });
+  if (env.wind > 0) { // Divine Winds
+    cx.globalAlpha = env.wind * .3; cx.strokeStyle = CREAM; cx.lineWidth = 1.2; cx.lineCap = 'round'; cx.beginPath();
+    windP.forEach(p => { cx.moveTo(p.x, p.y); cx.quadraticCurveTo(p.x + p.l / 2, p.y - 3, p.x + p.l, p.y); }); cx.stroke(); cx.globalAlpha = 1;
+  }
+  if (meteor && !meteor.live) drawMeteorWarning(meteor);
+  dust.forEach(s => { cx.globalAlpha = Math.max(0, s.l) * .8; cx.fillStyle = s.fire ? '#ffb13b' : BLACK; cx.beginPath(); cx.ellipse(s.x, s.y, 3 * s.l + .5, s.fire ? 3 * s.l + .5 : 1.2, -.5, 0, 7); cx.fill(); });
   cx.globalAlpha = 1;
+  // golden trail, divine beam and aura
+  trail.forEach(p => { cx.globalAlpha = p.l * .9 * env.skin; cx.fillStyle = p.l > .6 ? '#fff3c4' : '#f2c14e'; cx.beginPath(); cx.arc(p.x, p.y, 1 + 2.2 * p.l, 0, TAU); cx.fill(); });
+  cx.globalAlpha = 1;
+  if (env.beamT > 0) {
+    const I = CFG.immortal, el = I.beamSec - env.beamT, a = Math.min(1, el / .6, env.beamT / 1.4);
+    const g = cx.createLinearGradient(peg.x - 46, 0, peg.x + 46, 0); g.addColorStop(0, 'rgba(255,240,190,0)'); g.addColorStop(.5, 'rgba(255,248,220,.75)'); g.addColorStop(1, 'rgba(255,240,190,0)');
+    cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(peg.x - 46, 0, 92, peg.y + 30); cx.globalAlpha = 1;
+  }
+  if (env.skin > 0) {
+    const g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 52); g.addColorStop(0, 'rgba(255,226,140,.55)'); g.addColorStop(1, 'rgba(255,226,140,0)');
+    cx.globalAlpha = env.skin * (.8 + .2 * Math.sin(t * 3)); cx.fillStyle = g; cx.fillRect(peg.x - 52, peg.y - 52, 104, 104); cx.globalAlpha = 1;
+  }
   pegasus();
+  if (meteor && meteor.live) drawMeteor(meteor);
   pops.forEach(p => { cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = BLACK; cx.font = '800 20px Cinzel, serif'; cx.textAlign = 'center'; cx.fillText('+2', p.x, p.y - 18); });
   cx.globalAlpha = 1;
+  if (env.storm > 0) {
+    cx.globalAlpha = env.storm * .32; cx.strokeStyle = CREAM; cx.lineWidth = 1; cx.beginPath();
+    rain.forEach(r => { cx.moveTo(r.x, r.y); cx.lineTo(r.x + 5, r.y - 14); }); cx.stroke(); cx.globalAlpha = 1;
+  }
+  if (env.flash > 0) { cx.globalAlpha = env.flash; cx.fillStyle = CREAM; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
   meander(0, TOPB, 0);
   meander(H - BAND, BAND, bandX);
+  if (ann) drawAnnouncement();
 };
 
 let last = performance.now();
@@ -350,7 +715,6 @@ const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
 // Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
 const LB = 'https://amphoraflight.fly.dev';
-const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let tab = 'day', sent = null;
 const lbOffer = () => { const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };
 const flush = async () => {
@@ -395,7 +759,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 $('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card') && !$('panel').classList.contains('board')) { e.preventDefault(); press(); } });
 $('daily').addEventListener('click', () => start('daily'));
 $('free').addEventListener('click', () => start('free'));
-const toMenu = () => { reset(); mode = 'ready'; $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board'); $('hud').hidden = true; info(); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
 $('play').addEventListener('click', () => start('daily'));
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', toMenu);
@@ -403,6 +767,28 @@ $('back').addEventListener('click', toMenu);
 $('tboard').addEventListener('click', () => { $('title').hidden = true; const p = $('panel'); p.classList.add('board'); $('ptitle').textContent = 'Leaderboard'; $('day').hidden = false; p.hidden = false; tab = 'day'; showBoard(); $('back').focus({ preventScroll: true }); });
 $('hud').hidden = true;
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; if (e.target.closest && e.target.closest('button') && (e.code === 'Enter' || e.code === 'Space')) return; if (!$('panel').hidden && $('panel').classList.contains('board')) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+// Sound settings, the Immortal skin and the hidden developer test mode
+const SPK = on => '<svg viewBox="0 0 24 24" fill="none" stroke="#f4e4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4e4c1"/>' + (on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>';
+const soundUI = () => {
+  $('tsound').textContent = sfxOn ? 'Sound on' : 'Sound off'; $('tmusic').textContent = musicOn ? 'Music on' : 'Music off'; $('tmusic').disabled = !sfxOn;
+  $('mute').innerHTML = SPK(sfxOn); $('mute').setAttribute('aria-label', sfxOn ? 'Sound on' : 'Sound off');
+  if (bus) bus.gain.value = sfxOn ? 1 : 0; if (musBus) musBus.gain.value = musicOn ? CFG.music.vol : 0;
+};
+const setSound = v => { sfxOn = v; ls.set('amphora.sound', v); if (v) audio(); soundUI(); };
+$('tsound').addEventListener('click', () => setSound(!sfxOn));
+$('mute').addEventListener('pointerdown', e => e.stopPropagation());
+$('mute').addEventListener('click', () => setSound(!sfxOn));
+$('tmusic').addEventListener('click', () => { musicOn = !musicOn; ls.set('amphora.music', musicOn); audio(); soundUI(); });
+const skinUI = () => { const u = skinUnlocked(); $('tskin').hidden = !u; $('tskin').textContent = skinChosen() ? 'Immortal' : 'Classic'; $('tskin').setAttribute('aria-label', 'Pegasus skin: ' + $('tskin').textContent); };
+$('tskin').addEventListener('click', () => { ls.set('amphora.skin', skinChosen() ? 'classic' : 'immortal'); skinUI(); if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; });
+CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
+// Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
+let devTaps = [];
+document.querySelector('.over').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
+if (/[?&#]dev\b/.test(location.search + location.hash)) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev }); }
+addEventListener('pointerdown', () => audio(), { passive: true });
+document.addEventListener('visibilitychange', () => { if (actx) (document.hidden ? actx.suspend() : actx.resume()).catch(() => {}); });
+soundUI(); skinUI();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
