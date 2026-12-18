@@ -922,7 +922,7 @@ const showStory = first => {
 const endStory = fly => {
   if (!story) return; clearTimeout(story.tm); story = null; $('story').hidden = true;
   const s = SV(); if (s && !s.introSeen) { s.introSeen = true; try { AmphoraSave.persist(); } catch (e) {} }
-  if (fly) start('daily'); else $('play').focus({ preventScroll: true });
+  if (fly) beginDaily(); else $('play').focus({ preventScroll: true });
 };
 const storyTap = () => { if (!story) return; AU.unlock(); if ($('stap').classList.contains('on')) endStory(true); else storyStep(); };
 $('story').addEventListener('click', e => { if (e.target.closest('#sskip')) return; storyTap(); });
@@ -936,8 +936,8 @@ const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace
 const setRider = n => { n = cleanName(n); if (n) ls.set('amphora.name', n); else { try { localStorage.removeItem('amphora.name'); } catch (e) {} } const sv = SV(); if (sv) { sv.name = n; sv.nameAsked = true; try { AmphoraSave.persist(); } catch (e) {} } return n; };
 const beginDaily = () => {
   const sv = SV();
-  if (sv && !testURL && !sv.nameAsked && !riderName()) return showNameGate();
   if (sv && !testURL && !sv.introSeen) return showStory(true);
+  if (sv && !testURL && !sv.nameAsked && !riderName()) return showNameGate();
   start('daily');
 };
 const showNameGate = () => { $('namegate').hidden = false; $('title').hidden = true; $('ngname').value = ''; setTimeout(() => $('ngname').focus({ preventScroll: true }), 60); snd('stone'); };
