@@ -61,6 +61,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
 #tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}
+.setl a.lnk{color:#f2c24f}.setl .note b{color:#f4e4c1;font-weight:400}
+.setl .note+.note{margin-top:6px}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
 @media (max-height:720px){#title{padding-top:30px;padding-bottom:72px}.menu{gap:7px}}
@@ -1233,6 +1235,12 @@ const openSettings = () => {
     + tog('haptics', 'Vibration', canBuzz ? 'A short buzz for laurels, milestones and crashes.' : 'This browser cannot vibrate. It will work in the App Store version.') + '</ul>'
     + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
     + tog('reducedParticles', 'Reduced particles', 'Less rain, dust and trail.') + '</ul>'
+    + '<h2>About</h2><ul class="setl"><li><a class="lnk" href="privacy.html">Privacy</a><span class="note">No accounts, no tracking. Only your nickname and Daily Flight score ever leave this phone.</span></li>'
+    + '<li><div class="lab">Credits</div><span class="note"><b>Pictures:</b> every picture is drawn by the game itself, in the style of Greek black-figure vase painting.</span>'
+    + '<span class="note"><b>Stories:</b> retold from ancient writers including Homer, Hesiod, Ovid, Pindar, Apollodorus, Herodotus, Plutarch and Pausanias. Each artefact names its source in the Treasury.</span>'
+    + '<span class="note"><b>Fonts:</b> Cinzel and Cinzel Decorative by Natanael Gama, and Marcellus by Brian J. Bonislawsky (Astigmatic), under the SIL Open Font License 1.1. <a class="lnk" href="CINZEL-OFL.txt">Cinzel</a> · <a class="lnk" href="CINZEL-DECORATIVE-OFL.txt">Cinzel Decorative</a> · <a class="lnk" href="MARCELLUS-OFL.txt">Marcellus</a></span>'
+    // OWNER: credit lines for the ESM, PM and GMA sound libraries to be added once their licences are confirmed (audio/README.md).
+    + '<span class="note"><b>Sounds:</b> sound effects from Zapsplat (zapsplat.com). Menu sounds, wind and bells are made by the game itself.</span></li></ul>'
     + '<p class="ver">Amphora Flight · version 1.0</p>';
   $('title').hidden = true; $('settings').hidden = false; $('gback').focus({ preventScroll: true });
 };
