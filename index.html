@@ -306,7 +306,7 @@ info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
 // Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
-const LB = 'https://amphoraflight-scores.fly.dev';
+const LB = 'https://amphoraflight.fly.dev';
 const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let tab = 'day', sent = null;
 const lbOffer = () => { const f = $('lbform'); f.hidden = !LB || score < 1; $('lbname').value = ls.get('amphora.name', ''); $('lbsend').disabled = false; $('lbsend').textContent = 'Add to leaderboard'; sent = null; };

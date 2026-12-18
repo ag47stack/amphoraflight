@@ -33,5 +33,5 @@ only accepts requests from the game's own site (`ALLOWED_ORIGINS`).
 - `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10
 - `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`
 
-The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
+It runs on Fly.io as the app `amphoraflight` (https://amphoraflight.fly.dev): one small machine in London with `node:22-alpine`, the script mounted at `/app/server.mjs` and a 1 GB volume at `/data`. It sleeps when idle and wakes on the first request. The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
 goes when it is back online.
