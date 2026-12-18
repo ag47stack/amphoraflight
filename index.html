@@ -17,7 +17,7 @@
 @font-face{font-family:Cinzel;font-weight:600 800;font-display:swap;src:url(cinzel.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#150d08;--ink:#f4e4c1;--clay:#c8642e;--gold:#e8b04a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}html{position:fixed;inset:0;overflow:hidden}
 body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 main{position:relative;height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw}
 canvas{display:block;width:100%;height:100%;border-radius:14px;background:var(--clay);cursor:pointer;touch-action:none}
@@ -36,7 +36,7 @@ h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spaci
 #new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
 button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
-.card{max-height:calc(100% - 8px);overflow-y:auto}#lbform{display:flex;gap:8px;margin-top:14px}#lbform[hidden]{display:none}#lbname{flex:1;font:16px system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 14px;font-size:14px;box-shadow:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
+.card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 18px 16px}.card p{margin-top:4px}#lbform{display:flex;gap:8px;margin-top:14px}#lbform[hidden]{display:none}#lbname{flex:1;font:16px system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 14px;font-size:14px;box-shadow:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
@@ -79,7 +79,17 @@ const W = 360, H = 640, BAND = 58, TOPB = 20;
 const BLACK = '#150d08', CLAY = '#c8642e', CREAM = '#f4e4c1';
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
-const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 3), r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); };
+// The sky and sun never change, so they are painted once per size and copied each frame.
+const bg = document.createElement('canvas'), bx = bg.getContext('2d');
+const paintBg = () => {
+  bx.setTransform(bg.width / W, 0, 0, bg.height / H, 0, 0);
+  const g = bx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d47a42'); g.addColorStop(.7, '#c8642e'); g.addColorStop(1, '#a9501f');
+  bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+  bx.save(); bx.translate(270, 190); bx.fillStyle = '#b4552299';
+  for (let k = 0; k < 16; k++) { bx.rotate(Math.PI / 8); bx.beginPath(); bx.moveTo(-5, -52); bx.lineTo(0, -82 - (k % 2) * 12); bx.lineTo(5, -52); bx.fill(); }
+  bx.beginPath(); bx.arc(0, 0, 46, 0, 7); bx.fill(); bx.strokeStyle = '#8f3f16'; bx.lineWidth = 2; bx.beginPath(); bx.arc(0, 0, 38, 0, 7); bx.stroke(); bx.restore();
+};
+const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h || (w === cv.width && h === cv.height)) return; cv.width = bg.width = w; cv.height = bg.height = h; paintBg(); };
 const ro = new ResizeObserver(fit); ro.observe(cv);
 
 let best = 0;
@@ -187,12 +197,7 @@ const meander = (y, h, off) => {
 };
 
 const sky = () => {
-  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d47a42'); g.addColorStop(.7, '#c8642e'); g.addColorStop(1, '#a9501f');
-  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  // Helios: a plain disc with rays, painted in a darker slip
-  cx.save(); cx.translate(270, 190); cx.fillStyle = '#b4552299';
-  for (let k = 0; k < 16; k++) { cx.rotate(Math.PI / 8); cx.beginPath(); cx.moveTo(-5, -52); cx.lineTo(0, -82 - (k % 2) * 12); cx.lineTo(5, -52); cx.fill(); }
-  cx.beginPath(); cx.arc(0, 0, 46, 0, 7); cx.fill(); cx.strokeStyle = '#8f3f16'; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, 38, 0, 7); cx.stroke(); cx.restore();
+  cx.drawImage(bg, 0, 0, W, H);
   // birds
   cx.strokeStyle = '#3a1a0b'; cx.lineWidth = 1.8;
   birds.forEach(b => { const f = Math.sin(t * 6 + b.p) * 3; cx.beginPath(); cx.moveTo(b.x - 7, b.y - f); cx.quadraticCurveTo(b.x - 3, b.y - 4, b.x, b.y); cx.quadraticCurveTo(b.x + 3, b.y - 4, b.x + 7, b.y - f); cx.stroke(); });
@@ -298,7 +303,8 @@ const draw = () => {
 };
 
 let last = performance.now();
-const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); };
+const STEP = 1 / 120; let acc = 0;
+const loop = now => { acc = Math.min(acc + (now - last) / 1000, .1); last = now; while (acc >= STEP) { step(STEP); acc -= STEP; } draw(); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
 const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; $('info').textContent = "Today's best " + dailyBest() + ' · best ever ' + best; };
@@ -349,7 +355,7 @@ $('taball').addEventListener('click', () => { tab = 'all'; showBoard(); });
 addEventListener('online', () => flush().then(showBoard));
 flush().finally(showBoard);
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('button,input,form,section')) { e.preventDefault(); press(); } });
+$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card')) { e.preventDefault(); press(); } });
 $('daily').addEventListener('click', () => start('daily'));
 $('free').addEventListener('click', () => start('free'));
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
