@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row button{border-radius:6px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
-#tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}
+#tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}#tbest[hidden]{display:none}
 .setl a.lnk{color:#f2c24f}.setl .note b{color:#f4e4c1;font-weight:400}
 .setl .note+.note{margin-top:6px}
 section.shop{margin:14px 0 4px;padding:10px 12px 6px;border:1px solid #c8642e66;border-radius:12px;background:#150d0899}
@@ -1133,7 +1133,7 @@ const showFact = step => {
 };
 $('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
 showFact(1);
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? "Today's best " + dailyBest() + ' · best ever ' + best : 'Tap to beat your wings. Fly between the columns.'; };
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
