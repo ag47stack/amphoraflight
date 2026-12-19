@@ -24,9 +24,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}html{position:fixed;inset:0;overflow:hidden}
 body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.45 Marcellus,Georgia,serif;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-main{position:relative;height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw}
+main{position:relative;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*9/16))}
 canvas{display:block;width:100%;height:100%;border-radius:14px;background:var(--clay);cursor:pointer;touch-action:none}
-#hud{position:absolute;top:30px;left:0;right:0;text-align:center;pointer-events:none}
+#hud{position:absolute;top:calc(var(--oy,0px) + 30px);left:0;right:0;text-align:center;pointer-events:none}
 #score{font:800 52px/1 Cinzel,serif;color:#150d08}#pbm{margin-top:4px;font:700 12px Cinzel,serif;letter-spacing:.16em;color:#150d08b3}#pbm.new{color:#f2c24f;text-shadow:0 1px 0 #150d08,0 0 8px #150d0899;animation:pbin 2.6s ease-out forwards}@keyframes pbin{0%{transform:scale(1.5);opacity:0}12%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
 #panel[hidden]{display:none}
@@ -45,7 +45,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:44px 22px 84px;text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--oy,0px) + 44px) 22px calc(var(--oy,0px) + 84px);text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
 #title[hidden]{display:none}
 .crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both;padding-bottom:100px}   /* open sky for Pegasus above Play */
 .over{font:600 13px Cinzel,serif;letter-spacing:.42em;color:#150d08;margin:0 0 6px;padding-left:.42em}
@@ -73,9 +73,9 @@ section.shop .gift,section.shop #sremove{width:100%;margin:4px 0}section.shop .n
 button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
-@media (max-height:720px){#title{padding-top:18px;padding-bottom:70px}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
+@media (max-height:720px){#title{padding-top:calc(var(--oy,0px) + 18px);padding-bottom:calc(var(--oy,0px) + 70px)}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
 @media (max-height:680px){.crest{padding-bottom:74px}}
-@media (max-height:620px){#title{padding-top:22px;padding-bottom:54px}.menu{gap:5px}#tfact small{display:none}#tfact b{display:inline;margin-right:4px}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
+@media (max-height:620px){#title{padding-top:calc(var(--oy,0px) + 22px);padding-bottom:calc(var(--oy,0px) + 54px)}.menu{gap:5px}#tfact small{display:none}#tfact b{display:inline;margin-right:4px}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
 #tfact small:empty{display:none}
 #tfact small{display:block;margin-top:2px;font-size:10px;color:#c9b38a}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
@@ -86,10 +86,10 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 .devt{display:grid;grid-template-columns:1fr 1fr;gap:4px}.devt button{margin:0;min-height:32px;padding:0 4px;font-size:11.5px;border-radius:5px}#devtools[hidden]{display:none}
 .devb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.devb button{margin:0;min-height:30px;padding:0;font-size:12px;border-radius:5px}
 #devtag{font:600 12px Cinzel,serif;letter-spacing:.2em;color:#150d08;background:#e8b04a;display:inline-block;padding:2px 8px;border-radius:4px;margin-top:4px}#devtag[hidden]{display:none}
-#pause{position:absolute;left:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#pause[hidden]{display:none}#pause svg{width:20px;height:20px}
+#pause{position:absolute;left:5px;bottom:calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#pause[hidden]{display:none}#pause svg{width:20px;height:20px}
 #pausep{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08b3;border-radius:14px}#pausep[hidden]{display:none}#pausep .card{background:#150d08}
 #cd{position:absolute;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 96px/1 Cinzel,serif;color:#f4e4c1;text-shadow:0 3px 0 #150d08,0 0 24px #150d08aa}#cd[hidden]{display:none}#cd.go{animation:cdpop .9s ease-out both}@keyframes cdpop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
-#mute{position:absolute;right:5px;bottom:calc(4.5% - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
+#mute{position:absolute;right:5px;bottom:calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px);width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
@@ -425,7 +425,19 @@ const paintGold = () => {
   const puff = (x, y, s, a) => { gx.globalAlpha = a; gx.fillStyle = '#fffaf0'; gx.beginPath(); [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [-.4, -.35, .7], [.45, -.3, .65]].forEach(([dx, dy, rr]) => { gx.moveTo(x + dx * s + rr * s, y + dy * s); gx.arc(x + dx * s, y + dy * s, rr * s, 0, TAU); }); gx.fill(); gx.globalAlpha = 1; };
   puff(40, 420, 26, .9); puff(130, 470, 30, .85); puff(260, 470, 32, .9); puff(340, 430, 24, .85); puff(70, 120, 16, .6); puff(300, 80, 18, .55); puff(330, 250, 14, .5);
 };
-const fit = () => { const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h || (w === cv.width && h === cv.height)) return; cv.width = bg.width = bgG.width = bgA.width = w; cv.height = bg.height = bgG.height = bgA.height = h; paintBg(); paintGold(); paintAscent(); };
+// The game picture is always W x H at one scale, so the columns, gaps, height and speed are the same on every phone.
+// On phones taller than 9:16 it fills the screen's height and a sliver of its left edge, behind Pegasus, is
+// trimmed: everything ahead of Pegasus stays in view. On wider screens it is shown whole, centred. VIEW.cx is the
+// middle of what is in view, for text drawn on the picture.
+const VIEW = { s: 1, ox: 0, oy: 0, cx: W / 2 };
+const fit = () => {
+  const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if (!w || !h || (w === cv.width && h === cv.height)) return;
+  const tall = w / h < W / H, sc = tall ? h / H : Math.min(w / W, h / H); VIEW.s = sc; VIEW.ox = tall ? w - W * sc : (w - W * sc) / 2; VIEW.oy = tall ? 0 : (h - H * sc) / 2; VIEW.cx = tall ? (W - VIEW.ox / sc) / 2 : W / 2;
+  const m = cv.parentNode; m.style.setProperty('--oy', (VIEW.oy / d).toFixed(2) + 'px'); m.style.setProperty('--wh', (H * sc / d).toFixed(2) + 'px');
+  cv.width = w; cv.height = h; bg.width = bgG.width = bgA.width = Math.round(W * sc); bg.height = bgG.height = bgA.height = Math.round(H * sc);
+  paintBg(); paintGold(); paintAscent();
+};
 const ro = new ResizeObserver(fit); ro.observe(cv);
 
 let best = 0;
@@ -452,7 +464,8 @@ const homeY = () => {
   const ti = $('title'); if (ti.hidden) return H / 2 - 40;
   const r = cv.getBoundingClientRect(), a = ti.querySelector('.tag').getBoundingClientRect().bottom, b = $('play').getBoundingClientRect().top;
   if (!r.height || !(b > a)) return H / 2 - 40;
-  return clamp((a + (b - a) * .6 - r.top) * H / r.height, TOPB + 40, H - BAND - 40);   // a little low: the wings rise above the body
+  const sc = Math.max(r.height / H, Math.min(r.width / W, r.height / H)), oy = r.width / r.height < W / H ? 0 : (r.height - H * sc) / 2;
+  return clamp((a + (b - a) * .6 - r.top - oy) / sc, TOPB + 40, H - BAND - 40);   // a little low: the wings rise above the body
 };
 const reset = () => {
   peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; flaps = []; pops = []; trail = [];
@@ -1006,17 +1019,20 @@ const drawAnnouncement = () => {
   const w = Math.min(W - 24, cx.measureText(name).width), fs = w < cx.measureText(name).width ? 27 * w / cx.measureText(name).width : 27;
   cx.font = '800 ' + fs.toFixed(1) + 'px Cinzel, serif';
   const g = cx.createLinearGradient(0, y - 22, 0, y); g.addColorStop(0, '#fff3c4'); g.addColorStop(.55, '#f2c24f'); g.addColorStop(1, '#c98a24');
-  cx.strokeStyle = 'rgba(21,13,8,.85)'; cx.lineWidth = 5; cx.strokeText(name, W / 2, y);
-  cx.fillStyle = g; cx.fillText(name, W / 2, y);
+  cx.strokeStyle = 'rgba(21,13,8,.85)'; cx.lineWidth = 5; cx.strokeText(name, VIEW.cx, y);
+  cx.fillStyle = g; cx.fillText(name, VIEW.cx, y);
   cx.font = '700 13px Cinzel, serif'; const sub = ann.at + ' POINTS', sw = cx.measureText(sub).width;
-  cx.lineWidth = 4; cx.strokeText(sub, W / 2, y + 22); cx.fillStyle = '#f2c24f'; cx.fillText(sub, W / 2, y + 22);
+  cx.lineWidth = 4; cx.strokeText(sub, VIEW.cx, y + 22); cx.fillStyle = '#f2c24f'; cx.fillText(sub, VIEW.cx, y + 22);
   cx.fillStyle = '#f2c24f'; cx.strokeStyle = 'rgba(21,13,8,.85)'; cx.lineWidth = 1;
-  [-1, 1].forEach(d => { const x0 = W / 2 + d * (sw / 2 + 10), x1 = x0 + d * 40; cx.fillRect(Math.min(x0, x1), y + 17, 40, 1.6); cx.beginPath(); cx.arc(x0 + d * 2, y + 17.8, 2.2, 0, TAU); cx.fill(); });
+  [-1, 1].forEach(d => { const x0 = VIEW.cx + d * (sw / 2 + 10), x1 = x0 + d * 40; cx.fillRect(Math.min(x0, x1), y + 17, 40, 1.6); cx.beginPath(); cx.arc(x0 + d * 2, y + 17.8, 2.2, 0, TAU); cx.fill(); });
   cx.restore();
 };
 
 const draw = () => {
-  cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  if (VIEW.oy > 0 || VIEW.ox > 0) { cx.fillStyle = BLACK; cx.fillRect(0, 0, cv.width, cv.height); }
+  cx.setTransform(VIEW.s, 0, 0, VIEW.s, VIEW.ox, VIEW.oy);
+  cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
   if (shake) cx.translate(rnd(-4, 4) * shake, rnd(-4, 4) * shake);
   sky();
   cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
@@ -1060,6 +1076,7 @@ const draw = () => {
   meander(0, TOPB, 0);
   meander(H - BAND, BAND, bandX);
   if (ann) drawAnnouncement();
+  cx.restore();
 };
 
 let last = performance.now();
