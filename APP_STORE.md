@@ -36,7 +36,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 |---|---|---|
 | Final prices for the four laurel packs and Remove Adverts | Open (test prices: £0.99 / £2.49 / £4.99 / £9.99 / £2.99) | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact email | Open | Section 5 |
-| Live adverts (LevelPlay): payout checks (BVI, USD wire, SMS to +1 284); COPPA Not child-directed (done, matches the app); Unity to confirm: (1) consent false plus the game's own screen is acceptable in the UK/EU, or a certified consent provider (TCF) is required, (2) consent false gives contextual adverts on every network in the waterfall, (3) the per-network consent setting is still supported, (4) whether the SDK can be stopped after a mid-session withdrawal; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
+| Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; Unity still to answer (1) consent false plus the game's own screen in the UK/EU, or a certified TCF provider, (2) contextual adverts on every network, (3) the per-network consent setting; (4) mid-session withdrawal answered, no SDK method, current approach accepted; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | Open | Section 9, `audio/README.md` |
 | App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
@@ -181,15 +181,26 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
 - Check that **Unity Ads** is set up as a network for the app in LevelPlay's mediation setup.
 
 **Before real adverts:**
-- Finish the payout checks: individual payee, BVI, USD wire, and the Tipalti SMS code on +1 284.
-- Ask Unity to confirm the UK/EU set-up before live adverts:
-  - that `LevelPlay.setConsent(false)` plus the game's own consent screen is acceptable for UK/EU traffic, or
-    whether Unity requires a Google-certified consent provider (TCF) for LevelPlay and Unity Ads there;
-  - that consent false really gives contextual adverts on every network in the waterfall, not only Unity Ads;
-  - whether the per-network consent setting the plugin also sends (`UnityAds: false`) is still supported, since
-    one Unity page calls it deprecated in LevelPlay 9.x;
-  - whether there is a way to stop the SDK after a player withdraws mid-session. The plugin has none: the game
-    simply stops requesting and showing adverts, and the SDK is not started at the next launch.
+- **Unity's reply (support, December 2026)**, and what is still open:
+  - Payouts: confirmed. An individual can be the publisher (legal name on the payout profile, no company).
+    Payouts are monthly, in USD only, once the payout profile is complete (address, payment method, tax form).
+    The tax form for an individual outside the US is **W-8BEN**. The bank account must be in the same legal name.
+    A bank in a different country has to be enabled for the account by Unity before its details can be entered.
+  - Tipalti SMS to +1 284: **not answered.** Unity's documentation doesn't say which numbers work or whether
+    there is another way to verify. Take it up with Tipalti, with the exact error, if the code doesn't arrive.
+  - Age designation: confirmed as ours to set in the Monetization dashboard. Keep it "Not child-directed",
+    matching the app (`childDirected: false`). Unity also says ad content must suit the audience. The app is 9+,
+    so **in the dashboard, block gambling, real-money and mature ad categories** before live adverts.
+  - Withdrawal mid-session: confirmed that there is no SDK method to stop collection. Unity calls the game's
+    approach reasonable (stop requesting and showing adverts at once, don't start the SDK at the next launch).
+    Nothing to change.
+  - **Not answered:** questions 1 to 3, the UK/EU set-up. Unity's reply only says we can run our own consent flow
+    and decide when the SDK is active. Ask again, quoting them exactly:
+    1. Is `LevelPlay.setConsent(false)` plus the game's own consent screen acceptable for UK/EU traffic, or does
+       Unity require a Google-certified consent provider (TCF CMP) for LevelPlay and Unity Ads there?
+    2. Does consent false give contextual (non-personalised) adverts on every network in the waterfall, not only
+       Unity Ads?
+    3. Is the per-network consent setting (`UnityAds: false`) still supported in LevelPlay 9.x, or deprecated?
 - Set `testing: false`, remove the test devices, and add `app-ads.txt` to a website you own, if LevelPlay asks
   for it.
 
