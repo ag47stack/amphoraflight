@@ -1266,6 +1266,15 @@ $('ngskip').addEventListener('click', () => { setRider(''); leaveNameGate(); });
 // ---- the Treasury of Delphi: every artefact, sealed until earned ----
 const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 const artCache = {};
+// iPhones cap the memory all pictures (canvases) in the app may use, and a removed picture is freed only much later.
+// Screens such as the Stables and the Treasury are rebuilt on each visit, so once the cap is reached new pictures
+// come out blank. A picture taken off the screen, and not put back, gives its memory up at once.
+new MutationObserver(list => {
+  for (const m of list) for (const n of m.removedNodes) {
+    if (n.nodeType !== 1) continue;
+    for (const cv2 of n.tagName === 'CANVAS' ? [n] : n.querySelectorAll('canvas')) if (!cv2.isConnected && cv2 !== cv) { cv2.width = 0; cv2.height = 0; }
+  }
+}).observe(document.body, { childList: true, subtree: true });
 // each painting is drawn once, then copied (drawing all 32 every time would be slow on a phone)
 const artCanvas = (id, size, look) => {
   const k = id + ':' + size + ':' + look, src = artCache[k] || (artCache[k] = AmphoraArtefacts.canvas(id, size, look));
