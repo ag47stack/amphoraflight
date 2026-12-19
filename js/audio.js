@@ -234,20 +234,39 @@
   };
   // A clip that fails is tried again on a later tap (up to 4 times); why it failed is kept for the check screen.
   const fails = {}, tries = {};
+  // Reads a sound file's bytes. In the iPhone app the files come from the app itself (capacitor://), and its file
+  // server answers sound files without an HTTP status, so fetch reports status 0 and ok false even though the bytes
+  // arrived. Status 0 with bytes is therefore a success; a real HTTP error still fails. If fetch itself refuses,
+  // XMLHttpRequest is tried, which reads app files the same way.
+  const readFile = async url => {
+    let why = '';
+    try {
+      const r = await fetch(url);
+      if (r.ok || r.status === 0) { const d = await r.arrayBuffer(); if (d.byteLength) return d; why = 'empty file'; }
+      else why = 'HTTP ' + r.status;
+    } catch (e) { why = 'fetch: ' + ((e && (e.message || e.name)) || String(e)).slice(0, 40); }
+    const d = await new Promise(ok => {
+      try {
+        const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer';
+        x.onload = () => ok((x.status === 0 || (x.status >= 200 && x.status < 300)) && x.response && x.response.byteLength ? x.response : null);
+        x.onerror = () => ok(null); x.send();
+      } catch (e) { ok(null); }
+    });
+    if (d) return d;
+    throw new Error(why || 'not readable');
+  };
   const loadAsset = async name => {
     const a = CLIPS[name]; if (!a || buffers[name] !== undefined || (tries[name] || 0) >= 4) return;
     buffers[name] = null; tries[name] = (tries[name] || 0) + 1;
     try {
-      const r = await fetch(a.url); if (!r.ok) { fails[name] = 'HTTP ' + r.status; buffers[name] = undefined; return; }
-      const data = await r.arrayBuffer();
-      if (!data.byteLength) { fails[name] = 'empty file'; buffers[name] = undefined; return; }
+      const data = await readFile(a.url);
       let dc = decoderCtx(), b = null;
       if (!dc) { buffers[name] = undefined; tries[name]--; return; }      // try again once the real context exists
       try { b = await decode(dc, data.slice(0)); }
       catch (e) { if (ctx && dc !== ctx) { dc = ctx; b = await decode(ctx, data); } else throw e; }   // the phone's own player as a second way
       buffers[name] = trimPadding(b, dc); delete fails[name];
       if (name === 'rain' && layer.rain) relayer('rain');
-    } catch (e) { fails[name] = 'decode: ' + ((e && (e.message || e.name)) || String(e)).slice(0, 60); buffers[name] = undefined; }
+    } catch (e) { fails[name] = ((e && (e.message || e.name)) || String(e)).slice(0, 60); buffers[name] = undefined; }
   };
   const loadAll = () => { for (const k of Object.keys(CLIPS)) loadAsset(k); };
   const has = name => !!buffers[name];
