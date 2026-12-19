@@ -2006,7 +2006,9 @@ if (DEVP) {
     ['Use all Daily tries', () => { const d = D(); d.dailyTries = { key: PR.dayKey(), used: 3, extra: 0 }; done('Daily Flights used up'); }],
     ['+500 laurels', () => { PR.grantLaurels(D(), 500); done('Laurels to spend: ' + D().laurels.balance); }],
     ['Empty Gifts', () => { for (const g of GIFTS) D().gifts.charges[g.id] = 0; done('Every Gift is empty: refill them in The Stables'); }],
-    ['Fill Gifts', () => { for (const g of GIFTS) D().gifts.charges[g.id] = g.max; done('Every Gift is full'); }],
+    ['Fill Gifts', () => { const d = D(), top = Math.max(...GIFTS.map(g => g.at)); d.best = Math.max(d.best, top); best = Math.max(best, top);   // unlocks all three in the developer profile
+      for (const g of GIFTS) d.gifts.charges[g.id] = g.max; if (d.laurels.balance < 500) PR.grantLaurels(d, 500 - d.laurels.balance);
+      done('All three Gifts unlocked and full · ' + d.laurels.balance + ' laurels to spend'); }],
     ['+5,000 points', () => { D().stats.points += 5000; done('Points in total: ' + D().stats.points.toLocaleString('en-GB'), PR.reconcile(D())); }],
     ['Best 300 (Immortal)', () => { D().best = Math.max(D().best, 300); best = Math.max(best, 300); done('Best set to 300', PR.reconcile(D())); }],
     ['Unlock all artefacts', () => { const d = D(), t = Date.now(); for (const a of ACH) if (!d.ach[a.id]) d.ach[a.id] = { at: t }; done('All ' + PR.CORE.length + ' artefacts and the bonus unlocked', PR.reconcile(d)); }],
