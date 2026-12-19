@@ -78,20 +78,58 @@ jobs:
           printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
           chmod 600 "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
 
-      - name: Archive (unsigned; the upload step signs it for the App Store, so no registered devices are needed)
+      - name: App Store certificate and profile (made through the API key; no Mac or registered devices needed)
         env:
-          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
-          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          BUNDLE_ID: com.amphoraflight.game
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          export APPSTORE_P8_PATH="$RUNNER_TEMP/keys/AuthKey_$APPSTORE_KEY_ID.p8"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" scripts/ci-signing.py create "$RUNNER_TEMP/keys" | tee "$RUNNER_TEMP/signing.out"
+          grep '^PROFILE_' "$RUNNER_TEMP/signing.out" >> "$GITHUB_ENV"
+          # A keychain of this run only, holding the new certificate and its private key.
+          KC="$RUNNER_TEMP/ci.keychain-db"; PW="$(uuidgen)"
+          security create-keychain -p "$PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$PW" "$KC"
+          security import "$RUNNER_TEMP/keys/key.pem" -k "$KC" -t priv -f openssl -A
+          security import "$RUNNER_TEMP/keys/cert.cer" -k "$KC" -t cert -f x509 -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          UUID="$(grep '^PROFILE_UUID=' "$RUNNER_TEMP/signing.out" | cut -d= -f2)"
+          cp "$RUNNER_TEMP/keys/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          rm -f "$RUNNER_TEMP/keys/key.pem"
+
+      - name: Sign the App target manually for this build (the project itself stays on automatic signing)
+        run: |
+          python3 - <<'EOF'
+          import os, re
+          p = "ios/App/App.xcodeproj/project.pbxproj"
+          s = open(p).read()
+          # The App target's Release configuration only; the Unity packages keep their own settings.
+          start = s.index("504EC3181FED79650016851F /* Release */ = {")
+          end = s.index("name = Release;", start)
+          block = s[start:end]
+          assert "CODE_SIGN_STYLE = Automatic;" in block
+          block = block.replace("CODE_SIGN_STYLE = Automatic;",
+              'CODE_SIGN_STYLE = Manual;\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n'
+              '\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "%s";' % os.environ["PROFILE_NAME"])
+          open(p, "w").write(s[:start] + block + s[end:])
+          EOF
+          sed -n '/504EC3181FED79650016851F \/\* Release \*\/ = {/,/name = Release;/p' ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Archive (signed for the App Store)
         run: |
           xcodebuild archive \
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
       - name: List the privacy manifests in the app (for the App Store privacy answers)
@@ -105,15 +143,30 @@ jobs:
           KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
         run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>com.amphoraflight.game</key><string>$PROFILE_NAME</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist ios/App/ExportOptions.plist \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
           echo "Uploaded build 1.0 (${{ github.run_number }}), adverts: ${{ inputs.adverts }}"
 
       - name: Remove the key
         if: always()
-        run: rm -rf "$RUNNER_TEMP/keys"
+        run: |
+          rm -rf "$RUNNER_TEMP/keys"
+          security delete-keychain "$RUNNER_TEMP/ci.keychain-db" 2>/dev/null || true
