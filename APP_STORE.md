@@ -38,7 +38,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 |---|---|---|
 | Final prices for the four laurel packs and Remove Adverts | **Confirmed by the owner, 19 December 2026:** £0.99 / £2.49 / £4.99 / £9.99, Remove Adverts £2.99 | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact email | Open | Section 5 |
-| Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; Unity still to answer (1) consent false plus the game's own screen in the UK/EU, or a certified TCF provider, (2) contextual adverts on every network, (3) the per-network consent setting; (4) mid-session withdrawal answered, no SDK method, current approach accepted; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
+| Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; UK/EU consent set-up confirmed by Unity on 19 December 2026 (no change needed); app-ads.txt at the root of the developer website; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | **Approved by the owner, 19 December 2026** (checked by the owner against their records; not verified here) | Section 9, `audio/README.md` |
 | App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
@@ -196,13 +196,21 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
   - Withdrawal mid-session: confirmed that there is no SDK method to stop collection. Unity calls the game's
     approach reasonable (stop requesting and showing adverts at once, don't start the SDK at the next launch).
     Nothing to change.
-  - **Not answered:** questions 1 to 3, the UK/EU set-up. Unity's reply only says we can run our own consent flow
-    and decide when the SDK is active. Ask again, quoting them exactly:
-    1. Is `LevelPlay.setConsent(false)` plus the game's own consent screen acceptable for UK/EU traffic, or does
-       Unity require a Google-certified consent provider (TCF CMP) for LevelPlay and Unity Ads there?
-    2. Does consent false give contextual (non-personalised) adverts on every network in the waterfall, not only
-       Unity Ads?
-    3. Is the per-network consent setting (`UnityAds: false`) still supported in LevelPlay 9.x, or deprecated?
+  - **Answered (Unity support, 19 December 2026), questions 1 to 3, the UK/EU set-up:**
+    1. The game's own privacy screen plus `LevelPlay.setConsent(false)` before the first ad request is a valid
+       developer-consent approach. Unity Ads then serves contextual (non-personalised) adverts in the regions where
+       the rules apply. Deciding which privacy laws apply is ours: the SDK does not detect it. No certified consent
+       tool (TCF CMP) is required for this set-up. The game sends false for every player, everywhere, before any request.
+    2. LevelPlay passes the consent value to the supported networks in the waterfall, so they respect it too.
+    3. Per-network permission controls (a map of network to true/false) are still supported, not deprecated.
+       The game keeps `UnityAds: false` alongside `setConsent(false)`.
+  - **Still to do from Unity's reply:**
+    4. App Store privacy label: Unity points to its privacy guide (https://docs.unity.com/en-us/ads/privacy) for
+       the data types; section 6 is checked against it before submission.
+    5. app-ads.txt: needed before live adverts, with Unity's lines
+       (https://docs.unity.com/en-us/grow/ads/optimization/app-ads-txt). It must sit at the root of the developer
+       website listed in the App Store (for example `https://example.com/app-ads.txt`), so a page inside
+       `ag47stack.github.io/amphoraflight/` is not enough. The exact lines come from the LevelPlay dashboard.
 - Set `testing: false`, remove the test devices, and add `app-ads.txt` to a website you own, if LevelPlay asks
   for it.
 
