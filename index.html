@@ -46,7 +46,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--oy,0px) + var(--sat) + 78px) 22px calc(var(--oy,0px) + var(--sab) + 84px);text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--oy,0px) + max(var(--sat), 22px) + 58px) 22px calc(var(--oy,0px) + var(--sab) + 84px);text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
 #title[hidden]{display:none}
 .crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both;padding-bottom:100px}   /* open sky for Pegasus above Play */
 .over{font:600 13px Cinzel,serif;letter-spacing:.42em;color:#150d08;margin:0 0 6px;padding-left:.42em}
@@ -61,10 +61,10 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row button{border-radius:6px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
-#tlaur{position:absolute;top:calc(var(--oy,0px) + var(--sat) + 26px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:34px;margin:0;padding:0 3px 0 6px;border-radius:999px;background:#150d08e0;border:1.5px solid #e8b04a;box-shadow:none;color:var(--ink);font:700 16px Cinzel,serif;letter-spacing:.02em}
+#tlaur{position:absolute;top:calc(var(--oy,0px) + max(var(--sat), 22px) + 6px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:34px;margin:0;padding:0 3px 0 6px;border-radius:999px;background:#150d08e0;border:1.5px solid #e8b04a;box-shadow:none;color:var(--ink);font:700 16px Cinzel,serif;letter-spacing:.02em}
 #tlaur svg{width:26px;height:26px;flex:none;margin-left:-4px}#tlaur b{font:inherit;min-width:1ch}#tlaur .pl{width:26px;height:26px;margin-left:2px;border-radius:50%;background:#e8b04a;color:#150d08;font:800 20px/1 Cinzel,serif;display:grid;place-items:center;padding-bottom:2px}
 #tlaur:active{transform:scale(.97)}
-#sbal .plus{display:inline-grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 0 0 8px;padding:0 0 2px;border-radius:50%;background:#e8b04a;color:#150d08;border:0;box-shadow:none;font:800 19px/1 Cinzel,serif;vertical-align:middle}
+#sbal .bw{position:relative;display:inline-block}#sbal .plus{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 0 0 8px;padding:0 0 2px;border-radius:50%;background:#e8b04a;color:#150d08;border:0;box-shadow:none;font:800 19px/1 Cinzel,serif;vertical-align:middle}
 .stabs.four button{font-size:12.5px;letter-spacing:.05em}.stabs.four{width:min(350px,100%)}
 section.shop.preview .pack{opacity:.75}
 #tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}#tbest[hidden]{display:none}
@@ -72,17 +72,17 @@ section.shop.preview .pack{opacity:.75}
 .setl .note+.note{margin-top:6px}
 section.shop{margin:14px 0 4px;padding:10px 12px 6px;border:1px solid #c8642e66;border-radius:12px;background:#150d0899}
 section.shop h2{margin:0 0 8px;font:700 15px Cinzel,serif;letter-spacing:.14em;color:var(--ink);text-align:center}
-section.shop .packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
-section.shop .pack{position:relative;margin:0;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0}
+section.shop .packs{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;margin:16px 0 8px}
+section.shop .pack{position:relative;margin:0;padding:12px 6px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0}
 section.shop .pack b{font:800 20px Cinzel,serif;color:var(--gold)}section.shop .pack span{font-size:11px;color:#c9b38a}section.shop .pack .pr{font:700 14px Cinzel,serif;color:var(--ink);margin-top:3px}
 section.shop .pack .bv{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--gold);color:#150d08;border-radius:6px;padding:1px 6px;white-space:nowrap}
 section.shop .gift,section.shop #sremove{width:100%;margin:4px 0}section.shop .note{font-size:12px;color:#c9b38a;margin:6px 0;text-align:center}
 button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
-@media (max-height:720px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 56px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 48px)}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
+@media (max-height:720px){#title{padding-top:calc(var(--oy,0px) + max(var(--sat), 22px) + 50px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 48px)}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
 @media (max-height:680px){.crest{padding-bottom:72px}}
-@media (max-height:620px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 52px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 50px)}.menu{gap:5px}#tfact{display:none}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
+@media (max-height:620px){#title{padding-top:calc(var(--oy,0px) + max(var(--sat), 22px) + 48px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 50px)}.menu{gap:5px}#tfact{display:none}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
 #tfact small:empty{display:none}
 #tfact small{display:block;margin-top:2px;font-size:10px;color:#c9b38a}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
@@ -97,7 +97,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #pausep{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08b3;border-radius:14px}#pausep[hidden]{display:none}#pausep .card{background:#150d08}
 #cd{position:absolute;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 96px/1 Cinzel,serif;color:#f4e4c1;text-shadow:0 3px 0 #150d08,0 0 24px #150d08aa}#cd[hidden]{display:none}#cd.go{animation:cdpop .9s ease-out both}@keyframes cdpop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
 #mute{position:absolute;right:5px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px),calc(var(--sab) + 6px));width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}
-#gifts{position:absolute;right:51px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 20px),calc(var(--sab) + 4px));display:flex;gap:8px;z-index:3}#gifts[hidden]{display:none}
+#gifts{position:absolute;right:56px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 20px),calc(var(--sab) + 4px));display:flex;gap:8px;z-index:3}#gifts[hidden]{display:none}
 #gifts button{position:relative;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;background:#150d08;border:1.5px solid #e8b04a;box-shadow:none;color:#e8b04a;display:grid;place-items:center;touch-action:manipulation}
 #gifts button::before{content:'';position:absolute;inset:-4px}#gifts button svg{width:22px;height:22px}#gifts .gic{width:30px;height:30px}#gifts .g-athena{width:36px;height:36px}#gifts .g-hermes{width:33px;height:33px}#gifts button .lk{display:none}
 #gifts i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8b04a;color:#150d08;font:700 11px/17px Cinzel,serif;font-style:normal;display:flex;align-items:center;gap:1px;justify-content:center}#gifts i[hidden]{display:none}#gifts i svg{width:8px;height:8px}
@@ -1764,7 +1764,7 @@ $('ogiftb').addEventListener('click', () => { snd('stone'); stTab = 'gifts'; stF
 let stTab = 'skins';
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
-  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Give Pegasus a new look with colours and trails.' + (GIFTS_ON ? ' Unlock Gifts of the Gods at flight milestones and spend laurels to use them.' : '') + ' The rarest colours are earned through achievements.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend' + (stTab === 'laurels' ? '' : '<button type="button" class="plus" id="sbalp" aria-label="Get more laurels">+</button>') + '</p></header>';
+  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Give Pegasus a new look with colours and trails.' + (GIFTS_ON ? ' Unlock Gifts of the Gods at flight milestones and spend laurels to use them.' : '') + ' The rarest colours are earned through achievements.</p><p class="rank" id="sbal"><span class="bw">' + n0(s.laurels.balance) + ' laurels to spend' + (stTab === 'laurels' ? '' : '<button type="button" class="plus" id="sbalp" aria-label="Get more laurels">+</button>') + '</span></p></header>';
   q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button>' + (GIFTS_ON ? '<button type="button" role="tab" data-tab="gifts" aria-selected="' + (stTab === 'gifts') + '"' + (stTab === 'gifts' ? ' class="on"' : '') + '>Gifts</button>' : '') + '<button type="button" role="tab" data-tab="laurels" aria-selected="' + (stTab === 'laurels') + '"' + (stTab === 'laurels' ? ' class="on"' : '') + '>Laurels</button></div>');
   if (GIFTS_ON) q.lastElementChild.classList.add('four');
   if (stTab === 'laurels') { q.insertAdjacentHTML('beforeend', laurelsHTML(s)); $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true }); return; }
