@@ -93,7 +93,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
-.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.pic{display:block;max-width:none}.stall .pv .pic{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}.stall:not(.own) .pv .pic{opacity:.88;filter:saturate(.8)}
+.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.pic{display:block;max-width:none}.stall .pv .pic{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}
 .stall.solo{grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
 .stabs{display:flex;gap:6px;margin:16px auto 0;width:min(260px,100%);padding:4px;border-radius:999px;background:#24150c;border:1px solid #c8642e55}.stabs button{flex:1;margin:0;min-height:38px;padding:0;border-radius:999px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:700 14px Cinzel,serif;letter-spacing:.1em}.stabs button.on{background:var(--clay);color:#150d08}
 .stall.secret .pv{position:relative;background:radial-gradient(ellipse at 50% 60%,#b9734a,#8e4f2e)}.stall.secret .pv .pic{opacity:1;filter:none}
@@ -1159,7 +1159,7 @@ const showFact = step => {
 };
 $('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
 showFact(1);
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;   // no note once today's flights are used $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;  /* no note once today's flights are used */ $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
@@ -1305,7 +1305,15 @@ new MutationObserver(list => {
 // the page is a separate layer on the graphics chip; in the scrolling Stables and Treasury lists, inside rounded,
 // clipped frames, iOS dropped or cut off some of those layers, so some pictures came out blank or half drawn.
 // An image is an ordinary part of the page and is always shown. The canvas is freed straight after.
-const toImg = (el, url) => {
+// dim: the faded look of a locked item, drawn into the picture itself. iOS leaves an image blank when a CSS opacity or
+// filter is put on it inside the scrolling Stables cards, so no CSS effects are used on these pictures.
+const dimCanvas = el => {
+  const c = el.getContext('2d'), im = c.getImageData(0, 0, el.width, el.height), p = im.data;
+  for (let i = 0; i < p.length; i += 4) { const l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; for (let k = 0; k < 3; k++) p[i + k] = l + (p[i + k] - l) * .8; p[i + 3] *= .88; }
+  c.putImageData(im, 0, 0);
+};
+const toImg = (el, url, dim) => {
+  if (dim && !url) dimCanvas(el);
   const img = new Image(); img.className = 'pic'; img.alt = ''; img.draggable = false; img.decoding = 'sync';
   img.style.cssText = el.style.cssText; img.src = url || el.toDataURL('image/png');
   if (!url) { el.width = 0; el.height = 0; }
@@ -1404,7 +1412,7 @@ const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen(
 
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
 // A trail card's picture: Pegasus with that trail scattered behind him (a still frame, the same every time).
-const trailPreview = (t, w, h, hide) => {
+const trailPreview = (t, w, h, hide, dim) => {
   // Drawn first on a larger scratch canvas, then measured and placed in the middle of the card's oval at one fixed
   // size, so the trail is never cut off at the left and Pegasus's head never at the right.
   const d = Math.min(window.devicePixelRatio || 1, 2), sc = h / 62, TW = w * 3, TH = h * 2;
@@ -1437,11 +1445,11 @@ const trailPreview = (t, w, h, hide) => {
     o.drawImage(tmp, x0, y0, x1 - x0 + 1, y1 - y0 + 1, (w - bw * f) / 2, (h - bh * f) / 2, bw * f, bh * f);
   }
   tmp.width = 0; tmp.height = 0;
-  return toImg(el);
+  return toImg(el, null, dim);
 };
 const TRAIL_FIT = .9;   // one size for every trail card (the longest trail just fits), so the Pegasus matches card to card
 const SECRET_PAL = { body: '#2a1a10', wing: '#2a1a10', inc: '#3d2818', eye: '#3d2818' };
-const skinPreview = (z, w, h) => {
+const skinPreview = (z, w, h, dim) => {
   const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
   el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
   const c = el.getContext('2d'); c.scale(d, d);
@@ -1449,7 +1457,7 @@ const skinPreview = (z, w, h) => {
   c.translate(w / 2 - 2 * sc, h / 2 + 8 * sc); c.scale(sc, sc);
   if (imm || z.pal.aura) { const g = c.createRadialGradient(0, -6, 4, 0, -6, 40); g.addColorStop(0, imm ? 'rgba(255,226,140,.6)' : 'rgba(200,215,255,.6)'); g.addColorStop(1, 'rgba(255,226,140,0)'); c.fillStyle = g; c.fillRect(-40, -46, 80, 80); }
   drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: imm ? AMPHORA_DATA.SKINS[0].pal : z.pal, k: imm ? 1 : 0, dead: false });
-  return toImg(el);
+  return toImg(el, null, dim);
 };
 // ---- The laurel shop, in the Stables (App Store build only: StoreKit packs and the daily advert gift) ----
 let shopMsg = '', shopBusy = false;
@@ -1496,7 +1504,7 @@ const openStables = () => {
       const own = s.trails.owned[t.id] !== undefined, pr = PR.trailProgress(s, t), hide = !own && t.kind !== 'price' && t.kind !== 'free', b = document.createElement('button');
       b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (t.id === te ? ' on' : '') + (t.kind === 'free' ? ' solo' : '') + (hide ? ' secret' : ''); b.dataset.trail = t.id;
       b.setAttribute('aria-label', t.name + (t.id === te ? ', equipped' : own ? ', tap to equip' : ', locked'));
-      const pv = document.createElement('div'); pv.className = 'pv'; pv.append(trailPreview(t, 120, 78, hide)); b.append(pv);
+      const pv = document.createElement('div'); pv.className = 'pv'; pv.append(trailPreview(t, 120, 78, hide, !own && !hide)); b.append(pv);
       b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(t.name) + '</span><span class="sd">' + esc(hide ? t.req : t.sub) + '</span>'
         + (t.id === te ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
           : t.kind === 'price' && s.laurels.balance >= t.cost ? '<span class="st buy">Buy · ' + n0(t.cost) + ' laurels</span>'
@@ -1510,7 +1518,7 @@ const openStables = () => {
     const hide = !own && (z.kind === 'immortal' || z.kind === 'aether');   // the two rarest keep their look a surprise until earned
     b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : '') + (z.kind === 'free' ? ' solo' : '') + (hide ? ' secret' : ''); b.dataset.id = z.id;
     b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
-    const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(hide ? { ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL } : z, 120, 78)); b.append(pv);
+    const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(hide ? { ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL } : z, 120, 78, !own && !hide)); b.append(pv);
     b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(z.name) + '</span><span class="sd">' + esc(own ? z.desc : z.req) + '</span>'
       + (z.id === eq ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
         : z.kind === 'price' && s.laurels.balance >= z.cost ? '<span class="st buy">Buy · ' + n0(z.cost) + ' laurels</span>'
