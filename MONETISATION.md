@@ -39,11 +39,11 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 
 ## App Store build (not built yet)
 
-1. **Laurel packs** (consumable in-app purchases). Suggested prices, still to be confirmed:
+1. **Laurel packs** (consumable in-app purchases). Prices confirmed by the owner, 19 December 2026:
    - £0.99 for 300 laurels;
-   - £2.49 for 900;
-   - £4.99 for 2,000, marked "best value";
-   - £9.99 for 4,500.
+   - £2.99 for 900;
+   - £4.99 for 2,000;
+   - £8.99 for 4,500, marked "best value" (the most laurels per pound).
 2. **Rewarded advert on the game-over screen (Double Laurels).** Fallen shows "12 laurels collected"
    (already credited) and, with at least one laurel, a small "Double them" button. It opens the Double Laurels
    screen ("You've earned 12 laurels. Watch a short ad to earn 12 more.", "12 → 24 laurels", Watch ad / No
@@ -80,7 +80,7 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
   the payout checks, and Unity's confirmation of the UK/EU consent set-up. COPPA is set to Not child-directed
   in both the dashboard and the app. UK/EU players are asked first (Accept or Decline); Declining keeps every
   part of the game, without adverts or advert rewards.
-- Final pack prices, and the price of Remove Adverts.
+- Remove Adverts is £3.99 (confirmed 19 December 2026).
 
 ## Gifts of the Gods (in the iOS app from build 16; developer profile only on the web)
 

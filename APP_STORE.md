@@ -37,7 +37,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 
 | Item | Status | Where it's recorded |
 |---|---|---|
-| Final prices for the four laurel packs and Remove Adverts | **Confirmed by the owner, 19 December 2026:** £0.99 / £2.49 / £4.99 / £9.99, Remove Adverts £2.99 | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
+| Final prices for the four laurel packs and Remove Adverts | **Confirmed by the owner, 19 December 2026:** £0.99 / £2.99 / £4.99 / £8.99, Remove Adverts £3.99 | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact (name, phone, email for Apple's reviewers, in App Store Connect under App Review Information) | Entered by the owner in App Store Connect; amphoraflight@gmail.com suggested | Section 5 |
 | Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); phone verification at Tipalti is optional, so not needed (owner, 19 December 2026); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; UK/EU consent set-up confirmed by Unity on 19 December 2026 (no change needed); app-ads.txt at the root of the developer website; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | **Approved by the owner, 19 December 2026** (checked by the owner against their records; not verified here) | Section 9, `audio/README.md` |
@@ -94,10 +94,10 @@ review screenshot of the shop (the Stables, "Get laurels").
 | Reference name | Laurels | Product ID | Type | Suggested price |
 |---|---|---|---|---|
 | Laurels 300 | 300 | `com.amphoraflight.game.laurels300` | Consumable | £0.99 |
-| Laurels 900 | 900 | `com.amphoraflight.game.laurels900` | Consumable | £2.49 |
-| Laurels 2000 | 2,000 | `com.amphoraflight.game.laurels2000` | Consumable | £4.99 (shown as "Best value") |
-| Laurels 4500 | 4,500 | `com.amphoraflight.game.laurels4500` | Consumable | £9.99 |
-| Remove Adverts | none | `com.amphoraflight.game.removeads` | Non-Consumable | **to decide** (£2.99 used in testing) |
+| Laurels 900 | 900 | `com.amphoraflight.game.laurels900` | Consumable | £2.99 |
+| Laurels 2000 | 2,000 | `com.amphoraflight.game.laurels2000` | Consumable | £4.99 |
+| Laurels 4500 | 4,500 | `com.amphoraflight.game.laurels4500` | Consumable | £8.99 (shown as "Best value") |
+| Remove Adverts | none | `com.amphoraflight.game.removeads` | Non-Consumable | £3.99 |
 
 The pack sizes come from MONETISATION.md. **Prices still need your decision.** The game never shows a price
 of its own: it shows the price StoreKit returns, in the player's currency. Apple Pay is not used, and the

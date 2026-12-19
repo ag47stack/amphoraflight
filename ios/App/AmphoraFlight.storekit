@@ -18,7 +18,7 @@
       "type": "Consumable"
     },
     {
-      "displayPrice": "2.49",
+      "displayPrice": "2.99",
       "familyShareable": false,
       "internalID": "6740000002",
       "localizations": [
@@ -48,7 +48,7 @@
       "type": "Consumable"
     },
     {
-      "displayPrice": "9.99",
+      "displayPrice": "8.99",
       "familyShareable": false,
       "internalID": "6740000004",
       "localizations": [
@@ -63,7 +63,7 @@
       "type": "Consumable"
     },
     {
-      "displayPrice": "2.99",
+      "displayPrice": "3.99",
       "familyShareable": false,
       "internalID": "6740000005",
       "localizations": [
