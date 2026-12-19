@@ -36,13 +36,13 @@
     },
 
     // In-app purchases (StoreKit). Create products with exactly these IDs in App Store Connect.
-    // Prices are set in App Store Connect; the game shows StoreKit's localised price, never a price of its own.
+    // Prices confirmed by the owner (19 December 2026). They are set in App Store Connect; the game shows StoreKit's localised price, never a price of its own.
     products: [
-      { id: 'com.amphoraflight.game.laurels300',  ref: 'Laurels 300',   laurels: 300,  type: 'consumable', price: '£0.99 (to confirm)' },
-      { id: 'com.amphoraflight.game.laurels900',  ref: 'Laurels 900',   laurels: 900,  type: 'consumable', price: '£2.49 (to confirm)' },
-      { id: 'com.amphoraflight.game.laurels2000', ref: 'Laurels 2000',  laurels: 2000, type: 'consumable', price: '£4.99 (to confirm)', best: true },
-      { id: 'com.amphoraflight.game.laurels4500', ref: 'Laurels 4500',  laurels: 4500, type: 'consumable', price: '£9.99 (to confirm)' },
-      { id: 'com.amphoraflight.game.removeads',   ref: 'Remove Adverts', removeAds: true, type: 'nonConsumable', price: 'to decide' },
+      { id: 'com.amphoraflight.game.laurels300',  ref: 'Laurels 300',   laurels: 300,  type: 'consumable', price: '£0.99' },
+      { id: 'com.amphoraflight.game.laurels900',  ref: 'Laurels 900',   laurels: 900,  type: 'consumable', price: '£2.49' },
+      { id: 'com.amphoraflight.game.laurels2000', ref: 'Laurels 2000',  laurels: 2000, type: 'consumable', price: '£4.99', best: true },
+      { id: 'com.amphoraflight.game.laurels4500', ref: 'Laurels 4500',  laurels: 4500, type: 'consumable', price: '£9.99' },
+      { id: 'com.amphoraflight.game.removeads',   ref: 'Remove Adverts', removeAds: true, type: 'nonConsumable', price: '£2.99' },
     ],
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.AMPHORA_CONFIG;

@@ -30,14 +30,16 @@ Each gate needs the owner's own go-ahead. An approval for one gate does not cove
 It does not archive, upload, create products in App Store Connect, or change prices or advert IDs. It needs the
 owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud session alone.
 
+**Done by the owner in App Store Connect (19 December 2026):** the age-rating questionnaire, subtitle and keywords.
+
 **Open items to clear before gate C** (the build can be tested on an iPhone and through TestFlight without them):
 
 | Item | Status | Where it's recorded |
 |---|---|---|
-| Final prices for the four laurel packs and Remove Adverts | Open (test prices: £0.99 / £2.49 / £4.99 / £9.99 / £2.99) | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
+| Final prices for the four laurel packs and Remove Adverts | **Confirmed by the owner, 19 December 2026:** £0.99 / £2.49 / £4.99 / £9.99, Remove Adverts £2.99 | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact email | Open | Section 5 |
 | Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; Unity still to answer (1) consent false plus the game's own screen in the UK/EU, or a certified TCF provider, (2) contextual adverts on every network, (3) the per-network consent setting; (4) mid-session withdrawal answered, no SDK method, current approach accepted; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
-| Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | Open | Section 9, `audio/README.md` |
+| Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | **Approved by the owner, 19 December 2026** (checked by the owner against their records; not verified here) | Section 9, `audio/README.md` |
 | App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
 
