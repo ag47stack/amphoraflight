@@ -38,8 +38,8 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 | Item | Status | Where it's recorded |
 |---|---|---|
 | Final prices for the four laurel packs and Remove Adverts | **Confirmed by the owner, 19 December 2026:** £0.99 / £2.49 / £4.99 / £9.99, Remove Adverts £2.99 | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
-| App Review contact email | Open | Section 5 |
-| Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; UK/EU consent set-up confirmed by Unity on 19 December 2026 (no change needed); app-ads.txt at the root of the developer website; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
+| App Review contact (name, phone, email for Apple's reviewers, in App Store Connect under App Review Information) | Entered by the owner in App Store Connect; amphoraflight@gmail.com suggested | Section 5 |
+| Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); phone verification at Tipalti is optional, so not needed (owner, 19 December 2026); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; UK/EU consent set-up confirmed by Unity on 19 December 2026 (no change needed); app-ads.txt at the root of the developer website; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | **Approved by the owner, 19 December 2026** (checked by the owner against their records; not verified here) | Section 9, `audio/README.md` |
 | App Privacy answers | Checked against Unity's table on 19 December 2026; LevelPlay's own entries to add from Xcode's privacy report at the first archive | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
@@ -189,8 +189,7 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
     Payouts are monthly, in USD only, once the payout profile is complete (address, payment method, tax form).
     The tax form for an individual outside the US is **W-8BEN**. The bank account must be in the same legal name.
     A bank in a different country has to be enabled for the account by Unity before its details can be entered.
-  - Tipalti SMS to +1 284: **not answered.** Unity's documentation doesn't say which numbers work or whether
-    there is another way to verify. Take it up with Tipalti, with the exact error, if the code doesn't arrive.
+  - Tipalti phone verification: optional, so it was skipped (owner, 19 December 2026).
   - Age designation: confirmed as ours to set in the Monetization dashboard. Keep it "Not child-directed",
     matching the app (`childDirected: false`). Unity also says ad content must suit the audience. The app is 9+,
     so **in the dashboard, block gambling, real-money and mature ad categories** before live adverts.
