@@ -1194,7 +1194,7 @@ const openTreasury = () => {
       b.setAttribute('aria-label', v.unlocked ? v.artefact + ', ' + v.name : v.name);
       const ni = document.createElement('div'); ni.className = 'niche'; ni.append(artCanvas(a.id, 70, v.look)); b.append(ni);
       b.insertAdjacentHTML('beforeend', (a.bonus ? '<span class="bon">Bonus</span>' : '') + '<span class="nm">' + esc(v.unlocked ? v.artefact : v.look === 'secret' ? '?' : 'Sealed') + '</span>'
-        + (!v.unlocked && v.progress && v.progress.cur > 0 ? '<span class="pb"><i style="width:' + Math.round(100 * v.progress.cur / v.progress.goal) + '%"></i></span>' : ''));
+        + (!v.unlocked && v.progress && v.progress.cur > 0 && v.progress.cur < v.progress.goal ? '<span class="pb"><i style="width:' + Math.round(100 * v.progress.cur / v.progress.goal) + '%"></i></span>' : ''));
       g.append(b);
     }
     q.append(g);
@@ -1212,7 +1212,8 @@ const openArtefact = id => {
     + '<p class="kick">' + esc(cat.name.toUpperCase()) + (a.bonus ? ' · BONUS' : '') + (a.history && v.unlocked ? ' · HISTORY' : '') + '</p><h2>' + esc(v.name) + '</h2>'
     + (v.unlocked ? '<p class="art">' + esc(v.artefact) + '</p><p class="gk"><b lang="grc">' + esc(a.greek) + '</b>say ' + esc(a.say) + '</p>' : '')
     + '<div class="keyl"></div><div class="req"><p>' + esc(v.req) + '</p>'
-    + (pr && !v.unlocked ? '<div class="bar"><i style="width:' + Math.round(100 * pr.cur / pr.goal) + '%"></i></div><small>' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + '</small>' : '')
+    + (pr && !v.unlocked && pr.cur >= pr.goal ? '<small>Your best score was set before this milestone came at ' + pr.goal.toLocaleString('en-GB') + ' points. Reach ' + pr.goal.toLocaleString('en-GB') + ' on your next flight to claim the artefact.</small>' : '')
+    + (pr && !v.unlocked && pr.cur < pr.goal ? '<div class="bar"><i style="width:' + Math.round(100 * pr.cur / pr.goal) + '%"></i></div><small>' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + '</small>' : '')
     + (v.unlocked ? '<small style="margin-top:4px">' + (v.retro ? 'Recognised from your earlier flights, ' : 'Discovered ') + date + '</small>' : '') + '</div>'
     + (v.unlocked ? (v.quote ? '<p class="quote">“' + esc(v.quote) + '”</p>' : '')
       + '<div class="sec"><h3>' + (a.history ? 'THE HISTORY' : 'THE MYTH') + '</h3><p>' + esc(v.lore) + '</p></div>'
