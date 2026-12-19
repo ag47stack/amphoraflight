@@ -1379,26 +1379,41 @@ const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen(
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
 // A trail card's picture: Pegasus with that trail scattered behind him (a still frame, the same every time).
 const trailPreview = (t, w, h, hide) => {
-  const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
-  el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
-  const c = el.getContext('2d'); c.scale(d, d);
-  const sc = h / 62, px = w / 2 + 14 * sc, py = h / 2 + 6 * sc;
-  if (!hide) {   // five flaps' worth, as if he had just flown left to right, drawn a little larger than in flight
+  // Drawn first on a larger scratch canvas, then measured and placed in the middle of the card's oval at one fixed
+  // size, so the trail is never cut off at the left and Pegasus's head never at the right.
+  const d = Math.min(window.devicePixelRatio || 1, 2), sc = h / 62, TW = w * 3, TH = h * 2;
+  const tmp = document.createElement('canvas'); tmp.width = Math.round(TW * d); tmp.height = Math.round(TH * d);
+  const c = tmp.getContext('2d'); c.scale(d, d);
+  const px = TW / 2, py = TH / 2;
+  if (!hide) {   // three flaps' worth, as if he had just flown left to right, drawn a little larger than in flight
     let seed = 7; const R = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (b - a) * seed / 233280; };
-    const dl = dust, list = [];
-    c.save(); c.translate(px - 8 * sc, py - 4 * sc); c.scale(1.5 * sc, 1.5 * sc);
-    for (let k = 4; k >= 0; k--) {
+    const dl = dust;
+    c.save(); c.translate(px - 8 * sc, py - 4 * sc); c.scale(1.3 * sc, 1.3 * sc);
+    for (let k = 2; k >= 0; k--) {
       const age = .06 + k * .11, part = []; dust = [];
-      spawnTrail(t.id, -k * 13, (k % 2 ? 3 : -2), part, R); stepTrail(part, age);
+      spawnTrail(t.id, -k * 9, (k % 2 ? 3 : -2), part, R); stepTrail(part, age);
       part.forEach(f => drawTrail(c, f));
       for (const q of dust) { const l = 1 - age * 1.6; if (l <= 0) continue; c.globalAlpha = l * .85; c.fillStyle = BLACK; c.beginPath(); c.ellipse(q.x + q.vx * age, q.y + q.vy * age, 2.4 * l + .6, 1.1, -.5, 0, 7); c.fill(); c.globalAlpha = 1; }
     }
     dust = dl; c.restore();
   }
-  c.translate(px, py); c.scale(sc, sc);
+  c.save(); c.translate(px, py); c.scale(sc, sc);
   drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: hide ? SECRET_PAL : AMPHORA_DATA.SKINS[0].pal, k: 0, dead: false });
+  c.restore();
+  // the solid part of the picture (faint, drifting specks are not counted, and may fade out at the oval's edge)
+  const W2 = tmp.width, H2 = tmp.height, a = c.getImageData(0, 0, W2, H2).data;
+  let x0 = W2, x1 = -1, y0 = H2, y1 = -1;
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (a[(y * W2 + x) * 4 + 3] > 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const el = document.createElement('canvas'); el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
+  if (x1 >= 0) {
+    const bw = (x1 - x0 + 1) / d, bh = (y1 - y0 + 1) / d, f = Math.min(TRAIL_FIT, (w - 12) / bw, (h - 10) / bh);
+    const o = el.getContext('2d'); o.scale(d, d);
+    o.drawImage(tmp, x0, y0, x1 - x0 + 1, y1 - y0 + 1, (w - bw * f) / 2, (h - bh * f) / 2, bw * f, bh * f);
+  }
+  tmp.width = 0; tmp.height = 0;
   return toImg(el);
 };
+const TRAIL_FIT = .9;   // one size for every trail card (the longest trail just fits), so the Pegasus matches card to card
 const SECRET_PAL = { body: '#2a1a10', wing: '#2a1a10', inc: '#3d2818', eye: '#3d2818' };
 const skinPreview = (z, w, h) => {
   const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
