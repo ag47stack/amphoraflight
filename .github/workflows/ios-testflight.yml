@@ -1,0 +1,113 @@
+# Builds the iOS app on a GitHub Mac and uploads it to App Store Connect (TestFlight).
+# It runs ONLY when the owner starts it by hand (Actions, then "iOS: build and upload to TestFlight", then Run workflow).
+# Nothing runs on push. Each run uploads one build to Apple.
+#
+# Secrets (repository Settings, then Secrets and variables, then Actions), added by the owner, never in code or chat:
+#   APPSTORE_ISSUER_ID   App Store Connect API: Issuer ID
+#   APPSTORE_KEY_ID      App Store Connect API: Key ID
+#   APPSTORE_P8          App Store Connect API: the whole text of the AuthKey_XXXX.p8 file
+name: "iOS: build and upload to TestFlight"
+
+on:
+  workflow_dispatch:
+    inputs:
+      adverts:
+        description: "Adverts: test (first TestFlight builds) or live (the build for App Review)"
+        required: true
+        default: test
+        type: choice
+        options: [test, live]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM_ID: 4DMUMF3F7P
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode 26 (Apple requires the iOS 26 SDK)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner image"; ls -d /Applications/Xcode*.app; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and run the game's tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Set the advert mode
+        run: |
+          if [ "${{ inputs.adverts }}" = "live" ]; then
+            sed -i '' "s/      testing: true,/      testing: false,/" js/config.js
+          fi
+          grep -n "      testing:" js/config.js
+
+      - name: Build the web game and copy it into the iOS app
+        run: npm run ios:sync
+
+      - name: App Store Connect API key
+        env:
+          P8: ${{ secrets.APPSTORE_P8 }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          if [ -z "$P8" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ]; then echo "::error::Add the three APPSTORE_ secrets first"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+          chmod 600 "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+
+      - name: Archive (signed automatically through the API key)
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+
+      - name: List the privacy manifests in the app (for the App Store privacy answers)
+        run: |
+          find "$RUNNER_TEMP/App.xcarchive/Products/Applications" -name '*.xcprivacy' | while read f; do
+            echo "=== ${f#*Applications/}"; plutil -p "$f" || true
+          done
+
+      - name: Upload to App Store Connect
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ios/App/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          echo "Uploaded build 1.0 (${{ github.run_number }}), adverts: ${{ inputs.adverts }}"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

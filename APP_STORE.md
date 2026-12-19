@@ -44,6 +44,30 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 | App Privacy answers | Checked against Unity's table on 19 December 2026; LevelPlay's own entries to add from Xcode's privacy report at the first archive | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
 
+## Building without a Mac: GitHub Actions
+
+The owner has no Mac, so the app is built and uploaded by the workflow `.github/workflows/ios-testflight.yml`
+on a GitHub Mac (free for this public repository). It never runs by itself: the owner starts each run by hand,
+and **each run uploads one build to Apple**, so starting it is the go-ahead for that upload. The local iPhone build
+(gate A) is replaced by testing the first TestFlight build.
+
+**One-time set-up (owner):**
+1. App Store Connect, My Apps, +, New App: iOS, name Amphora Flight, bundle ID `com.amphoraflight.game`,
+   SKU `AMPHORA-FLIGHT-IOS`, if not created yet.
+2. App Store Connect, Users and Access, Integrations, App Store Connect API: generate a **Team key** with
+   **Admin** access (needed so the build can create its own signing certificate). Download the `.p8` file
+   (it can be downloaded only once) and note the Key ID and the Issuer ID.
+3. GitHub, the amphoraflight repository, Settings, Secrets and variables, Actions, New repository secret, three
+   times: `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_ID`, and `APPSTORE_P8` (open the .p8 file in a text editor and paste
+   all of it, including the BEGIN and END lines). Never paste these anywhere else.
+4. For test adverts on TestFlight: in the Unity dashboard, turn on test mode for the iOS app (Unity Ads,
+   Monetization, the app's settings, Test mode: force test ads). Turn it off before the review build.
+
+**Each build:** GitHub, amphoraflight, Actions, "iOS: build and upload to TestFlight", Run workflow. Choose
+adverts `test` for TestFlight testing, `live` only for the build sent to App Review (separate go-ahead). The build
+number is the run number, so every upload is new. The log lists every privacy manifest in the app, for section 6.
+After about 10 to 30 minutes of processing, the build appears in App Store Connect under TestFlight.
+
 ## 1. The app's identity (set in the project)
 
 | Setting | Value | Where |
