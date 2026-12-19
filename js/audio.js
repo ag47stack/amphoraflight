@@ -1,8 +1,8 @@
-// Amphora Flight: all sound, in one place. There is no music: only environmental ambience and sound effects,
-// all made in the browser with Web Audio, so the game works offline with no audio files to licence.
+// Amphora Flight: all sound, in one place: the home-screen music, environmental ambience and sound effects.
 //
 //   AmphoraAudio.unlock()                 call from a tap or key press (browsers only allow sound after one)
-//   AmphoraAudio.settings({ master, sfx, ambience, muted })
+//   AmphoraAudio.settings({ master, sfx, ambience, music, muted })
+//   AmphoraAudio.music(on)                the home-screen music: fades in, or fades out and remembers where it was
 //   AmphoraAudio.scene(name)              ambience: 'off' | 'menu' | 'calm' | 'winds' | 'storm' | 'fire' | 'ascent' | 'final' | 'olympus'
 //   AmphoraAudio.play(name, opts)         a sound effect by name (see SOUNDS below)
 //   AmphoraAudio.grind(level)             0..1, the stone sound of moving gates near Pegasus
@@ -30,11 +30,12 @@
     rain: { url: 'audio/rain-loop.mp3', gain: 1 },
     windGust: { url: 'audio/wind-gust.mp3', gain: .8 },
     artefact: { url: 'audio/artefact.mp3', gain: .42 },
+    music: { url: 'audio/music-hestias-shrine.mp3', gain: .45 },   // last, so the effects load first
   };
   const ASSETS = CLIPS;
 
-  let ctx = null, master, comp, sfxBus, ambBus, ambDuck, verb, verbIn, noiseW, noiseB, ready = false;
-  let cfg = { master: 0.8, sfx: 0.8, ambience: 0.5, muted: false };
+  let ctx = null, master, comp, sfxBus, ambBus, ambDuck, musicBus, verb, verbIn, noiseW, noiseB, ready = false;
+  let cfg = { master: 0.8, sfx: 0.8, ambience: 0.5, music: 0.5, muted: false };
   const buffers = {};
   const live = new Set();            // sources that belong to the current flight, stopped on a new flight
   let voices = 0; const MAX_VOICES = 18;
@@ -68,6 +69,7 @@
     master.connect(comp).connect(ctx.destination);
     sfxBus = ctx.createGain(); sfxBus.connect(master);
     ambDuck = ctx.createGain(); ambDuck.connect(master);
+    musicBus = ctx.createGain(); musicBus.connect(master);
     ambBus = ctx.createGain(); ambBus.connect(ambDuck);
     verb = ctx.createConvolver(); verb.buffer = makeVerb(); verbIn = ctx.createGain(); verbIn.gain.value = .9;
     const verbOut = ctx.createGain(); verbOut.gain.value = .35; verbIn.connect(verb).connect(verbOut).connect(sfxBus);
@@ -79,7 +81,7 @@
     if (!ctx) return;
     const t = now(), on = cfg.muted ? 0 : 1;
     const set = (p, v) => (instant ? p.setValueAtTime(v, t) : p.setTargetAtTime(v, t, .05));
-    set(master.gain, on * cfg.master); set(sfxBus.gain, cfg.sfx); set(ambBus.gain, cfg.ambience * .7);
+    set(master.gain, on * cfg.master); set(sfxBus.gain, cfg.sfx); set(ambBus.gain, cfg.ambience * .7); set(musicBus.gain, cfg.music);
   };
 
   // ---------- building blocks ----------
@@ -359,6 +361,23 @@
   };
   const stopGrind = () => { if (!grindV) return; try { grindV.s.stop(); grindV.lfo.stop(); } catch (e) {} grindV = null; grindLevel = 0; };
 
+  // ---------- home-screen music ----------
+  // One recording, looped, on its own bus (the Music slider). It fades in on the home screen and its menus and fades
+  // out when a flight starts, remembering its place, so coming back carries on rather than starting over.
+  const mus = { want: false, src: null, g: null, from: 0, at: 0 };
+  const musicPos = () => { const b = buffers.music; return b ? (mus.src ? (now() - mus.at) : mus.from) % b.duration : 0; };
+  const musicStart = () => {
+    const b = buffers.music; if (!b || mus.src || !ctx || ctx.state !== 'running') return;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), t = now();
+    s.buffer = b; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(CLIPS.music.gain, t, .7);
+    s.connect(g); g.connect(musicBus); s.start(t, mus.from); mus.src = s; mus.g = g; mus.at = t - mus.from;
+  };
+  const musicStop = () => {
+    if (!mus.src) return;
+    mus.from = musicPos(); const t = now(), s = mus.src; mus.g.gain.setTargetAtTime(0, t, .25);
+    try { s.stop(t + 1.2); } catch (e) {} mus.src = null; mus.g = null;
+  };
+
   const A = {
     ASSETS, SOUNDS,
     get ready() { return ready; },
@@ -374,6 +393,7 @@
     },
     settings(s) { cfg = { ...cfg, ...s }; applyLevels(false); },
     scene(name) { if (name !== cur) setScene(name); },
+    music(on) { mus.want = !!on; if (on) musicStart(); else musicStop(); },
     play(name, o) {
       if (!ctx || ctx.state !== 'running') return;
       const s = SOUNDS[name]; if (!s) return;
@@ -400,6 +420,7 @@
     // called every frame with seconds elapsed, for the occasional sounds of a scene
     tick(dt) {
       if (!ctx || ctx.state !== 'running') return;
+      if (mus.want && !mus.src) musicStart();   // the recording finished loading, or sound has just been allowed
       pumpRewards();
       if (curDef.birds && (nextBird -= dt) <= 0) { nextBird = rnd(7, 18) / curDef.birds; bird(); }
       if (curDef.distant && (nextDistant -= dt) <= 0) { nextDistant = rnd(14, 28) / curDef.distant; if (now() > hazardUntil) fire('distantThunder'); }
@@ -416,7 +437,7 @@
     loaded() { return Object.keys(CLIPS).filter(has); },
     diag() { return { state: ctx ? ctx.state : 'not started', rate: ctx ? ctx.sampleRate : 0, session: navigator.audioSession ? navigator.audioSession.type : 'n/a', loaded: Object.keys(CLIPS).filter(has).length + '/' + Object.keys(CLIPS).length, failed: Object.keys(fails).map(k => k + ' (' + fails[k] + ')').join(', '), muted: cfg.muted, master: cfg.master, sfx: cfg.sfx, offline: !!(root.OfflineAudioContext || root.webkitOfflineAudioContext) }; },
     beep() { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = .25; o.connect(g).connect(ctx.destination); o.start(); o.stop(now() + .35); },
-    stats() { return { loaded: Object.keys(CLIPS).filter(has).length, voices, live: live.size, layers: Object.keys(layer), scene: cur, state: ctx ? ctx.state : 'none', grind: grindLevel }; },
+    stats() { return { music: { loaded: has('music'), playing: !!mus.src, want: mus.want, pos: +musicPos().toFixed(2), level: musicBus ? musicBus.gain.value : null }, loaded: Object.keys(CLIPS).filter(has).length, voices, live: live.size, layers: Object.keys(layer), scene: cur, state: ctx ? ctx.state : 'none', grind: grindLevel }; },
   };
   root.AmphoraAudio = A;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

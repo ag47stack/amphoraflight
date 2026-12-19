@@ -32,12 +32,23 @@ These tags show who made each sound. They do not show what licence it was downlo
 | `wind-gust.mp3` | Divine Winds at 50 | `zapsplat_nature_wind_cold_high_altitude_gusty_mountains_97992` | Zapsplat |
 | `artefact.mp3` | Artefact unlocked (one cue for several; held until the game-over summary) | `esm_ancient_game_magic_heal_spell_…` | ESM |
 
+## Music
+
+| Game file | Used for | Made from (original download) | Source |
+|---|---|---|---|
+| `music-hestias-shrine.mp3` | The home screen and the screens opened from it (Stables, Treasury, Records, Settings). Fades out when a flight starts and carries on from the same place afterwards. Its own Music slider in Settings. | `Town - Hestias Shrine.m4a` (2:00, AAC), re-encoded to 128 kbit/s stereo MP3 with the tags removed | "Hestia's Shrine", Joel Steudler, Gods Of Yore Music Pack (2023), from the file's own tags |
+
+Supplied by the owner on 19 December 2026. **Its licence is not yet confirmed**: before release, the owner must check
+the pack's terms for use in a commercial iOS app, for the copy served with the web version, and for the credit wording.
+The game currently credits it in Settings as "Music: Hestia's Shrine by Joel Steudler (Gods Of Yore Music Pack)".
+
 Everything else (menu taps, wind and air beds, the bells and gong under the milestone announcements) is generated in
 code by `js/audio.js` and needs no licence. If a recording fails to load, the game uses the built-in sound instead.
 
 ## Credits needed (draft, to confirm against each licence)
 
 - Sound effects from Zapsplat (https://www.zapsplat.com)
+- Music: "Hestia's Shrine" by Joel Steudler, Gods Of Yore Music Pack (wording to confirm against the pack's licence)
 - Further sound effects from Epic Stock Media, PMSFX (Phil Michalski) and Gamemaster Audio (wording to confirm
   against each licence)
 

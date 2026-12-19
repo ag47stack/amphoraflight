@@ -15,8 +15,8 @@
 
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
-  // No music: master, effects and environmental ambience (kept quieter than effects by default)
-  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true, autoPost: true };
+  // Volumes: master, effects, environmental ambience (kept quieter than effects by default) and the home-screen music
+  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, music: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true, autoPost: true };
 
   const newSave = () => ({
     v: SAVE_VERSION,
@@ -126,7 +126,7 @@
     if (Array.isArray(legacy.queue)) s.pending = legacy.queue.filter(p => p && typeof p.score === 'number').slice(-20);
     if (legacy.immortal === true || best >= 300) s.skins.owned.immortal = now;
     if (legacy.skin === 'immortal' && s.skins.owned.immortal !== undefined) s.skins.equipped = 'immortal';
-    if (legacy.sound === false) s.settings.muted = true;   // the old music switch has nothing to map to: there is no music
+    if (legacy.sound === false) s.settings.muted = true;   // the old sound switch: everything off
     // A saved best proves the single-flight score achievements up to it.
     // Only at the scores where those milestones were in that version of the game (a bonus artefact never).
     for (const a of D.ACHIEVEMENTS) if (a.kind === 'flightScore' && !a.bonus && best >= (LEGACY_GOAL[a.id] || a.goal)) s.ach[a.id] = { at: now, retro: true };

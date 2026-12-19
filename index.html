@@ -374,9 +374,9 @@ const SKIN = () => { const d = AmphoraSave.data, id = d ? d.skins.equipped : 'cl
 const skinBase = () => { const z = SKIN(); return z.id === 'immortal' ? AMPHORA_DATA.SKINS[0].pal : z.pal; };
 const skinChosen = () => SKIN().id === 'immortal';
 
-// ---- Sound: all of it lives in js/audio.js (no music, only ambience and effects) ----
+// ---- Sound: all of it lives in js/audio.js (the home-screen music, ambience and effects) ----
 const AU = AmphoraAudio, snd = (n, o) => AU.play(n, o);
-const applyAudio = () => { const z = SET(); AU.settings({ master: z.master, sfx: z.sfx, ambience: z.ambience, muted: z.muted }); };
+const applyAudio = () => { const z = SET(); AU.settings({ master: z.master, sfx: z.sfx, ambience: z.ambience, music: z.music, muted: z.muted }); };
 applyAudio();
 
 // The sky and sun never change, so they are painted once per size and copied each frame.
@@ -1110,7 +1110,9 @@ const gateSounds = () => {
     if (d > 0 && d < speed * 1.05) { c.heard = true; snd('gate'); }
   }
 };
-const audioFrame = dt => { AU.scene(sceneNow()); gateSounds(); AU.tick(dt); };
+// the music plays on the home screen and the screens opened from it, never in a flight or on the game-over screen
+const homeMusic = () => mode === 'ready' && (!$('title').hidden || !$('stables').hidden || !$('treasury').hidden || !$('records').hidden || !$('settings').hidden || !$('tdetail').hidden);
+const audioFrame = dt => { AU.scene(sceneNow()); AU.music(homeMusic()); gateSounds(); AU.tick(dt); };
 // Smooth pacing: phones deliver frames a little unevenly (16.2 ms, 17.1 ms...). Frames that arrive roughly on time
 // advance the game by exactly one refresh interval, so every frame moves the same distance; late frames catch up.
 let frameEst = 1 / 60;
@@ -1627,7 +1629,7 @@ const openSettings = () => {
   const tog = (k, name, note, inv) => { const v = inv ? !z[k] : !!z[k]; return '<li><div class="lab"><span id="l-' + k + '">' + name + '</span><button class="tog" type="button" role="switch" aria-labelledby="l-' + k + '" aria-checked="' + v + '" data-k="' + k + '"' + (inv ? ' data-inv="1"' : '') + '></button></div>' + (note ? '<span class="note">' + note + '</span>' : '') + '</li>'; };
   q.innerHTML = '<header><button class="x" type="button" id="gback" aria-label="Back">‹</button><h1><small>THE ORACLE\'S</small>Settings</h1></header>'
     + '<h2>Sound</h2><ul class="setl">' + tog('muted', 'Sound', 'The iPhone silent switch also silences the game.', true)
-    + slider('master', 'Master volume') + slider('sfx', 'Effects', 'Wings, laurels, thunder and crashes.') + slider('ambience', 'Ambience', 'Wind, birds, rain and fire.') + '</ul>'
+    + slider('master', 'Master volume') + slider('sfx', 'Effects', 'Wings, laurels, thunder and crashes.') + slider('ambience', 'Ambience', 'Wind, birds, rain and fire.') + slider('music', 'Music', 'On the home screen and its menus.') + '</ul>'
     + '<h2>Leaderboard</h2><ul class="setl"><li><label class="lab" for="s-name">Rider\'s name</label><input class="nm" id="s-name" maxlength="16" autocomplete="off" placeholder="No name: scores stay on this phone" value="' + esc(riderName()) + '" style="width:100%;margin-top:8px"><span class="note">Shown on the leaderboard. Use a nickname, not your full name.</span></li>'
     + tog('autoPost', 'Send Daily Flight scores automatically', 'Free flights count for your records and artefacts, never the leaderboard.') + '</ul>'
     + '<h2>Flight</h2><ul class="setl">' + tog('pbMarker', 'Personal best marker', 'Shows your best under the score, and marks the moment you beat it.')
@@ -1642,7 +1644,7 @@ const openSettings = () => {
     + '<span class="note"><b>Stories:</b> retold from ancient writers including Homer, Hesiod, Ovid, Pindar, Apollodorus, Herodotus, Plutarch and Pausanias. Each artefact names its source in the Treasury.</span>'
     + '<span class="note"><b>Fonts:</b> Cinzel and Cinzel Decorative by Natanael Gama, and Marcellus by Brian J. Bonislawsky (Astigmatic), under the SIL Open Font License 1.1. <a class="lnk" href="CINZEL-OFL.txt">Cinzel</a> · <a class="lnk" href="CINZEL-DECORATIVE-OFL.txt">Cinzel Decorative</a> · <a class="lnk" href="MARCELLUS-OFL.txt">Marcellus</a></span>'
     // OWNER: credit lines for the ESM, PM and GMA sound libraries to be added once their licences are confirmed (audio/README.md).
-    + '<span class="note"><b>Sounds:</b> sound effects from Zapsplat (zapsplat.com). Menu sounds, wind and bells are made by the game itself.</span></li></ul>'
+    + '<span class="note"><b>Sounds:</b> sound effects from Zapsplat (zapsplat.com). Music: Hestia\'s Shrine by Joel Steudler (Gods Of Yore Music Pack). Menu sounds, wind and bells are made by the game itself.</span></li></ul>'
     + '<p class="ver">Amphora Flight · version 1.0</p>';
   $('title').hidden = true; $('settings').hidden = false; $('gback').focus({ preventScroll: true });
 };
@@ -1679,7 +1681,7 @@ let setTone = 0;
 $('settings').addEventListener('input', e => {
   const r = e.target.closest('input[type=range]'); if (!r) return;
   const z = SET(), k = r.dataset.k; z[k] = +r.value / 100; $('v-' + k).textContent = pct(z[k]); AU.unlock(); applyAudio();
-  const n = performance.now(); if (k !== 'ambience' && n - setTone > 180) { setTone = n; snd('laurel'); }   // hear the change; the ambience is already playing
+  const n = performance.now(); if (k !== 'ambience' && k !== 'music' && n - setTone > 180) { setTone = n; snd('laurel'); }   // hear the change; the ambience and music are already playing
 });
 $('settings').addEventListener('change', e => { if (e.target.closest('input[type=range]')) saveSettings(); if (e.target.id === 's-name') { e.target.value = setRider(e.target.value); snd('tap'); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });
