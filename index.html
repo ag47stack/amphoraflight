@@ -165,7 +165,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 button.txt{display:block;margin:10px auto 0;min-height:44px;padding:0 24px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:600 15px Cinzel,serif;letter-spacing:.12em}
 button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
 #aleft{margin:6px 0 0;font-size:13px;color:#c9b38a;letter-spacing:.04em}#aleft[hidden]{display:none}
-@media (max-height:720px){#panel.over .card{padding:26px 20px 20px}#osc{margin-top:10px}#last{font-size:56px}#lwon{margin-top:10px;gap:6px}#again{margin-top:14px;min-height:52px}button.txt{margin-top:4px;min-height:40px}}
+@media (max-height:720px){#hud:has(~ #panel.over:not([hidden])){visibility:hidden}#panel.over .card{padding:26px 20px 20px}#osc{margin-top:10px}#last{font-size:56px}#lwon{margin-top:10px;gap:6px}#again{margin-top:14px;min-height:52px}button.txt{margin-top:4px;min-height:40px}}
 #rw{position:absolute;inset:0;z-index:23;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08d9;border-radius:14px}#rw[hidden]{display:none}
 #rw .card{position:relative;width:min(300px,100%);padding:30px 22px 20px;border:0;background:#1a100b;box-shadow:0 0 0 1px #e8b04a55,0 10px 30px #150d0899}
 #rw .card::before{content:'';position:absolute;left:12px;right:12px;top:9px;height:10px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 9h7V1h-5v5h2V3' fill='none' stroke='%23e8b04a' stroke-width='1.4'/%3E%3Cpath d='M10 9h7V1h-5v5h2V3' fill='none' stroke='%23e8b04a' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left center/20px 10px}
