@@ -71,7 +71,7 @@ section.shop .pack b{font:800 20px Cinzel,serif;color:var(--gold)}section.shop .
 section.shop .pack .bv{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--gold);color:#150d08;border-radius:6px;padding:1px 6px;white-space:nowrap}
 section.shop .gift,section.shop #sremove{width:100%;margin:4px 0}section.shop .note{font-size:12px;color:#c9b38a;margin:6px 0;text-align:center}
 button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto}
-#dbl{margin:8px 0 0;width:100%;font-size:13px}
+#lwon{margin-top:8px}#lwon[hidden]{display:none}#lgot{margin:0;font-size:15px;color:var(--ink)}#lgotn{color:var(--gold);font:700 16px Cinzel,serif}#dbl{margin:6px 0 0;width:100%;font-size:14px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 10px}#dbl[hidden]{display:none}#dbl small{font:13px Marcellus,serif;letter-spacing:0;text-transform:none;opacity:.9}#dbldone{margin:6px 0 0;color:var(--gold);font:700 15px Cinzel,serif}#dblmsg,#dbloff{margin:6px 0 0;font-size:13px;color:#c9b38a}#dbldone[hidden],#dblmsg[hidden],#dbloff[hidden]{display:none}.lnkb{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline;font:inherit;min-height:32px;display:inline}.lnkb:focus-visible{outline:2px solid var(--ink)}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
 @media (max-height:720px){#title{padding-top:30px;padding-bottom:72px}.menu{gap:7px}}
@@ -218,7 +218,13 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
       </div>
       <div id="new" hidden>A New Record Worthy of Olympus</div>
       <div id="arts" hidden></div>
-      <button id="dbl" type="button" class="alt" hidden></button>
+      <div id="lwon" hidden>
+        <p id="lgot">Laurels collected this flight: <b id="lgotn">0</b></p>
+        <button id="dbl" type="button" class="alt" hidden><span id="dblt">Watch ad to double</span><small id="dblr"></small></button>
+        <p id="dbldone" hidden></p>
+        <p id="dblmsg" aria-live="polite" hidden></p>
+        <p id="dbloff" hidden><span id="dbloffn">Adverts are off.</span> <button type="button" class="lnkb" id="dblpriv">Privacy choices</button></p>
+      </div>
       <div id="unlock" hidden>Immortal Pegasus unlocked. Equip it in The Stables.</div>
       <p id="lbstat" hidden></p>
       <form id="lbform" hidden autocomplete="off">
@@ -496,20 +502,42 @@ const showArts = res => {
 };
 const LINES = [[0, 'Even legends must learn to fly.'], [10, 'The heavens await.'], [25, 'The gods are watching.'], [50, 'Swift as Hermes himself.'], [100, 'You braved the wrath of Zeus.'], [150, 'Athena would be proud.'], [200, 'You conquered the gates of Hephaestus.'], [250, 'You survived the falling stars.'], [290, 'Immortality was within your grasp.'], [299, 'You flew too close to the sun.'], [300, 'Even immortals can fall.'], [310, 'Olympus welcomes you.'], [500, 'You have surpassed the gods themselves.']];
 let lastCause = '', devTapQ = null;
-let overLaurels = 0, overCalm = false, overCount = 0;
-// Game over (App Store build): watch an advert to double the laurels from this flight. Once per flight; spendable only.
+let overCalm = false, overCount = 0;
+// The game-over laurels: what this flight collected (already credited), and Double Laurels (App Store build): watch
+// a rewarded advert to get the same again. The offer belongs to this flight (overRes.id); the bonus is credited once,
+// to this flight only, when LevelPlay reports the reward (PR.doubleFlight records the flight id in the save).
+let overRes = null;
 const dblUI = () => {
-  const b = $('dbl'), ok = NATIVE && overLaurels > 0 && AmphoraAdverts.available();
-  b.hidden = !ok; b.disabled = false; b.dataset.n = overLaurels;
-  if (ok) b.textContent = 'Watch an advert: double this flight\'s laurels (+' + overLaurels + ')';
+  const o = overRes, A = AmphoraAdverts, n = o ? o.n : 0;
+  $('lwon').hidden = !o; if (!o) return;
+  $('lgotn').textContent = n;
+  const off = NATIVE && n > 0 && !o.done && A.blockedByChoice();
+  const can = NATIVE && n > 0 && !o.done && A.canOffer();
+  $('dbl').hidden = !can; $('dbl').disabled = !!o.busy; $('dbl').dataset.n = n;
+  $('dblt').textContent = o.busy ? 'Loading advert…' : 'Watch ad to double';
+  $('dblr').textContent = n + ' → ' + n * 2 + ' laurels';
+  $('dbldone').hidden = !o.done; $('dbldone').textContent = n * 2 + ' laurels earned';
+  $('dblmsg').hidden = !o.msg || o.done || off; $('dblmsg').textContent = o.msg || '';
+  const st = NATIVE ? A.consentStatus() : '';
+  $('dbloff').hidden = !(NATIVE && n > 0 && A.privacyChoicesNeeded() && (st === 'declined' || st === 'accepted'));
+  $('dbloffn').textContent = st === 'declined' ? 'Adverts are off.' : '';
 };
+const DBLMSG = { notFinished: 'The advert did not finish, so you keep your ', failed: 'No advert could be loaded just now, so you keep your ' };
 $('dbl').addEventListener('click', async () => {
-  const b = $('dbl'), n = +b.dataset.n; if (b.disabled || !(n > 0)) return;
-  b.disabled = true; b.textContent = 'Loading advert…';
-  let ok = false; try { ok = await AmphoraAdverts.rewarded('doubleLaurels'); } catch (e) {}
-  if (ok && SV() && PR.grantLaurels(SV(), n)) { try { AmphoraSave.persist(); } catch (e) {} b.textContent = '+' + n + ' laurels added'; snd('laurel'); overLaurels = 0; }
-  else { b.disabled = false; b.textContent = 'The advert did not finish. Try again?'; }
+  const o = overRes; if (!o || o.busy || o.done || !(o.n > 0)) return;
+  o.busy = true; o.tried = true; o.msg = ''; dblUI(); snd('tap');
+  let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('doubleLaurels', () => overRes === o && mode === 'over'); } catch (e) {}
+  o.busy = false;
+  if (r === 'rewarded' && SV()) {
+    if (PR.doubleFlight(SV(), o.id, o.n)) { try { AmphoraSave.persist(); } catch (e) {} snd('laurel'); info(); }
+    o.done = PR.flightDoubled(SV(), o.id);
+  } else o.msg = DBLMSG[r] ? DBLMSG[r] + o.n + ' laurel' + (o.n === 1 ? '' : 's') + '.' : '';
+  if (overRes !== o) return;
+  dblUI();
+  const main = $('daily').className ? $('free') : $('daily');   // Play Again: the button for the run just flown
+  if (mode === 'over' && !$('panel').hidden) ($('dbl').hidden ? main : $('dbl')).focus({ preventScroll: true });
 });
+$('dblpriv').addEventListener('click', () => { snd('tap'); AmphoraAdverts.showPrivacyChoices(); });
 const die = cause => {
   const ended = cause === 'ended';   // the player ended the flight from the pause screen: no crash, and no Greek Tragedy
   if (ended && fl) fl.died = false;
@@ -531,11 +559,11 @@ const die = cause => {
   // record the flight: artefacts, rank and records (a test run records nothing)
   let res = null;
   if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
-  overLaurels = !dev && fl && fl.legit ? fl.laurels : 0;
+  overRes = !dev && fl && fl.legit ? { id: String(fl.id), n: fl.laurels, busy: false, done: false, tried: false, msg: '' } : null;
   overCalm = !lastNew && !flAch.length && !(res && ((res.ach && res.ach.length) || (res.skins && res.skins.length) || res.rankUp));
   if (!dev) overCount++;
   showArts(res); dblUI();
-  if (NATIVE && !dev) AmphoraAdverts.init();   // first start of adverts waits until after the first flight
+  if (NATIVE && !dev) AmphoraAdverts.init();   // only once the player has chosen to watch an advert (Double Laurels)
   lbOffer(); if (dev || run !== 'daily') $('lbform').hidden = true;
   if (DEVP) $('lbform').hidden = true;
   if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) { $('lbform').hidden = true; autoPost(riderName()); }
@@ -1007,7 +1035,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 $('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card') && !$('panel').classList.contains('board')) { e.preventDefault(); press(); } });
 // Leaving the game-over screen: a gentle full-screen advert first, now and then (App Store build only).
 const afterOver = async go => {
-  if (NATIVE && mode === 'over' && SV()) { const s = SV(); try { await AmphoraAdverts.maybeInterstitial({ flights: s.stats.flights, gameOvers: overCount, calm: overCalm, removeAds: s.purchases.removeAds }); } catch (e) {} }
+  if (NATIVE && mode === 'over' && SV()) { const s = SV(); try { await AmphoraAdverts.maybeInterstitial({ flights: s.stats.flights, gameOvers: overCount, calm: overCalm, removeAds: s.purchases.removeAds, skip: !!(overRes && overRes.tried) }); } catch (e) {} }
   go();
 };
 $('daily').addEventListener('click', () => afterOver(() => start('daily')));
@@ -1159,10 +1187,10 @@ const skinPreview = (z, w, h) => {
 let shopMsg = '', shopBusy = false;
 const shopHTML = s => {
   if (!NATIVE || !AmphoraStore.available()) return '';
-  const St = AmphoraStore, gift = PR.canTakeAdGift(s), adOk = AmphoraAdverts.available();
+  const St = AmphoraStore, gift = PR.canTakeAdGift(s), adOk = AmphoraAdverts.canOffer();
   let h = '<section class="shop" aria-label="Get laurels"><h2>Get laurels</h2>';
   if (gift && AmphoraAdverts.blockedByChoice()) h += '<p class="note" id="sgiftoff">Today\'s advert gift is off because adverts are off. You can turn them on in Settings, under Privacy choices.</p>';
-  else h += '<button type="button" class="alt gift" id="sgift"' + (gift && adOk && !shopBusy ? '' : ' disabled') + '>' + (gift ? (adOk ? 'Watch an advert: +' + PR.AD_GIFT + ' laurels' : 'Today\'s gift: no advert ready yet') : 'Today\'s gift is taken. Back tomorrow') + '</button>';
+  else h += '<button type="button" class="alt gift" id="sgift"' + (gift && adOk && !shopBusy ? '' : ' disabled') + '>' + (gift ? (shopBusy === 'gift' ? 'Loading advert…' : 'Watch an advert: +' + PR.AD_GIFT + ' laurels') : 'Today\'s gift is taken. Back tomorrow') + '</button>';
   const packs = St.products.filter(p => p.laurels);
   if (St.state === 'ready' && packs.length) {
     h += '<div class="packs">' + packs.map(p => '<button type="button" class="pack" data-pid="' + esc(p.id) + '"' + (shopBusy ? ' disabled' : '') + '>' + (p.best ? '<span class="bv">Best value</span>' : '') + '<b>' + n0(p.laurels) + '</b><span>laurels</span><em>' + esc(p.price) + '</em></button>').join('') + '</div>';
@@ -1213,10 +1241,12 @@ $('stables').addEventListener('click', async e => {
   const pk = e.target.closest('.pack, #sremove'); if (pk) return shopBuy(pk.dataset.pid);
   if (e.target.closest('#sretry')) return AmphoraStore.load();
   if (e.target.closest('#sgift')) {
-    const g = $('sgift'); if (g.disabled) return; g.disabled = true; g.textContent = 'Loading advert…';
-    let ok = false; try { ok = await AmphoraAdverts.rewarded('dailyGift'); } catch (e2) {}
-    shopMsg = ok && SV() && PR.takeAdGift(SV()) ? '+' + PR.AD_GIFT + ' laurels added.' : 'The advert did not finish, so no laurels were added.';
-    if (ok) { try { AmphoraSave.persist(); } catch (e2) {} snd('laurel'); }
+    const g = $('sgift'); if (g.disabled || shopBusy) return; shopBusy = 'gift'; shopMsg = ''; reStables();
+    let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyGift', () => !$('stables').hidden); } catch (e2) {}
+    shopBusy = false;
+    const ok = r === 'rewarded' && SV() && PR.takeAdGift(SV());
+    shopMsg = ok ? '+' + PR.AD_GIFT + ' laurels added.' : r === 'notFinished' ? 'The advert did not finish, so no laurels were added.' : r === 'failed' ? 'No advert could be loaded just now. Try again with an internet connection.' : '';
+    if (ok) { try { AmphoraSave.persist(); } catch (e2) {} snd('laurel'); info(); }
     return reStables();
   }
   const b = e.target.closest('.stall'); if (!b) return;
@@ -1345,7 +1375,7 @@ const adItems = () => {
   const A = AmphoraAdverts, st = A.consentStatus();
   let h = '<li class="adi"><div class="lab">Adverts</div><span class="note">Adverts are never personalised, and the game never asks to track you.</span></li>';
   if (A.privacyChoicesNeeded()) h += '<li class="adi"><button type="button" class="alt mini" id="sadpriv">Privacy choices</button><span class="note" id="sadst">'
-    + (st === 'accepted' ? 'Adverts are on. Unity may use some information from this device to show and count adverts.' : st === 'declined' ? 'Adverts are off. Everything else works; advert rewards are not available.' : 'Not answered yet, so adverts are off.') + '</span></li>';
+    + (st === 'accepted' ? 'Adverts are on. Unity may use some information from this device to show and count adverts.' : st === 'declined' ? 'Adverts are off. Everything else works; advert rewards are not available.' : 'Not answered yet. You will be asked the first time you choose to watch an advert.') + '</span></li>';
   if (A.testSuiteAvailable()) h += '<li class="adi"><button type="button" class="alt mini" id="sadtest">Advert test suite</button><span class="note">Test version only: checks the advert setup.</span></li>';
   return h;
 };
@@ -1381,9 +1411,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidd
 const untilMidnight = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), sec = Math.max(60, (m - n) / 1000), h = Math.floor(sec / 3600), mi = Math.ceil(sec % 3600 / 60);
   return h ? h + ' h ' + (mi === 60 ? 59 : mi) + ' min' : mi + ' min'; };
 const dlUI = () => {
-  const s = SV(), ads = AmphoraAdverts.available(), more = !!s && PR.canAddDailyTry(s), off = AmphoraAdverts.blockedByChoice();
+  const s = SV(), ads = AmphoraAdverts.canOffer(), more = !!s && PR.canAddDailyTry(s), off = AmphoraAdverts.blockedByChoice();
   $('dlad').hidden = !(ads && more);
-  $('dln').textContent = ads ? (more ? '' : 'You have used today\'s extra flights.') : NATIVE ? (!more ? 'You have used today\'s extra flights.' : off ? 'Adverts are off, so there is no extra flight from an advert. You can turn adverts on in Settings, under Privacy choices.' : 'No advert is ready just now. Try again in a moment, with an internet connection.') : 'In the App Store version, an advert will earn one more Daily Flight.';
+  $('dln').textContent = !NATIVE ? 'In the App Store version, an advert will earn one more Daily Flight.' : !more ? 'You have used today\'s extra flights.' : off ? 'Adverts are off, so there is no extra flight from an advert. You can turn adverts on in Settings, under Privacy choices.' : '';
 };
 const dailyLimit = () => {
   $('dlt').textContent = 'A new course opens in ' + untilMidnight();
@@ -1394,35 +1424,36 @@ const dailyLimit = () => {
 $('dlfree').addEventListener('click', () => start('free'));
 $('dlback').addEventListener('click', () => { $('dlim').hidden = true; (!$('panel').hidden ? $('daily') : $('play')).focus({ preventScroll: true }); });
 $('dlad').addEventListener('click', async () => {
-  const b = $('dlad'); b.disabled = true; b.textContent = 'Loading advert…';
-  let ok = false; try { ok = await AmphoraAdverts.rewarded('dailyExtra'); } catch (e) {}
+  const b = $('dlad'); if (b.disabled) return; b.disabled = true; b.textContent = 'Loading advert…'; $('dln').textContent = '';
+  let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyExtra', () => !$('dlim').hidden); } catch (e) {}
   b.disabled = false; b.textContent = 'Watch an advert for one more';
-  if (ok && SV() && PR.addDailyTry(SV())) { try { AmphoraSave.persist(); } catch (e) {} start('daily'); }
-  else $('dln').textContent = 'The advert did not finish, so no flight was added.';
+  if (r === 'rewarded' && SV() && PR.addDailyTry(SV())) { try { AmphoraSave.persist(); } catch (e) {} start('daily'); return; }
+  if ($('dlim').hidden) return;
+  dlUI();
+  if (r === 'notFinished') $('dln').textContent = 'The advert did not finish, so no flight was added.';
+  else if (r === 'failed') $('dln').textContent = 'No advert could be loaded just now. Try again in a moment, with an internet connection.';
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlim').hidden) $('dlback').click(); });
 // ---- UK/EU advert consent (App Store build). Unity's SDK is not started until the player accepts (js/services.js).
 // Accept and Decline are the same size and style; closing with × or Escape gives no answer and keeps adverts off.
-let adcBack = null, adcT = 0;
-const adcShow = again => {
+let adcBack = null, adcDone = null;
+// Opens the privacy screen; resolves 'accepted', 'declined' or 'dismissed'. again: from Privacy choices.
+const adcAsk = again => new Promise(res => {
+  if (adcDone) adcDone('dismissed');
+  adcDone = res;
   const st = AmphoraAdverts.consentStatus();
   $('adcnow').hidden = !again || st === 'unanswered';
   $('adcnow').textContent = st === 'accepted' ? 'Your choice now: adverts on.' : st === 'declined' ? 'Your choice now: adverts off.' : '';
   if ($('adc').hidden) adcBack = document.activeElement;
   $('adc').hidden = false; $('adc').querySelector('.card').scrollTop = 0; $('adc').querySelector('.card').focus({ preventScroll: true });
-};
-AmphoraAdverts.onConsentNeeded = again => {
-  clearTimeout(adcT);
-  if (again) return adcShow(true);   // Settings, Privacy choices
-  adcT = setTimeout(() => { if (mode !== 'play' && !paused) adcShow(false); }, mode === 'over' ? 900 : 300);   // never over a flight: asked at the next game over instead
-};
-const adcClose = async v => {
+});
+AmphoraAdverts.onConsentNeeded = again => adcAsk(!!again);   // only ever from a tap: an advert button or Privacy choices
+const adcClose = v => {
   if ($('adc').hidden) return;
   $('adc').hidden = true; snd('tap');
-  const b = adcBack; adcBack = null;
-  if (b && b.isConnected && b.focus) b.focus({ preventScroll: true });
-  if (v === 'dismissed' && AmphoraAdverts.consentStatus() !== 'unanswered') return;   // closed Privacy choices: the saved choice stands
-  try { await AmphoraAdverts.choose(v); } catch (e) {}
+  const b = adcBack, done = adcDone; adcBack = null; adcDone = null;
+  if (b && b.isConnected && b.focus && !b.closest('[hidden]')) b.focus({ preventScroll: true });
+  if (done) done(v);
 };
 $('adcyes').addEventListener('click', () => adcClose('accepted'));
 $('adcno').addEventListener('click', () => adcClose('declined'));
@@ -1438,7 +1469,7 @@ addEventListener('keydown', e => {   // capture: while the screen is open, keys 
 }, true);
 // Whenever adverts start, stop, load or the choice changes: refresh every advert button on screen.
 AmphoraAdverts.onChange = () => {
-  if (mode === 'over' && !$('dbl').disabled) dblUI();
+  if (mode === 'over') dblUI();
   reStables(); adSettingsUI();
   if (!$('dlim').hidden && !$('dlad').disabled) dlUI();
 };

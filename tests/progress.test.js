@@ -246,6 +246,21 @@ test('a damaged advert choice is treated as no answer, never as Accept', () => {
   assert.equal(P.repair({ adConsent: 'accepted' }).adConsent.v, '');
   assert.equal(P.repair({}).adConsent.v, '');
 });
+test('Double Laurels: a flight can be doubled once, by its own id, with spendable laurels only', () => {
+  const s = P.newSave(); s.laurels.balance = 12;
+  assert.ok(P.doubleFlight(s, 'f1', 12)); assert.equal(s.laurels.balance, 24); assert.equal(s.laurels.lifetime, 0);
+  assert.ok(!P.doubleFlight(s, 'f1', 12)); assert.equal(s.laurels.balance, 24);
+  assert.ok(P.flightDoubled(s, 'f1')); assert.ok(!P.flightDoubled(s, 'f2'));
+  assert.ok(P.doubleFlight(s, 'f2', 5)); assert.equal(s.laurels.balance, 29);
+  assert.ok(!P.doubleFlight(s, '', 5)); assert.ok(!P.doubleFlight(s, 'f3', 0)); assert.ok(!P.doubleFlight(s, 'f3', -4)); assert.ok(!P.doubleFlight(s, 'f3', 1e6));
+});
+test('Double Laurels: the record survives a reload, stays short, and a damaged one is cleaned', () => {
+  const s = P.newSave(); for (let i = 0; i < 60; i++) P.doubleFlight(s, 'f' + i, 1);
+  assert.equal(s.doubled.length, 40); assert.ok(P.flightDoubled(s, 'f59'));
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.ok(P.flightDoubled(r, 'f59')); assert.ok(!P.doubleFlight(r, 'f59', 1));
+  assert.deepEqual(P.repair({ doubled: [3, null, 'ok', ''] }).doubled, ['ok']);
+  assert.equal(P.repair({ adsStartedAt: 'x' }).adsStartedAt, 0); assert.equal(P.repair({ adsStartedAt: 5 }).adsStartedAt, 5);
+});
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -29,7 +29,11 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
    - £2.49 for 900;
    - £4.99 for 2,000, marked "best value";
    - £9.99 for 4,500.
-2. **Rewarded advert on the game-over screen:** "Watch an advert to double this flight's laurels".
+2. **Rewarded advert on the game-over screen (Double Laurels).** The results show "Laurels collected this
+   flight: 12" (already credited) and, with at least one laurel, "Watch ad to double" with "12 → 24 laurels"
+   under it. Play Again stays the main action. The first tap on any advert button is what starts adverts at all
+   (and asks for UK/EU consent first); interstitials begin only on later flights. The bonus is paid once, to
+   that flight, when Unity confirms the reward ("24 laurels earned").
 3. **Optional daily rewarded advert** for +25 laurels.
 4. **Rewarded advert for one more Daily Flight.** The Daily Flight allows 3 attempts a day (live now). When they're used up, an advert adds one more, at most two a day. `AmphoraAdverts` in `js/services.js` is the hook; on the web it never grants anything.
 5. **Earned colours are never for sale:** Obsidian, Celestial, Immortal and Aether.

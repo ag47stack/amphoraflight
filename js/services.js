@@ -83,10 +83,14 @@
   // personalised adverts) is always sent as false, so Unity Ads serves contextual adverts; "do not sell or share"
   // is set for everyone, and Apple's tracking prompt is never shown.
   //
-  // UK, EU, EEA and Switzerland: the LevelPlay SDK is not started, and no advert is requested, until the player
-  // accepts on the game's privacy screen (consent to Unity using device data to deliver and measure adverts).
-  // Declined, dismissed or failed: the SDK stays off and the advert buttons are hidden; the game plays as normal.
-  // Laurels are given only when LevelPlay reports the reward.
+  // Nothing is started or requested until the player first taps an advert button (Double Laurels, the daily
+  // gift or an extra Daily Flight): watchRewarded() then starts LevelPlay, loads a rewarded advert and shows it.
+  // That tap is remembered (save.adsStartedAt); from then on LevelPlay starts at launch, adverts are preloaded and
+  // the usual full-screen schedule applies on later flights.
+  // UK, EU, EEA and Switzerland: on that first tap the game's privacy screen asks first (consent to Unity using
+  // device data to deliver and measure adverts). Declined or closed: nothing starts and the player keeps what
+  // they had. A declined choice is remembered; Settings (and the game-over screen) offer Privacy choices.
+  // Laurels are given only when LevelPlay reports the reward, after the advert has opened.
   const CONSENT_REV = 1;   // bump when the privacy screen's wording changes, so the question is asked again
   const GDPR_REGIONS = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH GI'.split(' ');
   // Where consent is needed, judged on the device (no network, no location): a European time zone, or a UK/EU
@@ -100,9 +104,8 @@
     } catch (e) { return true; }
   };
   const Adverts = {
-    ready: false, rewardedLoaded: false, interLoaded: false, lastInterAt: 0, starting: null,
-    dismissed: false,          // the privacy screen was closed without an answer this session (asked again next launch)
-    onConsentNeeded: null,     // set by the game: shows the privacy screen
+    ready: false, rewardedLoaded: false, interLoaded: false, lastInterAt: 0, starting: null, loadingR: null, showing: false,
+    onConsentNeeded: null,     // set by the game: shows the privacy screen; resolves 'accepted', 'declined' or 'dismissed'
     onChange: null,            // set by the game: refresh advert buttons after a choice
     plugin() { return isNative() && root.Capacitor.Plugins && root.Capacitor.Plugins.LevelPlayAds; },
     cfg() { return (root.AMPHORA_CONFIG && root.AMPHORA_CONFIG.ads) || null; },
@@ -116,29 +119,53 @@
       return c.v;
     },
     allowed() { const st = this.consentStatus(); return st === 'notRequired' || st === 'accepted'; },
-    // Adverts are off because of the player's privacy choice (or no answer yet), not because none is ready.
-    blockedByChoice() { return !!this.plugin() && this.consentRequired() && !this.allowed(); },
-    init() { return this.starting || (this.starting = this.begin().finally(() => { this.starting = null; })); },
-    async begin() {
-      if (!this.plugin() || !this.cfg()) return;
-      const st = this.consentStatus();
-      if (st === 'unanswered') { if (!this.dismissed && this.onConsentNeeded) this.onConsentNeeded(); return; }
-      if (st === 'declined') return;
-      await this.start();
-    },
-    // Records the player's answer on the privacy screen: 'accepted', 'declined', or 'dismissed' (no answer).
+    // Adverts are off because the player declined on the privacy screen (not because none is ready).
+    blockedByChoice() { return !!this.plugin() && this.consentStatus() === 'declined'; },
+    // An advert button can be offered: App Store build, and not declined. LevelPlay need not have started yet.
+    canOffer() { return !!this.plugin() && !!this.cfg() && this.consentStatus() !== 'declined'; },
+    // The player has tapped an advert button at least once (ever): until then nothing is started or requested.
+    started() { const s = this.save(); return !!(s && s.adsStartedAt); },
+    async markStarted() { const s = this.save(); if (!s || s.adsStartedAt) return; s.adsStartedAt = Date.now(); try { await root.AmphoraSave.persistNow(); } catch (e) {} },
+    // At launch and after a game over: starts LevelPlay only for a player who already chose to watch an advert.
+    init() { if (!this.plugin() || !this.cfg() || !this.started() || !this.allowed()) return Promise.resolve(); return this.starting || (this.starting = this.start().finally(() => { this.starting = null; })); },
+    // Records an answer from the privacy screen: 'accepted' or 'declined' ('dismissed' records nothing).
     async choose(v) {
-      if (v === 'dismissed') { this.dismissed = true; this.notify(); return; }
+      if (v !== 'accepted' && v !== 'declined') return;
       const s = this.save(); if (!s) return;
       s.adConsent = { v, at: Date.now(), rev: CONSENT_REV };
       try { await root.AmphoraSave.persistNow(); } catch (e) {}
       if (v === 'accepted') await this.init(); else await this.withdraw();
       this.notify();
     },
+    // The player tapped an advert button. Asks for consent if needed, starts LevelPlay, loads and shows a rewarded
+    // advert. stillWanted() is checked just before showing (e.g. the player has already started the next flight).
+    // Resolves: 'rewarded' (LevelPlay reported the reward), 'notFinished', 'failed' (offline, no advert, could not
+    // start), 'declined', 'dismissed', 'cancelled' or 'unavailable'.
+    async watchRewarded(placement, stillWanted = () => true) {
+      if (!this.plugin() || !this.cfg()) return 'unavailable';
+      if (this.showing) return 'cancelled';
+      let st = this.consentStatus();
+      if (st === 'declined') return 'declined';
+      if (st === 'unanswered') {
+        let v = 'dismissed'; try { v = this.onConsentNeeded ? await this.onConsentNeeded(false) : 'dismissed'; } catch (e) {}
+        if (v !== 'accepted' && v !== 'declined') { this.notify(); return 'dismissed'; }
+        await this.choose(v); if (v === 'declined') return 'declined';
+      }
+      await this.markStarted();
+      await this.init();
+      if (!this.ready) return 'failed';
+      if (!this.rewardedLoaded) {
+        const wait = Math.max(1000, +this.cfg().loadWaitMs || 12000);
+        await Promise.race([this.loadRewarded(), new Promise(r => setTimeout(r, wait))]);
+      }
+      if (!this.rewardedLoaded || !this.allowed()) return 'failed';
+      if (!stillWanted()) return 'cancelled';
+      return (await this.rewarded(placement)) ? 'rewarded' : 'notFinished';
+    },
     // Consent withdrawn: no more advert requests or adverts this session; the SDK is not started on the next launch.
     // (LevelPlay has no way to stop an SDK that has already started; it stays idle until the app is closed.)
     async withdraw() {
-      this.rewardedLoaded = false; this.interLoaded = false;
+      this.rewardedLoaded = false; this.interLoaded = false; this.withdrawn = true;
       const A = this.plugin();
       if (A && this.ready) { try { await A.persistConsent({ granted: false, keys: { IABTCF_gdprApplies: 1, IABTCF_PurposeConsents: '0000000000' }, networkConsents: { UnityAds: false, IronSource: false }, consentedServiceIds: [] }); } catch (e) {} }
     },
@@ -156,38 +183,53 @@
     },
     async start() {
       const A = this.plugin(), c = this.cfg(); if (!A || !c || !this.allowed()) return;
-      if (this.ready) { try { await this.applyPrivacy(); } catch (e) { return; } this.loadRewarded(); this.loadInterstitial(); this.notify(); return; }   // accepted again after withdrawing
+      if (this.ready) {
+        if (this.withdrawn) { try { await this.applyPrivacy(); } catch (e) { return; } this.withdrawn = false; }   // accepted again after withdrawing
+        this.loadRewarded(); if (!this.interLoaded) this.loadInterstitial(); this.notify(); return;
+      }
       try { await this.applyPrivacy(); await A.initialize({ appKey: c.appKey, isTesting: !!c.testing }); }
       catch (e) { return; }                                     // offline or failed: no adverts; tried again when online
       this.ready = true; this.loadRewarded(); this.loadInterstitial(); this.notify();
     },
-    async loadRewarded() { const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return; try { await A.loadRewarded({ adUnitId: this.cfg().units.rewarded }); this.rewardedLoaded = this.allowed(); } catch (e) { this.rewardedLoaded = false; } this.notify(); },
+    loadRewarded() {
+      const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return Promise.resolve();
+      if (this.rewardedLoaded) return Promise.resolve();
+      return this.loadingR || (this.loadingR = (async () => {
+        try { await A.loadRewarded({ adUnitId: this.cfg().units.rewarded }); this.rewardedLoaded = this.allowed(); } catch (e) { this.rewardedLoaded = false; }
+        this.loadingR = null; this.notify();
+      })());
+    },
     async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return; try { await A.loadInterstitial({ adUnitId: this.cfg().units.interstitial }); this.interLoaded = this.allowed(); } catch (e) { this.interLoaded = false; } },
     available() { return this.ready && this.rewardedLoaded && this.allowed(); },
     // Resolves true only when LevelPlay reported the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'.
     // The game decides what the reward is; LevelPlay's reward name and amount are ignored.
     async rewarded(placement) {
-      const A = this.plugin(); if (!this.available()) return false;
-      this.rewardedLoaded = false;
+      const A = this.plugin(); if (!this.available() || this.showing) return false;
+      this.rewardedLoaded = false; this.showing = true;
       const late = Math.max(0, +this.cfg().lateRewardMs || 0);
-      const handles = []; let earned = false, closed = false, finish, lateTimer = null;
-      const done = new Promise(r => { finish = r; });
+      // Only a reward reported after this advert was asked to show counts (never one left over from an earlier
+      // advert), it counts once however often it is reported, and nothing counts after this call has finished.
+      const handles = []; let earned = false, closed = false, live = false, over = false, finish, lateTimer = null;
+      const done = new Promise(r => { finish = () => { over = true; r(); }; });
       try {
-        handles.push(await A.addListener('onRewardedAdRewarded', () => { earned = true; if (closed) finish(); }));
-        handles.push(await A.addListener('onRewardedAdClosed', () => { closed = true; if (earned) finish(); else lateTimer = setTimeout(finish, late); }));
-        handles.push(await A.addListener('onRewardedAdDisplayFailed', () => finish()));
+        handles.push(await A.addListener('onRewardedAdRewarded', () => { if (!live || over) return; earned = true; if (closed) finish(); }));
+        handles.push(await A.addListener('onRewardedAdClosed', () => { if (!live || over || closed) return; closed = true; if (earned) finish(); else lateTimer = setTimeout(finish, late); }));
+        handles.push(await A.addListener('onRewardedAdDisplayFailed', () => { if (live) finish(); }));
+        live = true;
         A.showRewarded().catch(() => finish());
         await done;
       } catch (e) {}
       if (lateTimer) clearTimeout(lateTimer);
       handles.forEach(h => { try { h.remove(); } catch (e) {} });
+      this.showing = false;
       this.loadRewarded();
       return earned;
     },
     // A gentle full-screen advert between flights. calm: no new record, artefact or unlock this flight.
-    async maybeInterstitial({ flights, gameOvers, calm, removeAds }) {
+    // skip: a rewarded advert was offered and tapped on this game over (never two adverts in a row).
+    async maybeInterstitial({ flights, gameOvers, calm, removeAds, skip }) {
       const A = this.plugin(), r = this.cfg() && this.cfg().interstitial;
-      if (!A || !r || !this.ready || !this.interLoaded || !this.allowed() || removeAds || !calm) return false;
+      if (!A || !r || !this.started() || !this.ready || !this.interLoaded || !this.allowed() || removeAds || !calm || skip || this.showing) return false;
       if (flights <= r.firstAfterFlights || gameOvers % r.everyGameOvers !== 0) return false;   // none in the first 5 flights
       if (Date.now() - this.lastInterAt < r.minGapSec * 1000) return false;
       this.interLoaded = false; this.lastInterAt = Date.now();
@@ -204,14 +246,18 @@
     },
     // Settings: "Privacy choices" where consent is needed.
     privacyChoicesNeeded() { return !!this.plugin() && this.consentRequired(); },
-    async showPrivacyChoices() { if (this.onConsentNeeded) this.onConsentNeeded(true); },
+    async showPrivacyChoices() {
+      if (!this.onConsentNeeded) return;
+      let v = 'dismissed'; try { v = await this.onConsentNeeded(true); } catch (e) {}
+      if (v === 'accepted' || v === 'declined') await this.choose(v); else this.notify();
+    },
     // Test builds only (config testing: true): LevelPlay's integration test suite, from Settings.
     testSuiteAvailable() { const c = this.cfg(); return !!(this.plugin() && c && c.testing && this.ready && this.allowed()); },
     async showTestSuite() { const A = this.plugin(); if (!A || !this.testSuiteAvailable()) return; try { await A.launchTestSuite(); } catch (e) {} },
   };
   Adverts.CONSENT_REV = CONSENT_REV;
   root.addEventListener && root.addEventListener('online', () => {
-    if (!Adverts.plugin() || !Adverts.allowed()) return;
+    if (!Adverts.plugin() || !Adverts.started() || !Adverts.allowed()) return;
     if (!Adverts.ready) Adverts.init(); else { if (!Adverts.rewardedLoaded) Adverts.loadRewarded(); if (!Adverts.interLoaded) Adverts.loadInterstitial(); }
   });
 

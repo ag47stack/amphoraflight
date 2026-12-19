@@ -19,8 +19,9 @@
       },
       // Non-personalised adverts only, everywhere: no consent for personalisation is asked for or assumed,
       // "do not sell or share" is set for every player, and the Apple tracking prompt is never shown.
-      // In the UK, EU, EEA and Switzerland the player is asked first (the privacy screen in index.html): the
-      // SDK is started only after Accept. Decline, no answer or a failed check keeps it off (js/services.js).
+      // Nothing starts until the player first taps an advert button (Double Laurels on the game-over screen, the
+      // daily gift or an extra Daily Flight). In the UK, EU, EEA and Switzerland that tap opens the privacy screen
+      // first, and the SDK starts only after Accept. Decline or no answer keeps it off (js/services.js).
       personalised: false,
       // COPPA: matches the LevelPlay dashboard, where the app is set to "Not child-directed" (the game is
       // rated 9+ and is not in the Kids category). Change both together if that ever changes.
@@ -30,6 +31,8 @@
       interstitial: { firstAfterFlights: 5, everyGameOvers: 3, minGapSec: 180 },
       // A reward that arrives just after the advert closes still counts, if it comes within this time.
       lateRewardMs: 1500,
+      // How long a tap on an advert button waits for an advert to load before saying none is available.
+      loadWaitMs: 12000,
     },
 
     // In-app purchases (StoreKit). Create products with exactly these IDs in App Store Connect.

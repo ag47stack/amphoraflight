@@ -25,6 +25,8 @@
     adGift: { key: 0 },            // the day the daily advert gift (+25 laurels) was last taken
     // UK/EU advert consent (App Store build): '' not answered yet, 'accepted' or 'declined'. rev: the wording it answered.
     adConsent: { v: '', at: 0, rev: 0 },
+    adsStartedAt: 0,   // when the player first tapped an advert button (App Store build); 0: adverts never started
+    doubled: [],       // ids of the last flights whose laurels were doubled by an advert (each flight once only)
     stats: {
       flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
       milestones: [0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
@@ -60,6 +62,8 @@
     }
     if (raw.adGift && typeof raw.adGift === 'object') s.adGift = { key: num(raw.adGift.key, 0) };
     if (raw.adConsent && typeof raw.adConsent === 'object') s.adConsent = { v: raw.adConsent.v === 'accepted' || raw.adConsent.v === 'declined' ? raw.adConsent.v : '', at: num(raw.adConsent.at, 0), rev: num(raw.adConsent.rev, 0) };
+    s.adsStartedAt = num(raw.adsStartedAt, 0);
+    if (Array.isArray(raw.doubled)) s.doubled = raw.doubled.filter(x => typeof x === 'string' && x).slice(-DOUBLED_KEEP);
     if (raw.stats) for (const k of Object.keys(s.stats)) {
       if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
       else s.stats[k] = num(raw.stats[k], s.stats[k]);
@@ -210,6 +214,16 @@
 
   // Laurels from a purchase or a rewarded advert (App Store build): spendable only. They never count as
   // laurels gathered, so they can't unlock the laurel awards or raise a rank.
+  // Double Laurels: the laurels from one flight again, once per flight, only after the advert's reward was reported.
+  // flightId: the id given to the flight when it started. Spendable only (like advert gifts: not counted as gathered).
+  const DOUBLED_KEEP = 40;
+  const flightDoubled = (s, flightId) => Array.isArray(s.doubled) && s.doubled.includes(String(flightId));
+  const doubleFlight = (s, flightId, n) => {
+    const id = String(flightId || ''); n = Math.floor(n);
+    if (!id || !(n > 0) || n > 10000 || flightDoubled(s, id)) return false;
+    if (!Array.isArray(s.doubled)) s.doubled = [];
+    s.doubled.push(id); s.doubled = s.doubled.slice(-DOUBLED_KEEP); s.laurels.balance += n; return true;
+  };
   const grantLaurels = (s, n) => { n = Math.floor(n); if (!(n > 0)) return false; s.laurels.balance += n; return true; };
 
   // Apply a StoreKit transaction to the save. catalog: productId -> { laurels } or { removeAds: true }.
@@ -312,7 +326,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

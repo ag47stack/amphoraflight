@@ -36,7 +36,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 |---|---|---|
 | Final prices for the four laurel packs and Remove Adverts | Open (test prices: £0.99 / £2.49 / £4.99 / £9.99 / £2.99) | Section 2, `js/config.js`, `AmphoraFlight.storekit` |
 | App Review contact email | Open | Section 5 |
-| Live adverts (LevelPlay): payout checks (BVI, USD wire, SMS to +1 284), COPPA set to Not child-directed (done, matches the app), UK/EU consent set-up confirmed by Unity, `testing: false` | Open (test mode until then) | Section 3 |
+| Live adverts (LevelPlay): payout checks (BVI, USD wire, SMS to +1 284); COPPA Not child-directed (done, matches the app); Unity to confirm: (1) consent false plus the game's own screen is acceptable in the UK/EU, or a certified consent provider (TCF) is required, (2) consent false gives contextual adverts on every network in the waterfall, (3) the per-network consent setting is still supported, (4) whether the SDK can be stopped after a mid-session withdrawal; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | Open | Section 9, `audio/README.md` |
 | App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
@@ -116,41 +116,57 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
   every player, and never shows Apple's tracking prompt.
 - **COPPA:** not child-directed (`childDirected: false`), matching the dashboard's "Not child-directed" choice.
   Change both together if that ever changes.
-- **UK/EU consent (the privacy screen).** In the UK, EU, EEA, Switzerland and Gibraltar, the player is asked
-  before the advert SDK starts. The region is judged on the phone: a Europe time zone (or Iceland, the Canaries,
-  Madeira, the Azores or the Faroes), or one of those regions in the phone's languages. If that check fails, the
-  player is asked anyway. The screen is titled "Adverts and your privacy" and has **Accept** and **Decline**
-  buttons, the same size and style. It explains that Unity uses device information to show, count and check
-  adverts, and that adverts stay non-personalised.
-  - It appears on the title screen at launch (returning players), or a moment after the first game over (new
-    players). It never opens over a flight; if a flight is under way, it waits for the next game over.
+- **Nothing starts before the first advert tap.** The advert SDK is not started, and nothing is requested or
+  shown (no interstitials either), until the player first taps an advert button: usually "Watch ad to double" on
+  the game-over screen (also the Stables gift or an extra Daily Flight). That tap is remembered in the save
+  (`adsStartedAt`). From then on LevelPlay starts at launch, adverts are preloaded, and the usual interstitial
+  schedule applies on later flights (never straight after a rewarded advert on the same game over).
+- **Game-over laurels and Double Laurels.** The results show "Laurels collected this flight: 12", already
+  credited. With at least one laurel there is a secondary "Watch ad to double" button with "12 → 24 laurels"
+  under it, shown even before LevelPlay has started; at zero laurels only the count is shown. Play Again (the
+  filled button for the run just flown) stays the main action, and the player can restart at once.
+  - The bonus is credited only when LevelPlay reports the reward, after the advert has opened. It is tied to that
+    flight's id, recorded in the save (`doubled`), so a late or duplicate callback can never pay twice or pay a
+    different flight. A reward reported before the advert opened, or more than 1.5 s after it closed, is ignored.
+  - On success: "+12" and the result reads "24 laurels earned". Closed early, offline, no advert or a failed show:
+    the player keeps the original 12, a line says so, and the button can be tried again.
+  - If the player starts the next flight while the advert is still loading, it is not shown.
+- **UK/EU consent (the privacy screen).** In the UK, EU, EEA, Switzerland and Gibraltar, the first advert tap
+  opens the privacy screen before anything starts. The region is judged on the phone: a Europe time zone (or
+  Iceland, the Canaries, Madeira, the Azores or the Faroes), or one of those regions in the phone's languages.
+  If that check fails, the player is asked anyway. The screen is titled "Adverts and your privacy" and has
+  **Accept** and **Decline** buttons, the same size and style. It explains that Unity uses device information to
+  show, count and check adverts, and that adverts stay non-personalised.
+  - Accept: the choice is saved and the advert for that flight loads and shows. Later taps go straight to the ad.
+  - Decline: saved; back to the results with the original laurels. The button is replaced by "Adverts are off."
+    and a Privacy choices link.
+  - × or Escape: nothing saved; back to the results; the next tap asks again.
   - The answer is saved in the save file (`adConsent`: answer, time, wording version `CONSENT_REV`). It is kept
     when progress is reset. If the wording ever changes, raise `CONSENT_REV` in `js/services.js` and everyone is
     asked again.
-  - **Settings, then Privacy choices** reopens the screen, showing the current choice. The button appears only
-    where consent applies.
-  - Closing the screen with × or Escape is "no answer": adverts stay off, and the player is asked again at the next
-    launch, not again in the same session.
+  - **Privacy choices** (Settings, and the game-over screen once answered) reopens the screen, showing the current
+    choice. It appears only where consent applies. Declining there stops all further advert requests at once.
   - On Accept, the game also writes IAB consent keys for purposes 1, 2 and 7 (store and access, basic adverts,
     measure adverts), never 3 or 4 (personalised adverts). These keys are written by the game itself, not by a
     certified consent provider, and Unity Ads doesn't read them (it takes LevelPlay's flag, which stays false).
 
 | Case | When the advert SDK starts | Advert buttons |
 |---|---|---|
-| Outside the UK/EU | after the first flight (returning players: at launch) | all, as before |
-| UK/EU, not answered yet, or closed with × | never | none. The Stables gift and the extra-Daily-Flight screen say adverts are off and point to Privacy choices |
-| UK/EU, Accept | straight away, then at every launch | all, with the same rules as before (double laurels, extra Daily Flight, daily gift, interstitials) |
-| UK/EU, Decline | never | none, with the same "adverts are off" notes. Laurel packs and Remove Adverts stay on sale |
-| Accept, then Decline in Settings | already started; the withdrawal is passed to LevelPlay and no more adverts are requested or shown | none from that moment |
-| Decline, then Accept in Settings | straight away | all |
-| Accepted, but offline at launch | it fails quietly and tries again when the phone is back online (or at the next game over) | none until then ("no advert ready yet") |
+| Any player, before their first advert tap | never | Double Laurels (with ≥ 1 laurel), the gift and the extra Daily Flight are offered; no interstitials |
+| Outside the UK/EU, first tap | on that tap, then at every launch | all; interstitials on later flights |
+| UK/EU, first tap, Accept | on Accept, then at every launch | all; interstitials on later flights |
+| UK/EU, first tap, × or Escape | never | still offered; the next tap asks again |
+| UK/EU, Decline (now or saved) | never | none: "Adverts are off." with Privacy choices; laurel packs and Remove Adverts stay on sale |
+| Accept, then Decline in Privacy choices | already started; the withdrawal is passed to LevelPlay and no more adverts are requested or shown | none from that moment |
+| Decline, then Accept in Privacy choices | at the next advert tap | all |
+| Started, but offline | fails quietly; tried again when back online, at a game over or on the next tap | offered; a tap says no advert could be loaded and nothing is lost |
 
 - **Rewards:** laurels only when LevelPlay reports the reward. A reward that arrives up to 1.5 s after the advert
   closes still counts; an advert closed early, or one that fails to show, gives nothing.
 - **Test mode** (`testing: true`): turns on LevelPlay's integration test suite, opened from Settings, then
   "Advert test suite" (test versions only).
-- **Offline:** if LevelPlay can't start, no advert is offered and the game carries on; it tries again when the
-  phone is back online.
+- **Offline:** if LevelPlay can't start, a tap says no advert could be loaded, nothing is lost and the game carries
+  on; it tries again when the phone is back online.
 
 **For test adverts on your iPhone** (dashboard steps, not yet confirmed against Unity's current pages):
 - In the LevelPlay dashboard, add your iPhone under Ads, then Setup, then **Test devices**.
@@ -182,13 +198,13 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
   - never after a new record, an artefact or an unlock;
   - none with Remove Adverts.
 
-If no advert is ready, or there is no signal, the buttons say so or stay hidden, and the game carries on.
+If no advert is ready, or there is no signal, a tap says so, nothing is lost, and the game carries on.
 
 **Tracking:**
 - Non-personalised adverts only, for every player.
 - The game never asks for App Tracking Transparency, so the IDFA is not used. `NSUserTrackingUsageDescription` is
   set only because the LevelPlay SDK refers to Apple's tracking framework; the prompt is never shown.
-- Adverts start only after the player's first flight, and in the UK/EU only after the player accepts.
+- Adverts start only when the player first taps an advert button, and in the UK/EU only after they accept.
 - The privacy screen is not Apple's tracking prompt, and accepting it does not allow tracking.
 
 **If you ever choose the Kids category:**
@@ -262,8 +278,8 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
   - Take them from the simulator or TestFlight.
 - **Review notes (draft):** "Amphora Flight is a one-tap game. Tap to fly between the columns. The laurel
   shop is in the Stables (Get laurels). Purchases use StoreKit. Adverts are Unity LevelPlay,
-  non-personalised, and start after the first flight. In the UK and EU the player is asked first (Accept or
-  Decline); Settings, then Privacy choices, changes it. No account or sign-in is needed."
+  non-personalised, and start only when the player first taps an advert button (for example 'Watch ad to
+  double' after a flight). In the UK and EU that tap asks first (Accept or Decline); Privacy choices changes it. No account or sign-in is needed."
 - **Agreements, Tax and Banking** (Business, in App Store Connect):
   - accept the Paid Apps agreement;
   - add a bank account;
@@ -313,8 +329,9 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
    - offline play, then going back online;
    - saved progress after closing the app;
    - purchases: buy, cancel, Ask to Buy, restore;
-   - test adverts: rewarded, interstitial, and the UK/EU privacy screen (set the iPhone's region to the UK:
-     Accept, Decline, × and Privacy choices);
+   - test adverts: Double Laurels (12 → 24, closed early, offline), the gift, the extra Daily Flight,
+     interstitials on later flights, and the UK/EU privacy screen on the first tap (set the iPhone's region to
+     the UK: Accept, Decline, × and Privacy choices);
    - leaderboard posting;
    - "Read the full story" and email links opening outside the app.
 

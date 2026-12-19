@@ -91,8 +91,9 @@
     resetAll() {
       // Bought laurels and purchases survive a reset: they were paid for and never expire.
       // The player's advert privacy choice survives too: resetting progress is not a privacy decision.
-      const keep = { ...this.data.settings }, bought = this.data.purchases, consent = this.data.adConsent; this.data = P.newSave(); this.data.settings = keep; this.data.tutorialDone = true;
+      const keep = { ...this.data.settings }, bought = this.data.purchases, consent = this.data.adConsent, adsAt = this.data.adsStartedAt; this.data = P.newSave(); this.data.settings = keep; this.data.tutorialDone = true;
       if (consent) this.data.adConsent = consent;
+      if (adsAt) this.data.adsStartedAt = adsAt;
       if (bought) { this.data.purchases = bought; this.data.laurels.balance = bought.bought; }
       if (!this.dev) { this.adapter.remove(BACKUP_KEY); for (const key of Object.values(LEGACY)) this.adapter.remove(key); }
       this.persist();
