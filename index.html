@@ -41,7 +41,8 @@ h1{margin:0 0 6px;font:800 34px/1.05 Cinzel,serif;color:var(--clay);letter-spaci
 #new{color:var(--gold);font:600 18px Cinzel,serif;margin-top:8px}
 button{margin-top:18px;font:800 18px Cinzel,serif;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--clay);color:#150d08;cursor:pointer;box-shadow:0 4px 0 #7a3612}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
-.card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 18px 16px}.card p{margin-top:4px}#lbform{display:flex;flex-direction:column;gap:8px;margin-top:14px}#lbform input,#lbform button{width:100%}#lbform[hidden]{display:none}#lbname,#ngname,.setl .nm{flex:1;font:16px Marcellus,Georgia,serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible,#ngname:focus-visible,.setl .nm:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 10px;font-size:13px;box-shadow:none;flex:1;white-space:nowrap}#lbmore{display:block;margin:8px auto 0;min-height:34px;font-size:13px;padding:0 16px}#lbmore[hidden]{display:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
+.card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 18px 16px}.card p{margin-top:4px}#lbform{display:flex;flex-direction:column;gap:8px;margin-top:14px}#lbform input,#lbform button{width:100%}#lbform[hidden]{display:none}#lbname,#ngname,.setl .nm{flex:1;font:16px Marcellus,Georgia,serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #c8642e88;background:#0d0805;color:var(--ink)}#lbname:focus-visible,#ngname:focus-visible,.setl .nm:focus-visible{outline:2px solid var(--ink)}#lbform button{margin:0;min-height:44px;padding:0 14px;font-size:15px}#lb{margin-top:16px;text-align:left}#lb[hidden]{display:none}.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tabs button{margin:0;min-height:36px;padding:0 10px;font-size:13px;box-shadow:none;flex:1;white-space:nowrap}#lbmore{display:block;margin:8px auto 0;min-height:34px;font-size:13px;padding:0 16px}#lbmore[hidden]{display:none}#lblist{list-style:none;margin:0;padding:0}#lblist li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid #c8642e33}#lblist li.me{color:var(--gold);font-weight:700}#lblist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ov #obl{margin:6px 0 0;color:#e8d9b0;font:14px Marcellus,Georgia,serif;letter-spacing:0;text-transform:none}.tabs.kinds{margin-bottom:6px}#kinds[hidden]{display:none}.tabs.kinds button{min-height:38px;font-size:14px}
+#lbnote{color:#c9b38a;font-size:14px;text-align:center;margin:6px 0 0}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
@@ -89,13 +90,22 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #pause{position:absolute;left:5px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px),calc(var(--sab) + 6px));width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#pause[hidden]{display:none}#pause svg{width:20px;height:20px}
 #pausep{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08b3;border-radius:14px}#pausep[hidden]{display:none}#pausep .card{background:#150d08}
 #cd{position:absolute;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 96px/1 Cinzel,serif;color:#f4e4c1;text-shadow:0 3px 0 #150d08,0 0 24px #150d08aa}#cd[hidden]{display:none}#cd.go{animation:cdpop .9s ease-out both}@keyframes cdpop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
-#mute{position:absolute;right:5px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px),calc(var(--sab) + 6px));width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}#mute svg{width:22px;height:22px}
+#mute{position:absolute;right:5px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 18px),calc(var(--sab) + 6px));width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:8px;background:#150d08;border:1px solid #c8642e;box-shadow:none;display:grid;place-items:center}#mute[hidden]{display:none}
+#gifts{position:absolute;right:51px;bottom:max(calc(var(--oy,0px) + var(--wh,100%)*.045 - 20px),calc(var(--sab) + 4px));display:flex;gap:8px;z-index:3}#gifts[hidden]{display:none}
+#gifts button{position:relative;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;background:#150d08;border:1.5px solid #e8b04a;box-shadow:none;color:#e8b04a;display:grid;place-items:center;touch-action:manipulation}
+#gifts button::before{content:'';position:absolute;inset:-4px}#gifts button svg{width:22px;height:22px}#gifts button .lk{display:none}
+#gifts i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8b04a;color:#150d08;font:700 11px/17px Cinzel,serif;font-style:normal;display:flex;align-items:center;gap:1px;justify-content:center}#gifts i[hidden]{display:none}#gifts i svg{width:8px;height:8px}
+#gifts .locked{border-color:#6b5a3a;color:#8a7650}#gifts .locked svg{display:none}#gifts .locked .lk{display:block;width:18px;height:18px}
+#gifts .empty{border-color:#6b5a3a;color:#8a7650}#gifts .empty i{background:#4a3c26;color:#c9b38a}
+#gifts .poor{border-color:#6b5a3a;color:#8a7650}#gifts .poor i{background:#3a2e1c;color:#c9a35a;border:1px solid #6b5a3a}
+#gifts .on{box-shadow:0 0 0 3px #e8b04a77}#gifts.done{opacity:.45}#gifts button:disabled{cursor:default}
+#mute svg{width:22px;height:22px}
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
 .stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.pic{display:block;max-width:none}.stall .pv .pic{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}
 .stall.solo{grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
-.stabs{display:flex;gap:6px;margin:16px auto 0;width:min(260px,100%);padding:4px;border-radius:999px;background:#24150c;border:1px solid #c8642e55}.stabs button{flex:1;margin:0;min-height:38px;padding:0;border-radius:999px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:700 14px Cinzel,serif;letter-spacing:.1em}.stabs button.on{background:var(--clay);color:#150d08}
+.stabs{display:flex;gap:6px;margin:16px auto 0;width:min(330px,100%);padding:4px;border-radius:999px;background:#24150c;border:1px solid #c8642e55}.stabs button{flex:1;margin:0;min-height:38px;padding:0;border-radius:999px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:700 14px Cinzel,serif;letter-spacing:.1em}.stabs button.on{background:var(--clay);color:#150d08}
 .stall.secret .pv{position:relative;background:radial-gradient(ellipse at 50% 60%,#b9734a,#8e4f2e)}.stall.secret .pv .pic{opacity:1;filter:none}
 .stall.secret .pv::after{content:'?';position:absolute;right:10px;top:6px;width:20px;height:20px;border-radius:50%;background:#150d08cc;border:1px solid #e8b04a99;color:var(--gold);font:700 13px/19px Cinzel,serif;text-align:center}
 .stall .st.mys{color:var(--gold);letter-spacing:.06em}
@@ -109,7 +119,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 .tog{margin:0;flex:none;width:54px;height:30px;min-height:0;padding:0;border-radius:999px;background:#3a2516;border:1px solid #c8642e88;box-shadow:none;position:relative}.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#c9b38a;transition:transform .18s}.tog[aria-checked=true]{background:#e9b545;border-color:#e9b545}.tog[aria-checked=true]::after{transform:translateX(24px);background:#150d08}.tog:active{transform:none}
 .ver{margin:22px 0 0;text-align:center;font-size:12px;color:#8f7a5c}
 #records{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#records[hidden]{display:none}
-.rhero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}.rt{background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:10px 6px;text-align:center}.rt b{display:block;font:800 26px/1.1 Cinzel,serif;color:var(--ink)}.rt span{display:block;font-size:11px;letter-spacing:.06em;color:#c9b38a;margin-top:3px}.rt.g b{color:var(--gold)}.rt.w b{font-size:15px;line-height:1.75}
+.rhero.three{grid-template-columns:1fr 1fr 1fr}.rhero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.rt{background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:10px 6px;text-align:center}.rt b{display:block;font:800 26px/1.1 Cinzel,serif;color:var(--ink)}.rt span{display:block;font-size:11px;letter-spacing:.06em;color:#c9b38a;margin-top:3px}.rt.g b{color:var(--gold)}.rt.w b{font-size:15px;line-height:1.75}
 .rchart{margin-top:10px;background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:8px 8px 4px}.rchart canvas{display:block;width:100%;height:170px;background:none;border-radius:0}.rnote{margin:6px 0 2px;text-align:center;font-size:12px;color:#c9b38a}
 .rlist{margin:6px 0 0;padding:0;list-style:none}.rlist li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid #c8642e26;font-size:14px}.rlist li b{font:700 15px Cinzel,serif;color:var(--ink);white-space:nowrap}.rlist li.dim{color:#8f7a5c}.rlist li.dim b{color:#8f7a5c}
 .rnew{margin-top:16px;display:flex;gap:12px;align-items:center;background:#2c1a0c;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.rnew .pic{width:64px;height:64px;flex:none;background:none;border-radius:0}.rnew b{display:block;font:700 12px Cinzel,serif;letter-spacing:.14em;color:var(--gold)}.rnew p{margin:2px 0 0;font-size:14px}
@@ -142,6 +152,13 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #unlock{color:var(--gold);font:600 16px Cinzel,serif;margin-top:8px;padding:8px;border:1px solid var(--gold);border-radius:8px}#unlock[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.crest,.menu,#play{animation:none}}
 #back{display:block;margin:14px auto 0;width:100%}#ov[hidden],#bd[hidden]{display:none}
+/* Gifts of the Gods (The Stables, third tab) */
+.gifts{display:flex;flex-direction:column;gap:12px;margin-top:18px}.gcard{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:14px 14px 14px 12px;border-radius:12px;background:#24150c;border:1px solid #c8642e55;text-align:left}
+.gcard .gi{width:58px;height:58px;border-radius:50%;border:2px solid #e8b04a;color:#e8b04a;display:grid;place-items:center;background:#150d08}.gcard .gi svg{width:30px;height:30px}.gcard.locked .gi{border-color:#6b5a3a;color:#8a7650}
+.gcard h3{margin:2px 0 0;font:700 16px Cinzel,serif;color:var(--ink);letter-spacing:.03em}.gcard p{margin:4px 0 0;font-size:14px;line-height:1.35;color:#e8d9b0}.gcard .gm{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.04em;margin-top:8px}
+.gcard .gc{display:inline-flex;gap:4px;vertical-align:-1px;margin-left:4px}.gcard .gc b{width:10px;height:10px;border-radius:50%;border:1.5px solid #e8b04a}.gcard .gc b.f{background:#e8b04a}
+.gcard .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gcard .gb button{margin:0;min-height:40px;padding:0 14px;font-size:13.5px;box-shadow:none}.gcard .pb{margin-top:8px}
+.gnote{margin:14px 2px 0;font-size:13.5px;line-height:1.45;color:#c9b38a}#ogift{margin:8px 0 0;font-size:13.5px;color:#e8d9b0}#ogift button{margin:4px auto 0;display:block;min-height:36px;padding:0 14px;font-size:13px;box-shadow:none}#ogift[hidden]{display:none}
 /* Fallen: one framed card. Reading order: result, laurels, then the one flight button. The panel stays clear of the
    game's top and bottom bands, where the sound button sits. */
 #panel.over{inset:4% 0 10.5% 0;padding:10px 16px}
@@ -198,6 +215,8 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
   <canvas id="game" aria-label="Amphora Flight game area"></canvas>
   <div id="hud"><div id="score" aria-live="polite">0</div><div id="pbm" hidden></div><div id="devtag" hidden>Test run</div></div>
   <button id="mute" type="button" aria-label="Sound on" hidden></button>
+  <!-- Gifts of the Gods: three small buttons in the bottom band during a flight (none in test screens) -->
+  <div id="gifts" hidden><button type="button" data-g="hermes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.6h16.8c1.5 0 2.5-.6 3-1.6H2.5z" fill="currentColor"/><path d="M4 17.2V13c0-.9.8-1.4 1.6-1.1l2.3.9 2.6 2.7 6.2.7c1.3.2 2.3.8 2.8 1.8z" fill="currentColor"/><path d="M8.2 13.2l1.6-1.9M10.6 15.4l1.4-2" stroke="#150d08" stroke-width="1.1"/><path d="M5.2 11.4C5.6 8 7.4 5.2 10.6 3.4c-.6 1.2-.9 2.3-.9 3.3 1.3-1.3 2.9-2.1 4.7-2.4-1.1 1-1.9 2.1-2.3 3.3 1-.4 2.1-.5 3.2-.4-1.7.9-3.3 1.6-4.9 2l-4.4 2.4z" fill="currentColor"/></svg><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.6" fill="currentColor"/><path d="M8.6 11V8.6a3.4 3.4 0 0 1 6.8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><i></i></button><button type="button" data-g="zeus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 2 5 13.6h5.6L9 22l9.6-12.6H13z" fill="currentColor"/></svg><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.6" fill="currentColor"/><path d="M8.6 11V8.6a3.4 3.4 0 0 1 6.8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><i></i></button><button type="button" data-g="athena"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.6" fill="currentColor"/><path d="M8.6 11V8.6a3.4 3.4 0 0 1 6.8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><i></i></button></div>
   <button id="pause" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#f4e4c1"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#f4e4c1"/></svg></button>
   <div id="pausep" hidden role="dialog" aria-labelledby="pph"><div class="card"><h1 id="pph">Paused</h1><p id="ppsub"></p><div class="btns"><button id="presume" type="button">Resume</button><button id="pend" type="button" class="alt">End flight</button></div><p class="keys" id="ppnote"></p></div></div>
   <div id="cd" hidden aria-live="assertive"></div>
@@ -258,7 +277,7 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
     <p class="sl">Now, the heavens await another.</p>
     <p class="sl">Seven trials stand between you and immortality.</p>
     <p class="sl gold">How far will you fly?</p>
-    <p class="how">Tap anywhere to beat Pegasus's wings.<br>Fly through the gaps between the columns and gather the laurels.</p>
+    <p class="how">Tap anywhere to beat Pegasus's wings.<br>Fly through the gaps between the columns and gather the laurels.<span id="howgift" hidden><br>Reach 75 and the gods begin to offer their Gifts, in The Stables.</span></p>
     <p id="stap">Tap to fly</p>
   </div>
   <div id="panel" hidden>
@@ -270,8 +289,10 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
         <p id="psub"></p>
         <div id="osc"><b id="last">0</b><span id="obest"></span></div>
         <div id="new" hidden>A New Record Worthy of Olympus</div>
+        <p id="obl" hidden></p>
         <div id="arts" hidden></div>
         <div id="unlock" hidden></div>
+        <p id="ogift" hidden><span></span><button id="ogiftb" type="button" class="alt">Refill in The Stables</button></p>
         <div id="lwon" hidden><span id="lgot"></span><button id="dbl" type="button" class="alt" hidden>Double them</button></div>
         <button id="again" type="button">Play Daily Flight</button><p id="aleft" hidden></p>
         <button id="menu" type="button" class="txt">Menu</button>
@@ -286,6 +307,7 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
           <button id="lbsend" type="submit">Add to the Pantheon</button>
         </form>
         <section id="lb" aria-label="Leaderboard">
+          <div class="tabs kinds" id="kinds"><button type="button" id="kmortal">Mortal</button><button type="button" id="kblessed" class="alt">Blessed</button></div>
           <div class="tabs"><button type="button" id="tabday">Today</button><button type="button" id="tabweek" class="alt">This week</button><button type="button" id="taball" class="alt">All time</button></div>
           <ol id="lblist"></ol>
           <p id="lbnote"></p><button type="button" id="lbmore" class="alt" hidden>Show more</button>
@@ -325,6 +347,8 @@ AmphoraSave.load().catch(() => {}).then(() => {
 // The App Store build (scripts/build.mjs) sets AMPHORA_RELEASE: no developer profile, test runs or diagnostics there.
 const RELEASE = !!window.AMPHORA_RELEASE;
 const DEVP = !RELEASE && /[?&#]dev\b/.test(location.search + location.hash);
+// Gifts of the Gods: only in the developer profile until the owner approves them (then the build sets AMPHORA_GIFTS).
+const GIFTS_ON = DEVP || !!window.AMPHORA_GIFTS;
 const NAMEKEY = DEVP ? 'amphora.devname' : 'amphora.name';   // the developer profile has its own rider's name
 if (DEVP && AmphoraSave.data) { const fresh = !localStorage.getItem('amphora.devsave.v1'); AmphoraSave.enterDev(); if (fresh) { AmphoraSave.data.introSeen = true; AmphoraSave.data.nameAsked = true; AmphoraSave.persist(); } }
 const W = 360, H = 640, BAND = 58, TOPB = 20;
@@ -464,6 +488,7 @@ const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
 let boltAt = -1e9, mode = 'ready', peg, cols, ahead, wreaths, dust, flaps = [], pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
+let gift = null, giftUsed = false, giftGrace = 0, giftSlow = 0, zbolts = [], shards = [];   // Gifts of the Gods, this flight
 let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0, finalState = 0, flightBest = 0, pbDone = false;
 const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
 // Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
@@ -477,6 +502,7 @@ const homeY = () => {
 };
 const reset = () => {
   peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; flaps = []; pops = []; trail = [];
+  gift = null; giftUsed = false; giftGrace = 0; giftSlow = 0; zbolts = []; shards = [];
   score = 0; colIdx = 0; speed = CFG.base.speed; nextIn = .6; lvl = 0; meteor = null; bolt = null; ann = null; unlockedNow = false; finalState = 0; pbDone = false;
   const k = skinChosen() ? 1 : 0;
   env = { speedMul: 1, speedTo: 1, wind: 0, windTo: 0, storm: 0, stormTo: 0, stormRate: 1 / CFG.storm.fadeSec, part: 0, partTo: 0, gold: 0, goldTo: 0, asc: 0, ascTo: 0, skin: k, skinTo: k, beamT: 0, flash: 0, nextBolt: 3, nextMeteor: Infinity };
@@ -491,9 +517,9 @@ reset();
 // ---- this flight, for the Treasury (achievements, ranks, records). Test runs (dev) never count. ----
 const PR = AmphoraProgress, SV = () => AmphoraSave.data, ACH = AMPHORA_DATA.ACHIEVEMENTS;
 let fl = null, flAch = [];
-const newRecord = () => ({ id: Date.now(), legit: !dev && !!SV(), score: 0, laurels: 0, available: 0, missed: 0, streak: 0, bestStreak: 0, pillars: 0, gates: 0, meteors: 0, lvl: 0, immortal: false, duration: 0, died: true, bestBefore: SV() ? SV().best : 0 });
+const newRecord = () => ({ id: Date.now(), legit: !dev && !!SV(), daily: GIFTS_ON && run === 'daily' && !dev, blessed: false, score: 0, laurels: 0, available: 0, missed: 0, streak: 0, bestStreak: 0, pillars: 0, gates: 0, meteors: 0, lvl: 0, immortal: false, duration: 0, died: true, bestBefore: SV() ? SV().best : 0 });
 const liveCheck = () => {
-  if (!fl || !fl.legit || mode !== 'play') return;
+  if (!fl || !fl.legit || fl.blessed || mode !== 'play') return;   // after a Gift nothing more is earned in this flight
   fl.score = score; fl.lvl = lvl;
   const got = PR.checkLive(SV(), fl);
   if (got.length) { flAch.push(...got); snd(got.some(id => (ACH.find(a => a.id === id) || {}).secret) ? 'secret' : 'achievement'); }   // the sound waits for the game-over summary
@@ -507,7 +533,7 @@ const start = (m = run, devScore) => {
   if (dev) { score = devScore; $('score').textContent = score; checkMilestones(true); if (score >= CFG.finalMeteor.planFrom && score < 299) nextIn = 2.4; } // test runs that start near 299 get room for a fair warning
   flightBest = dev ? 0 : best; pbUI();
   mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false; $('pause').hidden = false; paused = false; counting = 0;
-  flap();
+  giftUI(); flap();
 };
 // Flap trails (The Stables): Classic is the original black-figure flecks; the others live 0.4 to 0.8 s, drawn behind Pegasus.
 const trailNow = () => { const sv = SV(); return sv && sv.trails && sv.trails.owned[sv.trails.equipped] !== undefined ? sv.trails.equipped : 'classic'; };
@@ -532,7 +558,7 @@ const drawTrail = (c, f) => {
   else { c.beginPath(); c.arc(f.x, f.y, f.r * (.6 + .4 * a), 0, 7); c.fill(); }
   c.shadowBlur = 0; c.globalAlpha = 1;
 };
-const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); spawnTrail(trailNow(), peg.x - 8, peg.y - 4, flaps); };
+const flap = () => { if (carrying()) return; peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); spawnTrail(trailNow(), peg.x - 8, peg.y - 4, flaps); };
 const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden || !$('adc').hidden || !$('rw').hidden || !$('au').hidden || !$('tdetail').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'over' && performance.now() - overAt > 450) playAgain(); else if (mode === 'ready') start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
@@ -606,7 +632,7 @@ const planFinal = () => {
 };
 
 // Milestones
-const addScore = n => { score += n; $('score').textContent = score; checkMilestones(false); liveCheck(); pbUI(); };
+const addScore = n => { const was = score; score += n; $('score').textContent = score; checkMilestones(false); liveCheck(); pbUI(); if (was <= GR.lastScore && score > GR.lastScore) giftUI(); };
 const checkMilestones = instant => { while (lvl < CFG.milestones.length && score >= CFG.milestones[lvl].at) { lvl++; enter(lvl, instant); } };
 const enter = (L, instant) => {
   const m = CFG.milestones[L - 1], I = CFG.immortal;
@@ -624,7 +650,7 @@ const enter = (L, instant) => {
 };
 
 const showArts = res => {
-  const box = $('arts'), ids = [...new Set(flAch.concat(res ? res.ach : []))], out = [];
+  const box = $('arts'), ids = [...new Set(flAch.concat(res && res.ach ? res.ach : []))], out = [];
   if (ids.length) {
     out.push('<b>' + (ids.length > 1 ? 'Artefacts discovered' : 'Artefact discovered') + '</b>');
     ids.slice(0, 3).forEach(id => { const a = ACH.find(x => x.id === id); if (a) out.push('<p>' + a.artefact + ' · ' + a.name + '</p>'); });
@@ -633,6 +659,8 @@ const showArts = res => {
   if (res && res.skins && res.skins.length) { const z = AMPHORA_DATA.SKINS.filter(k => res.skins.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New Pegasus skins' : 'New Pegasus') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); snd('skin'); }
   if (res && res.trails && res.trails.length) { const z = AMPHORA_DATA.TRAILS.filter(k => res.trails.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New trails' : 'New trail') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); }
   if (res && res.rankUp) { out.push('<b>New rank: ' + AMPHORA_DATA.RANKS[res.rankUp.to].name + '</b>'); snd('rank'); }
+  if (GIFTS_ON && res && res.gifts && res.gifts.length) { const z = GIFTS.filter(g => res.gifts.includes(g.id)); out.push('<b>' + (z.length > 1 ? 'Gifts of the Gods' : 'A gift from ' + z[0].god) + '</b><p>' + z.map(g => g.name).join(', ') + '. Find ' + (z.length > 1 ? 'them' : 'it') + ' in The Stables.</p>'); }
+  if (res && res.dailyBonus) out.push('<b>+' + res.dailyBonus + ' laurels</b><p>For flying all three Daily Flights today.</p>');
   box.innerHTML = out.join(''); box.hidden = !out.length;
   fl = null;
 };
@@ -646,10 +674,11 @@ let overCalm = false, overCount = 0;
 let overRes = null;
 const dblUI = () => {
   const o = overRes, n = o ? o.n : 0;
-  $('lwon').hidden = !o; if (!o) return;
+  $('lwon').hidden = !o; if (!o) return giftOverUI();
   $('lgot').textContent = o.done ? n * 2 + ' laurels earned' : n + (n === 1 ? ' laurel' : ' laurels') + ' collected';
   $('lgot').classList.toggle('done', !!o.done);
   $('dbl').hidden = !(NATIVE && n > 0 && !o.done && AmphoraAdverts.canOffer());
+  giftOverUI();
   if (!$('rw').hidden) rwUI();
 };
 // Flight button on Fallen: exactly one. Play Daily Flight while today's attempts remain, then Fly Free.
@@ -716,41 +745,139 @@ const die = cause => {
   if (ended && fl) fl.died = false;
   if (fl) fl.bolt = !ended && performance.now() - boltAt < 1000;   // Phaethon: struck down beneath the lightning
   if (fl) fl.pillar = cause === 'pillar';   // Protesilaus: at score 0 this can only be the very first pillar
-  lastCause = cause; mode = 'over'; $('pause').hidden = true; if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
+  lastCause = cause; mode = 'over'; $('pause').hidden = true; $('gifts').hidden = true;
+  const blessed = !!(fl && fl.blessed);   // a Gift was used: a Blessed flight if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
   if (!ended) snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
   if (cause === 'meteor') { for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
   meteor = null;
   // Test runs never touch saved scores, the leaderboard or unlocks.
-  const isNew = !dev && score > best; if (isNew) { best = score; saveBest(); }
-  const db = dailyBest(), newDay = !dev && run === 'daily' && score > db; if (newDay) saveDaily(score);
+  const isNew = !dev && !blessed && score > best; if (isNew) { best = score; saveBest(); }
+  const db = dailyBest(), newDay = !dev && !blessed && run === 'daily' && score > db; if (newDay) saveDaily(score);
+  const bBefore = SV() ? SV().blessed.best : 0;
   lastNew = isNew || newDay;
   $('panel').classList.remove('board'); $('panel').classList.add('over'); $('bd').hidden = true; $('ov').hidden = false; $('rw').hidden = true;
   $('otitle').textContent = dev ? 'Test run over' : ended ? 'Flight Ended' : 'Fallen';
-  $('omode').textContent = dev ? 'Test run' : run === 'daily' ? 'Daily Flight #' + today().n : 'Free Flight';
+  $('omode').textContent = (dev ? 'Test run' : run === 'daily' ? 'Daily Flight #' + today().n : 'Free Flight') + (blessed ? ' · Blessed' : '');
   $('psub').textContent = dev ? "Test runs don't count towards scores or unlocks." : LINES.filter(l => score >= l[0]).pop()[1];
   $('last').textContent = score;
-  $('obest').textContent = dev ? '' : isNew ? '' : 'Personal best ' + best;
-  $('new').textContent = isNew ? 'A new personal best' : "Today's best Daily Flight";
-  $('new').hidden = dev || !score || !(isNew || newDay);
+  const bNew = blessed && score > bBefore;
+  $('obest').textContent = dev ? '' : blessed ? (bNew ? '' : 'Blessed best ' + bBefore) : isNew ? '' : 'Personal best ' + best;
+  $('new').textContent = blessed ? 'A new Blessed best' : isNew ? 'A new personal best' : "Today's best Daily Flight";
+  $('new').hidden = dev || !score || !(blessed ? bNew : isNew || newDay);
+  $('obl').hidden = !blessed || dev || run !== 'daily'; $('obl').textContent = 'On the Blessed board';   // Free Flight: the title line already says Blessed
   $('unlock').hidden = true;   // new Pegasus skins are listed with the artefacts below
   // record the flight: artefacts, rank and records (a test run records nothing)
   let res = null;
-  if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = PR.finishFlight(SV(), fl); try { AmphoraSave.persist(); } catch (e) {} }
+  if (fl && fl.legit) { fl.score = score; fl.lvl = lvl; fl.immortal = score >= 300; res = blessed ? PR.finishBlessed(SV(), fl) : PR.finishFlight(SV(), fl); if (res && !blessed && GIFTS_ON) res.gifts = PR.newGifts(SV()); try { AmphoraSave.persist(); } catch (e) {} }
   overRes = !dev && fl && fl.legit ? { id: String(fl.id), n: fl.laurels, busy: false, done: false, tried: false, msg: '' } : null;
-  overCalm = !lastNew && !flAch.length && !(res && ((res.ach && res.ach.length) || (res.skins && res.skins.length) || res.rankUp));
+  overCalm = !lastNew && !flAch.length && !(res && ((res.ach && res.ach.length) || (res.skins && res.skins.length) || res.rankUp || (res.gifts && res.gifts.length) || res.dailyBonus));
   if (!dev) overCount++;
   showArts(res); dblUI();
   if (NATIVE && !dev) AmphoraAdverts.init();   // only once the player has chosen to watch an advert (Double Laurels)
   // The leaderboard is in The Pantheon (home screen); a Daily Flight score is sent quietly when the player chose that.
-  if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) autoPost(riderName());
+  if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) autoPost(riderName(), blessed);
   againUI();
   info(); skinUI();
   const earned = dev ? [] : [...flAch, ...(res && res.ach ? res.ach : [])];
   setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('again').focus({ preventScroll: true }); if (earned.length) setTimeout(() => { if (mode === 'over') auStart(earned); }, 450); } }, 380);
 };
 
+// ---- Gifts of the Gods in a flight (Free and Daily Flight): one Gift per flight, none from 290 ----
+// Using one makes the flight Blessed (fl.blessed): from then on it earns nothing but laurels and a Blessed score.
+// Test runs (dev) may use every Gift free, at any score up to 289, and record nothing.
+const GIFTS = AMPHORA_DATA.GIFTS, GR = AMPHORA_DATA.GIFT_RULES;
+const giftWhy = id => {   // '' when it can be used now, otherwise why not: used, late, locked, empty, poor
+  if (giftUsed) return 'used';
+  if (score > GR.lastScore) return 'late';
+  if (dev) return '';
+  const s = SV(); return s ? (PR.giftState(s, id) === 'ready' ? '' : PR.giftState(s, id)) : 'locked';
+};
+const carrying = () => !!gift && gift.id === 'hermes' && gift.left > 0;
+const giftSafe = c => giftGrace > 0 || carrying() || (!!gift && gift.id === 'hermes' && gift.out > 0) || (!!c && (c.ghost || c.broken !== undefined));
+const useGiftNow = id => {
+  if (mode !== 'play' || paused || counting || giftWhy(id)) return false;
+  if (!dev) { if (!PR.useGift(SV(), id)) return false; try { AmphoraSave.persist(); } catch (e) {} if (fl) fl.blessed = true; }
+  giftUsed = true; const g = GIFTS.find(x => x.id === id);
+  if (id === 'hermes') { gift = { id, left: g.gates, t: 0, out: 0, beat: 0 }; snd('winds'); }
+  if (id === 'zeus') {   // a pillar already too close to strike in time stays the player's to fly through
+    gift = { id, left: g.gates, t: 0 }; for (const c of cols) if (!c.passed && (c.x - peg.x - peg.r) / speed < .3) c.zskip = true;
+    env.nextBolt = Math.max(env.nextBolt, 4); }
+  if (id === 'athena') { gift = { id, shield: true, t: 0 }; snd('reveal'); }
+  buzz([20, 40, 20]); giftUI(); return true;
+};
+// Hermes: Pegasus is carried, not tapped for: he eases towards the middle of the next gap (where a moving gate will
+// be when he reaches it, or its laurel), wings beating in rhythm. True while he is carried.
+const giftCarry = dt => {
+  if (!carrying()) return false;
+  gift.t += dt;
+  const c = cols.find(k => !k.passed && k.x + k.w > peg.x - peg.r);
+  let ty = H / 2 - 40;
+  if (c) { ty = midAt(c, c.age + Math.max(0, (c.x - peg.x) / speed)); const w = wreaths.find(g => g.c === c && !g.got); if (w) ty += w.dy; }
+  const want = clamp((ty - peg.y) * 5, -460, 460);
+  peg.vy += (want - peg.vy) * Math.min(1, dt * 8);
+  peg.y = clamp(peg.y + peg.vy * dt, TOPB + peg.r, H - BAND - peg.r - 2);
+  if ((gift.beat -= dt) <= 0) { gift.beat = .3; flapT = 1; }
+  return true;
+};
+const giftPassed = () => {   // a pillar passed: Hermes counts his three gates, then hands the reins back
+  if (!carrying()) return;
+  if (--gift.left <= 0) { gift.out = .6; peg.vy = -220; flapT = 1; snd('flap'); }
+};
+// Athena: the shield takes one crash. It shatters, time slows for a moment, and nothing can hurt Pegasus for 0.8 s;
+// the pillar he struck stays harmless until he has passed it. On the ground he springs up as from a beat of the wings.
+const giftAbsorb = what => {
+  if (!gift || gift.id !== 'athena' || !gift.shield) return false;
+  gift.shield = false; giftGrace = .8; giftSlow = .5;
+  if (what && typeof what === 'object') what.ghost = true;
+  if (what === 'ground') { peg.y = H - BAND - peg.r - 2; peg.vy = CFG.physics.flap; }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + rnd(-.1, .1); shards.push({ a, r: 30, v: rnd(90, 160), l: 1 }); }
+  snd('stone'); snd('gold'); buzz(60); return true;
+};
+// Zeus: each of the next three gates is struck about 0.6 s before Pegasus reaches it and shatters. A shattered gate
+// cannot be hit and still gives its point. Never while the Final Meteor is in the sky.
+const zStrike = c => {
+  c.broken = t; gift.left--;
+  const x0 = c.x + c.w / 2, end = c.top + c.gap + 8, pts = [[x0 + rnd(-20, 20), TOPB + 4]];
+  for (let y = TOPB + 4; y < end;) { y = Math.min(end, y + rnd(22, 36)); pts.push([clamp(pts[pts.length - 1][0] + rnd(-16, 16), c.x - 6, c.x + c.w + 6), y]); }
+  const forks = [1, 2].map(() => { const i = 1 + Math.floor(Math.random() * Math.max(1, pts.length - 3)), fp = [pts[i]], dir = Math.random() < .5 ? -1 : 1; for (let k = 0; k < 3; k++) { const q = fp[fp.length - 1]; fp.push([q[0] + dir * rnd(8, 20), q[1] + rnd(14, 24)]); } return fp; });
+  zbolts.push({ pts, forks, l: 1, age: 0, re: !!SET().reducedLightning });
+  const n = SET().reducedParticles ? 12 : 26;
+  for (let i = 0; i < n; i++) { const up = i % 2 === 0, y = up ? rnd(TOPB, c.top) : rnd(c.top + c.gap, H - BAND);
+    dust.push({ x: c.x + rnd(0, c.w), y, vx: rnd(-90, 60) - speed * .35, vy: rnd(-80, 120), l: 1 }); }
+  if (!SET().reducedLightning) { env.flash = Math.max(env.flash, .12); shake = Math.max(shake, .25); }
+  snd('thunder'); buzz(30);
+};
+const giftStep = dt => {
+  giftGrace = Math.max(0, giftGrace - dt);
+  zbolts.forEach(b => { b.age += dt; b.l -= dt / CFG.storm.boltSec; }); zbolts = zbolts.filter(b => b.l > 0);
+  shards.forEach(p => { p.r += p.v * dt; p.l -= dt * 2.2; }); shards = shards.filter(p => p.l > 0);
+  if (!gift) return;
+  if (gift.id === 'hermes' && gift.out > 0) gift.out = Math.max(0, gift.out - dt);
+  if (gift.id === 'zeus' && gift.left > 0) {
+    env.nextBolt = Math.max(env.nextBolt, 2);   // the storm's own lightning waits for Zeus's strikes
+    if (!(meteor && meteor.final)) { const c = cols.find(k => !k.passed && k.broken === undefined && !k.zskip && k.x > peg.x + peg.r); if (c && (c.x - peg.x - peg.r) / speed <= .6) zStrike(c); }
+  }
+};
+// the in-flight buttons: one reason at a time, in order of importance
+const GIFT_LEAF = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10C3 6 6 3 10 2 9 6 6 9 2 10z" fill="currentColor"/></svg>';
+const giftUI = () => {
+  const row = $('gifts'), on = GIFTS_ON && mode === 'play' && SET().gifts !== false && (dev || !!SV());
+  row.hidden = !on; if (!on) return;
+  row.classList.toggle('done', giftUsed || score > GR.lastScore);
+  for (const g of GIFTS) {
+    const b = row.querySelector('[data-g="' + g.id + '"]'), why = giftWhy(g.id), s = SV(), st = dev ? 'ready' : s ? PR.giftState(s, g.id) : 'locked';
+    const n = dev ? g.max : s ? PR.giftCharges(s, g.id) : 0;
+    b.className = st === 'ready' ? '' : st; if (gift && gift.id === g.id) b.classList.add('on');
+    const i = b.querySelector('i'); i.hidden = st === 'locked';
+    i.innerHTML = st === 'poor' ? GIFT_LEAF + g.cost : String(n);
+    b.disabled = !!why;
+    b.setAttribute('aria-label', g.name + (st === 'locked' ? ', locked until you reach ' + g.at : st === 'empty' ? ', empty' : st === 'poor' ? ', costs ' + g.cost + ' laurels' : ', ' + n + (n === 1 ? ' charge' : ' charges') + ', ' + g.cost + ' laurels'));
+  }
+};
+
 const step = dt => {
+  if (giftSlow > 0) { giftSlow -= dt; dt *= .4; }   // Athena: a moment of slowed time after the shield breaks
   t += dt; flapT = Math.max(0, flapT - dt * 4); shake = Math.max(0, shake - dt * 3);
   // smooth transitions
   const I = CFG.immortal;
@@ -787,19 +914,20 @@ const step = dt => {
   if (fl) fl.duration += dt;
   if (devTapQ && devTapQ.length && t >= devTapQ[0]) { devTapQ.shift(); flap(); } // test runs only (?dev): exact replayed input
   const P = CFG.physics;
-  peg.vy = Math.min(peg.vy + P.gravity * dt, P.maxFall); peg.y += peg.vy * dt;
+  if (!giftCarry(dt)) { peg.vy = Math.min(peg.vy + P.gravity * dt, P.maxFall); peg.y += peg.vy * dt; }
   speed = baseSpeed() * env.speedMul;
   nextIn -= dt; if (nextIn <= 0) { addCol(); nextIn = CFG.base.spacing / speed; }
   for (const c of cols) {
     c.x -= speed * dt; c.age += dt; c.top = gateTop(c);
-    if (!c.passed && c.x + c.w < peg.x - peg.r) { c.passed = true; snd('pass'); if (fl) { fl.pillars++; if (c.amp) fl.gates++; } addScore(1); }
-    if (hit(c)) return die('pillar');
+    if (!c.passed && c.x + c.w < peg.x - peg.r) { c.passed = true; snd('pass'); if (fl) { fl.pillars++; if (c.amp) fl.gates++; } addScore(1); giftPassed(); }
+    if (hit(c) && !giftSafe(c) && !giftAbsorb(c)) return die('pillar');
   }
   for (const g of wreaths) {
     g.x = g.c.x + 25; g.y = g.c.top + g.c.gap / 2 + g.dy;
     if (!g.got && (g.x - peg.x) ** 2 + (g.y - peg.y) ** 2 < 22 ** 2) { g.got = true; pops.push({ x: g.x, y: g.y, l: 1 }); snd('laurel'); buzz(10); if (fl) { fl.laurels++; fl.streak++; fl.bestStreak = Math.max(fl.bestStreak, fl.streak); } addScore(CFG.wreaths.points); }
     else if (!g.got && !g.miss && g.x < peg.x - 24) { g.miss = true; if (fl) { fl.missed++; fl.streak = 0; } }
   }
+  giftStep(dt);
   cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
 
   // Zeus's lightning: a forked strike, often in the open sky just ahead of Pegasus, so it draws the eye. One at a time,
@@ -823,7 +951,7 @@ const step = dt => {
     if (!m.whoosh && m.t >= m.crossAt - (m.final ? 0.99 : 0.65)) { m.whoosh = true; snd(m.final ? 'finalWhoosh' : 'meteorWhoosh'); }
     if (m.live) {
       const s = (m.t - m.warn) * m.v; m.x = m.sx + m.dx * s; m.y = m.sy + m.dy * s;
-      if (!(m.final && F.harmless) && pegHit(m.x, m.y, m.R + 1)) return die('meteor');
+      if (!(m.final && F.harmless) && pegHit(m.x, m.y, m.R + 1) && !giftSafe(null) && !giftAbsorb(m)) return die('meteor');
       if (!m.passed && m.x < peg.x - 24) { m.passed = true; snd(m.final ? 'finalPass' : 'meteorPass'); AU.duck(false); if (fl) { fl.meteors++; liveCheck(); } }
       if (m.final && Math.random() < dt * 40) dust.push({ x: m.x - m.dx * rnd(6, 30), y: m.y - m.dy * rnd(6, 30), vx: rnd(-40, 40), vy: rnd(-30, 50), l: .8, fire: true, ember: true });
       if (m.x < -40 || m.y > H + 40) {
@@ -833,7 +961,7 @@ const step = dt => {
     }
   }
   if (!dev && !pbDone && flightBest > 0 && score > flightBest) { pbDone = true; snd('pb'); }
-  if (peg.y + peg.r > H - BAND) return die('ground');
+  if (peg.y + peg.r > H - BAND && !carrying() && !giftAbsorb('ground')) return die('ground');
   if (peg.y - peg.r < TOPB) { peg.y = TOPB + peg.r; peg.vy = 0; }
 };
 
@@ -1036,7 +1164,7 @@ const drawAnnouncement = () => {
   cx.restore();
 };
 
-const drawBolt = () => {
+const drawBolt = bolt => {   // the storm's lightning, and Zeus's strikes (the same bolt)
   const red = SET().reducedLightning, flick = !red && bolt.age > .07 && bolt.age < .13 ? .2 : 1;
   const a0 = Math.min(1, bolt.l * 1.6) * flick * CFG.storm.boltAlpha * (red ? .45 : 1);
   const path = pts => { cx.beginPath(); pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); };
@@ -1058,9 +1186,11 @@ const draw = () => {
   cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
   if (shake) cx.translate(rnd(-4, 4) * shake, rnd(-4, 4) * shake);
   sky();
-  cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
+  cols.forEach(c => { const a = c.broken === undefined ? 1 : 1 - (t - c.broken) / .3; if (a <= 0) return; cx.globalAlpha = a;   // a gate shattered by Zeus
+    column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); cx.globalAlpha = 1; });
   wreaths.forEach(wreath);
-  if (bolt) drawBolt();   // in front of the pillars, behind Pegasus
+  if (bolt) drawBolt(bolt);   // in front of the pillars, behind Pegasus
+  zbolts.forEach(drawBolt);
   if (env.wind > 0) { // Winds of Aeolus: a tailwind. Each streak's bright head leads, on the right, and its tail fades behind.
     cx.lineCap = 'round'; const n = SET().reducedParticles ? windP.length / 2 : windP.length;
     for (let i = 0; i < n; i++) {
@@ -1088,7 +1218,23 @@ const draw = () => {
     cx.globalAlpha = aura * (.8 + .2 * Math.sin(t * 3)); cx.fillStyle = g; cx.fillRect(peg.x - 52, peg.y - 52, 104, 104); cx.globalAlpha = 1;
   }
   if (meteor && meteor.live && meteor.final) drawMeteor(meteor); // the Final Meteor passes behind Pegasus
-  pegasus();
+  const hg = !gift || gift.id !== 'hermes' ? 0 : carrying() ? Math.min(1, gift.t / .3) : gift.out / .6;
+  if (hg > 0) {   // Hermes carries him: a soft silver-gold light and two small winged motes at his heels
+    const g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 46); g.addColorStop(0, 'rgba(255,246,214,.5)'); g.addColorStop(1, 'rgba(255,246,214,0)');
+    cx.globalAlpha = hg; cx.fillStyle = g; cx.fillRect(peg.x - 46, peg.y - 46, 92, 92);
+    cx.fillStyle = '#fff6d6'; for (let k = 0; k < 2; k++) { const a = t * 9 + k * Math.PI; cx.beginPath(); cx.arc(peg.x - 16 + Math.cos(a) * 4, peg.y + 12 + Math.sin(a) * 3, 1.8, 0, TAU); cx.fill(); }
+    cx.globalAlpha = 1;
+  }
+  if (giftGrace > 0) cx.globalAlpha = .55 + .45 * Math.cos(t * 30);
+  pegasus(); cx.globalAlpha = 1;
+  if (gift && gift.id === 'athena' && gift.shield) {   // the Aegis: a thin golden sphere, nearly clear, so Pegasus and the gap stay in view
+    const r = 30 + Math.sin(t * 3) * 1.2, g = cx.createRadialGradient(peg.x, peg.y, r * .6, peg.x, peg.y, r);
+    g.addColorStop(0, 'rgba(255,214,120,0)'); g.addColorStop(1, 'rgba(255,214,120,.16)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r, 0, TAU); cx.fill();
+    cx.strokeStyle = 'rgba(255,222,140,.75)'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r, 0, TAU); cx.stroke();
+    cx.strokeStyle = 'rgba(255,248,220,.6)'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r - 3, -2.4, -1.5); cx.stroke();
+  }
+  if (shards.length) { cx.strokeStyle = '#ffde8c'; cx.lineWidth = 1.6; shards.forEach(p => { cx.globalAlpha = Math.max(0, p.l); cx.beginPath(); cx.arc(peg.x, peg.y - 2, p.r, p.a - .12, p.a + .12); cx.stroke(); }); cx.globalAlpha = 1; }
   if (meteor && meteor.live && !meteor.final) drawMeteor(meteor);
   pops.forEach(p => { cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = BLACK; cx.font = '800 20px Cinzel, serif'; cx.textAlign = 'center'; cx.fillText('+2', p.x, p.y - 18); });
   cx.globalAlpha = 1;
@@ -1165,57 +1311,63 @@ const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
 // Leaderboard: players add a score with just a name. Scores sent offline wait and go later.
 const LB = 'https://amphoraflight.fly.dev';
-let tab = 'day', sent = null, shown = 0;
+let tab = 'day', kind = 'mortal', sent = null, shown = 0;   // kind: the Mortal or the Blessed boards
 // In The Pantheon: offer today's best Daily Flight if it has not been sent (players who post by hand).
 const sentToday = () => { const x = ls.get('amphora.sentday', null); return x && x.k === today().key ? x.s : 0; };
 const markSent = sc => ls.set('amphora.sentday', { k: today().key, s: Math.max(sc, sentToday()) });
 const lbOffer = () => { $('lbstat').hidden = true; const f = $('lbform'), b = DEVP ? 0 : dailyBest(); f.hidden = !LB || b < 1 || sentToday() >= b; $('lbname').value = ls.get(NAMEKEY, ''); $('lbsend').disabled = false; $('lbsend').textContent = "Add today's best, " + b + ', to the Pantheon'; sent = null; };
 const PERIOD = { day: 'Today', week: 'This week', all: 'All time' };
 // Send waiting scores. Returns { done, last } where last is the server's answer for the newest score sent.
-let flushing = null; const lbLog = { sent: 0, last: 'nothing sent yet' };   // for the check screen
-const flush = () => flushing || (flushing = (async () => {
-  const q = ls.get('amphora.queue', []); let last = null, why = '';
+// Blessed scores (a Gift was used) have their own queue and their own boards (/blessed), so they can never reach
+// the Mortal boards, and they simply wait on the phone while the server does not have the Blessed boards yet.
+const QK = { mortal: ['amphora.queue', '/scores'], blessed: ['amphora.bqueue', '/blessed'] };
+let flushing = null, flushingB = null; const lbLog = { sent: 0, last: 'nothing sent yet' };   // for the check screen
+const flushBlessed = () => flushingB || (flushingB = sendQueue('blessed').finally(() => { flushingB = null; }));
+const flush = () => { flushBlessed(); return flushing || (flushing = sendQueue('mortal').finally(() => { flushing = null; })); };
+const sendQueue = async kind => {
+  const [key, path] = QK[kind], q = ls.get(key, []); let last = null, why = '';
   while (q.length) {
     let r;
     try { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
-      r = await fetch(LB + '/scores', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q[0]), signal: c.signal }); clearTimeout(t); }
+      r = await fetch(LB + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q[0]), signal: c.signal }); clearTimeout(t); }
     catch (e) { why = navigator.onLine === false ? 'offline' : 'unreachable'; lbLog.last = 'no reply: ' + ((e && (e.message || e.name)) || e); break; }
     lbLog.last = 'HTTP ' + r.status + ' for ' + q[0].score;
     if (r.status === 429) { why = 'busy'; break; }
     if (!r.ok && r.status !== 400) { why = 'unreachable'; break; }
     try { last = await r.json(); } catch (e) { last = null; }
-    q.shift(); ls.set('amphora.queue', q); lbLog.sent++;
+    q.shift(); ls.set(key, q); lbLog.sent++;
   }
-  flushing = null;
-  if (q.length && why === 'busy') setTimeout(() => flush().then(r => r.done && showBoard()), 2500);   // try again shortly
+  if (q.length && why === 'busy') setTimeout(() => (kind === 'blessed' ? flushBlessed() : flush()).then(r => r.done && showBoard()), 2500);   // try again shortly
   return { done: q.length === 0, last, why };
-})());
+};
 const row = (e, me) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
   a.className = 'n'; a.textContent = e.rank + '. ' + e.name; b.textContent = e.score; li.append(a, b); if (me && e.name.toLowerCase() === me) li.className = 'me'; return li; };
 const showBoard = async (more) => {
   if (!LB) return;
   $('lb').hidden = false;
   for (const k of Object.keys(PERIOD)) $('tab' + k).className = tab === k ? '' : 'alt';
-  const list = $('lblist'), note = $('lbnote'), me = ls.get(NAMEKEY, '').toLowerCase(), want = tab;
+  $('kinds').hidden = !GIFTS_ON; $('kmortal').className = kind === 'mortal' ? '' : 'alt'; $('kblessed').className = kind === 'blessed' ? '' : 'alt';
+  const list = $('lblist'), note = $('lbnote'), me = ls.get(NAMEKEY, '').toLowerCase(), want = tab, wantK = kind;
   if (!more) { shown = 0; list.replaceChildren(); note.textContent = 'Loading…'; }
   $('lbmore').hidden = true;
   try {
-    const r = await fetch(LB + '/scores?period=' + tab + '&day=' + today().key + '&offset=' + shown + '&limit=25' + (me ? '&me=' + encodeURIComponent(me) : ''), { cache: 'no-store' });
+    const r = await fetch(LB + QK[kind][1] + '?period=' + tab + '&day=' + today().key + '&offset=' + shown + '&limit=25' + (me ? '&me=' + encodeURIComponent(me) : ''), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
-    const d = await r.json(); if (want !== tab) return;
+    const d = await r.json(); if (want !== tab || wantK !== kind) return;
     const top = (d.top || []).map((e, i) => ({ rank: e.rank || shown + i + 1, ...e }));
     list.append(...top.map(e => row(e, me))); shown += top.length;
     const total = d.total || shown;
     $('lbmore').hidden = shown >= total;
     const mine = d.me && !top.some(e => e.name.toLowerCase() === me) && d.me.rank > shown;
     note.textContent = !shown ? (tab === 'day' ? 'No scores yet today. Be the first.' : tab === 'week' ? 'No scores yet this week. Be the first.' : 'No scores yet. Be the first.')
-      : (tab === 'day' ? 'Daily Flight #' + today().n : tab === 'week' ? 'Best Daily Flights this week' : 'Best Daily Flights ever') + ' · ' + total + (total === 1 ? ' player' : ' players')
+      : (kind === 'blessed' ? 'Blessed · ' : '') + (tab === 'day' ? 'Daily Flight #' + today().n : tab === 'week' ? 'Best Daily Flights this week' : 'Best Daily Flights ever') + ' · ' + total + (total === 1 ? ' player' : ' players')
         + (mine ? ' · your place: ' + d.me.rank + ' (' + d.me.score + ')' : '');
-  } catch (e) { if (!more) list.replaceChildren(); note.textContent = navigator.onLine === false ? 'Connect to the internet to view the Pantheon.' : 'The leaderboard is not reachable right now.'; }
+  } catch (e) { if (!more) list.replaceChildren(); note.textContent = navigator.onLine === false ? 'Connect to the internet to view the Pantheon.' : kind === 'blessed' && String(e && e.message) === '404' ? 'The Blessed board opens soon. Blessed scores wait on your phone until then.' : 'The leaderboard is not reachable right now.'; }
 };
-const autoPost = async name => {
-  const sc = score;
-  const q = ls.get('amphora.queue', []); q.push({ name, score: sc, day: String(today().key) }); ls.set('amphora.queue', q.slice(-20));
+const autoPost = async (name, blessed) => {
+  const sc = score, key = QK[blessed ? 'blessed' : 'mortal'][0];
+  const q = ls.get(key, []); q.push({ name, score: sc, day: String(today().key) }); ls.set(key, q.slice(-20));
+  if (blessed) return flushBlessed();   // only the Blessed boards
   markSent(sc);   // queued: it goes now, or when the phone is back online
   await flush();
 };
@@ -1234,9 +1386,10 @@ $('lbform').addEventListener('submit', async e => {
   tab = 'day'; showBoard();
 });
 for (const k of Object.keys(PERIOD)) $('tab' + k).addEventListener('click', () => { if (tab !== k) { tab = k; showBoard(); } });
+for (const k of ['mortal', 'blessed']) $('k' + k).addEventListener('click', () => { if (kind !== k) { kind = k; snd('tap'); showBoard(); } });
 $('lbmore').addEventListener('click', () => showBoard(true));
 addEventListener('online', () => flush().then(() => showBoard()));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ls.get('amphora.queue', []).length) flush(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (ls.get('amphora.queue', []).length || ls.get('amphora.bqueue', []).length)) flush(); });
 flush().finally(() => showBoard());
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 $('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card') && $('panel').classList.contains('over')) { e.preventDefault(); press(); } });
@@ -1259,6 +1412,7 @@ const storyStep = () => {
   } else $('stap').classList.add('on');
 };
 const showStory = first => {
+  $('howgift').hidden = !GIFTS_ON;
   const b = $('story'); b.hidden = false; b.classList.remove('flash'); $('stap').classList.remove('on');
   const lines = [...b.querySelectorAll('.sl'), b.querySelector('.how')]; lines.forEach(x => x.classList.remove('on'));
   story = { i: 0, lines, first: !!first, tm: setTimeout(() => storyStep(), 500) };
@@ -1378,7 +1532,7 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdeta
 
 let swapWaiting = false;
 const swapReload = () => { if (mode === 'ready' && !$('title').hidden) location.reload(); else swapWaiting = true; };
-const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('au').hidden = true; auQ = []; auView = false; $('tdetail').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); if (swapWaiting) location.reload(); };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('gifts').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('au').hidden = true; auQ = []; auView = false; $('tdetail').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); if (swapWaiting) location.reload(); };
 $('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', () => afterOver(toMenu));
@@ -1395,6 +1549,8 @@ const soundUI = () => {
 };
 const setSound = v => { SET().muted = !v; if (mode !== 'play') saveSettings(); AU.unlock(); soundUI(); if (v) snd('tap'); };
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());
+$('gifts').addEventListener('pointerdown', e => e.stopPropagation());   // a tap on a Gift never beats the wings
+$('gifts').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b && useGiftNow(b.dataset.g)) b.blur(); });
 $('pause').addEventListener('pointerdown', e => e.stopPropagation());
 $('pause').addEventListener('click', () => pauseFlight());
 $('presume').addEventListener('click', () => resumeFlight());
@@ -1492,11 +1648,61 @@ const shopBuy = async id => {
   if (r.status === 'success') snd('gold');
   info(); reStables();
 };
+// ---- Gifts of the Gods: the third tab of The Stables ----
+let giftMsg = '', giftBusy = '', stFrom = '';
+const GIFT_ICON = id => $('gifts').querySelector('[data-g="' + id + '"] svg').outerHTML;
+const giftsHTML = s => {
+  let h = '<div class="gifts">';
+  for (const g of GIFTS) {
+    const st = PR.giftState(s, g.id), n = PR.giftCharges(s, g.id), lock = st === 'locked';
+    h += '<div class="gcard' + (lock ? ' locked' : '') + '"><div class="gi">' + (lock ? $('gifts').querySelector('.lk').outerHTML.replace(' class="lk"', '') : GIFT_ICON(g.id)) + '</div><div>';
+    h += '<h3>' + esc(g.name) + '</h3><p>' + esc(g.text) + '</p>';
+    if (lock) { const cur = Math.min(g.at, s.best); h += '<p class="gm">Reach ' + g.at + ' in one flight without a Gift</p><span class="pb"><i style="width:' + Math.round(100 * cur / g.at) + '%"></i></span><p class="gm" style="margin-top:4px">' + cur + ' / ' + g.at + '</p>'; }
+    else {
+      h += '<p class="gm">' + g.cost + ' laurels a use · ' + n + ' of ' + g.max + ' <span class="gc">' + Array.from({ length: g.max }, (_, i) => '<b' + (i < n ? ' class="f"' : '') + '></b>').join('') + '</span></p>';
+      if (n <= 0) {
+        h += '<div class="gb"><button type="button" class="alt" data-grefill="' + g.id + '"' + (s.laurels.balance >= g.cost && !giftBusy ? '' : ' disabled') + '>Refill · ' + g.cost + ' laurels</button>';
+        if (NATIVE && !AmphoraAdverts.blockedByChoice()) h += '<button type="button" class="alt" data-gad="' + g.id + '"' + (AmphoraAdverts.canOffer() && !giftBusy ? '' : ' disabled') + '>' + (giftBusy === g.id ? 'Loading advert…' : 'Watch ad to refill') + '</button>';
+        h += '</div>';
+      }
+    }
+    h += '</div></div>';
+  }
+  h += '</div><p class="note" id="giftmsg" aria-live="polite">' + esc(giftMsg) + '</p>';
+  h += '<p class="gnote">One Gift per flight, in a Free or Daily Flight, until you reach 290. A flight with a Gift is Blessed: it counts for your Blessed score and the Blessed board, never for your Mortal best, the Mortal board or artefacts. Laurels you catch are yours to spend.</p>';
+  h += '<p class="gnote">Fly all three Daily Flights in a day for +' + GR.dailyBonus + ' laurels.</p>';
+  return h;
+};
+const giftRefill = async (id, how) => {
+  const s = SV(), g = GIFTS.find(x => x.id === id); if (!s || !g || giftBusy) return;
+  if (how === 'laurels') {
+    const b = $('stables').querySelector('[data-grefill="' + id + '"]');   // two taps, as with colours
+    if (b && b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Tap again to pay ' + g.cost; snd('tap'); return; }
+    if (PR.refillGift(s, id, 'laurels')) { try { AmphoraSave.persist(); } catch (e) {} giftMsg = g.name + ' is full again.'; snd('gold'); info(); }
+    return reStables();
+  }
+  giftBusy = id; giftMsg = ''; reStables();
+  let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('giftRefill', () => !$('stables').hidden); } catch (e) {}
+  giftBusy = '';
+  const ok = r === 'rewarded' && SV() && PR.refillGift(SV(), id, 'advert');   // only once LevelPlay reported the reward
+  giftMsg = ok ? g.name + ' is full again.' : r === 'notFinished' ? 'The advert did not finish, so nothing was refilled.' : r === 'failed' ? 'No advert could be loaded just now. Try again with an internet connection.' + AmphoraAdverts.why() : '';
+  if (ok) { try { AmphoraSave.persist(); } catch (e) {} snd('gold'); }
+  reStables();
+};
+// On Fallen: a quiet line when a Gift is empty (never beside the Double Laurels offer)
+const giftOverUI = () => {
+  const s = SV(), el = $('ogift'); if (!el) return;
+  const empty = GIFTS_ON && s && SET().gifts !== false && mode === 'over' && !dev ? GIFTS.filter(g => PR.giftUnlocked(s, g.id) && PR.giftCharges(s, g.id) <= 0) : [];
+  el.hidden = !empty.length || !$('dbl').hidden;
+  if (!el.hidden) el.firstChild.textContent = (empty.length === 1 ? empty[0].name + ' is empty' : 'Some of your Gifts are empty') + '.';
+};
+$('ogiftb').addEventListener('click', () => { snd('stone'); stTab = 'gifts'; stFrom = 'over'; $('panel').hidden = true; openStables(); $('stables').scrollTop = 0; });
 let stTab = 'skins';
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
   q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Buy colours with the laurels you gather in flight; the rarest are earned only by deeds.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend</p></header>' + shopHTML(s);
-  q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button></div>');
+  q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button>' + (GIFTS_ON ? '<button type="button" role="tab" data-tab="gifts" aria-selected="' + (stTab === 'gifts') + '"' + (stTab === 'gifts' ? ' class="on"' : '') + '>Gifts</button>' : '') + '</div>');
+  if (stTab === 'gifts' && GIFTS_ON) { q.insertAdjacentHTML('beforeend', giftsHTML(s)); $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true }); return; }
   const g = document.createElement('div'); g.className = 'stalls';
   if (stTab === 'trails') {
     const te = s.trails.equipped;
@@ -1529,12 +1735,16 @@ const openStables = () => {
   q.append(g);
   $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true });
 };
-const closeStables = () => { $('stables').hidden = true; $('title').hidden = false; $('tstab').focus({ preventScroll: true }); };
+const closeStables = () => { $('stables').hidden = true; giftMsg = '';
+  if (stFrom === 'over') { stFrom = ''; if (mode === 'over') { $('panel').hidden = false; dblUI(); return $('again').focus({ preventScroll: true }); } }
+  $('title').hidden = false; $('tstab').focus({ preventScroll: true }); };
 $('tstab').addEventListener('click', () => { openStables(); $('stables').scrollTop = 0; snd('stone'); });
 $('stables').addEventListener('click', async e => {
   if (e.target.closest('#sback')) return closeStables();
   const pk = e.target.closest('.pack, #sremove'); if (pk) return shopBuy(pk.dataset.pid);
   if (e.target.closest('#sretry')) return AmphoraStore.load();
+  const gr = e.target.closest('[data-grefill]'); if (gr) return giftRefill(gr.dataset.grefill, 'laurels');
+  const ga = e.target.closest('[data-gad]'); if (ga) return giftRefill(ga.dataset.gad, 'advert');
   if (e.target.closest('#sgift')) {
     const g = $('sgift'); if (g.disabled || shopBusy) return; shopBusy = 'gift'; shopMsg = ''; reStables();
     let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyGift', () => !$('stables').hidden); } catch (e2) {}
@@ -1613,7 +1823,9 @@ const openRecords = () => {
   if (recNew.length) {
     h += recNew.map(id => { const a = ACH.find(x => x.id === id); return a ? '<div class="rnew" data-art="' + a.id + '"><span class="rc"></span><div><b>ARTEFACT DISCOVERED</b><p>' + esc(a.artefact) + ' · ' + esc(a.name) + '</p><p style="font-size:12px;color:#c9b38a">' + esc(a.link) + ' Find it in The Treasury.</p></div></div>' : ''; }).join('');
   }
-  h += '<div class="rhero"><div class="rt g"><b>' + n0(top) + '</b><span>Best ever</span></div><div class="rt"><b>' + n0(today) + '</b><span>Today\'s best</span></div><div class="rt"><b>' + n0(st.flights) + '</b><span>Flights</span></div></div>';
+  // Mortal: the best flight with no Gift used. Blessed: the best flight with a Gift of the Gods.
+  h += GIFTS_ON ? '<div class="rhero"><div class="rt g"><b>' + n0(top) + '</b><span>Mortal</span></div><div class="rt g"><b>' + n0(s.blessed.best) + '</b><span>Blessed</span></div><div class="rt"><b>' + n0(today) + '</b><span>Today\'s best</span></div><div class="rt"><b>' + n0(st.flights + s.blessed.flights) + '</b><span>Flights</span></div></div>'
+    : '<div class="rhero three"><div class="rt g"><b>' + n0(top) + '</b><span>Best ever</span></div><div class="rt"><b>' + n0(today) + '</b><span>Today\'s best</span></div><div class="rt"><b>' + n0(st.flights) + '</b><span>Flights</span></div></div>';
   h += '<h2>Last ten flights' + (last.length ? '<span>average ' + n0(avg10) + '</span>' : '') + '</h2>';
   h += last.length ? '<div class="rchart"><canvas id="rchart" aria-label="Scores of your last ' + last.length + ' flights: ' + last.map(f => f.s).join(', ') + '"></canvas></div>' : '<p class="rnote">Your last ten flights will appear here once you have flown.</p>';
   const li = (k, v, dim) => '<li' + (dim ? ' class="dim"' : '') + '><span>' + k + '</span><b>' + v + '</b></li>';
@@ -1663,8 +1875,8 @@ const openSettings = () => {
     + '<h2>Sound</h2><ul class="setl">' + tog('muted', 'Sound', 'The iPhone silent switch also silences the game.', true)
     + slider('master', 'Master volume') + slider('sfx', 'Effects', 'Wings, laurels, thunder and crashes.') + slider('ambience', 'Ambience', 'Wind, birds, rain and fire.') + slider('music', 'Music', 'Everywhere except during a flight.') + '</ul>'
     + '<h2>Leaderboard</h2><ul class="setl"><li><label class="lab" for="s-name">Rider\'s name</label><input class="nm" id="s-name" maxlength="16" autocomplete="off" placeholder="No name: scores stay on this phone" value="' + esc(riderName()) + '" style="width:100%;margin-top:8px"><span class="note">Shown on the leaderboard. Use a nickname, not your full name.</span></li>'
-    + tog('autoPost', 'Send Daily Flight scores automatically', 'Free flights count for your records and artefacts, never the leaderboard.') + '</ul>'
-    + '<h2>Flight</h2><ul class="setl">' + tog('pbMarker', 'Personal best marker', 'Shows your best under the score, and marks the moment you beat it.')
+    + tog('autoPost', 'Send Daily Flight scores automatically', 'Free flights count for your records and artefacts, never the leaderboard.' + (GIFTS_ON ? ' A Daily Flight with a Gift goes on the Blessed board.' : '')) + '</ul>'
+    + '<h2>Flight</h2><ul class="setl">' + (GIFTS_ON ? tog('gifts', 'Gifts of the Gods in flight', 'The three Gift buttons beside the sound button. Turn them off to fly without them.') : '') + tog('pbMarker', 'Personal best marker', 'Shows your best under the score, and marks the moment you beat it.')
     + tog('haptics', 'Vibration', canBuzz ? (NATIVE ? 'A light tap for laurels, milestones and crashes.' : 'A short buzz for laurels, milestones and crashes.') : 'This browser cannot vibrate. It works in the App Store version.') + '</ul>'
     + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
     + tog('reducedParticles', 'Reduced particles', 'Less rain, dust and trail.') + '</ul>'
@@ -1793,6 +2005,8 @@ if (DEVP) {
     ['Reset Daily tries', () => { D().dailyTries = { key: 0, used: 0, extra: 0 }; done('3 Daily Flights again'); }],
     ['Use all Daily tries', () => { const d = D(); d.dailyTries = { key: PR.dayKey(), used: 3, extra: 0 }; done('Daily Flights used up'); }],
     ['+500 laurels', () => { PR.grantLaurels(D(), 500); done('Laurels to spend: ' + D().laurels.balance); }],
+    ['Empty Gifts', () => { for (const g of GIFTS) D().gifts.charges[g.id] = 0; done('Every Gift is empty: refill them in The Stables'); }],
+    ['Fill Gifts', () => { for (const g of GIFTS) D().gifts.charges[g.id] = g.max; done('Every Gift is full'); }],
     ['+5,000 points', () => { D().stats.points += 5000; done('Points in total: ' + D().stats.points.toLocaleString('en-GB'), PR.reconcile(D())); }],
     ['Best 300 (Immortal)', () => { D().best = Math.max(D().best, 300); best = Math.max(best, 300); done('Best set to 300', PR.reconcile(D())); }],
     ['Unlock all artefacts', () => { const d = D(), t = Date.now(); for (const a of ACH) if (!d.ach[a.id]) d.ach[a.id] = { at: t }; done('All ' + PR.CORE.length + ' artefacts and the bonus unlocked', PR.reconcile(d)); }],
@@ -1815,7 +2029,7 @@ const checkScreen = () => {
   el.innerHTML = '<b style="font:700 13px Cinzel,serif;letter-spacing:.1em;color:#e8b04a">CHECK</b>' + rowsC.map(([k, v]) => '<div><span style="color:#c9b38a">' + k + ':</span> ' + String(v).replace(/[<>&]/g, '') + '</div>').join('') + '<div style="color:#c9b38a;margin-top:6px">Tap the title five times again to close.</div>';
   $('title').append(el);
 };
-if (DEVP) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
+if (DEVP) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, gift, giftGrace, giftUsed, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
 addEventListener('pointerdown', () => AU.unlock(), { passive: true });
 for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => AU.unlock(), { passive: true, capture: true });   // iPhone needs one of these
 setTimeout(() => AU.preload(), 300);

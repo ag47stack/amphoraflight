@@ -16,7 +16,7 @@
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
   // Volumes: master, effects, environmental ambience (kept quieter than effects by default) and the home-screen music
-  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, music: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true, autoPost: true };
+  const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, ambience: 0.5, music: 0.5, muted: false, haptics: true, reducedLightning: false, reducedParticles: false, pbMarker: true, autoPost: true, gifts: true };
 
   const newSave = () => ({
     v: SAVE_VERSION,
@@ -51,6 +51,11 @@
     name: '',
     pending: [],                   // leaderboard scores waiting for a connection
     lastFlightId: 0,
+    // Gifts of the Gods: charges left for each unlocked Gift (missing: full), and which unlocks were announced.
+    gifts: { charges: {}, seen: {} },
+    // Blessed flights (a Gift was used): their own best, today's best and count. They never touch best or stats.
+    blessed: { best: 0, flights: 0, today: { key: 0, best: 0 } },
+    dailyDone: { key: 0, n: 0, paid: false },   // Daily Flights finished today; +25 laurels once all three are flown
   });
 
   // Fill any missing or damaged field from a fresh save, so an old or corrupted save still loads.
@@ -115,6 +120,14 @@
     if (typeof raw.name === 'string') s.name = raw.name.slice(0, 16);
     if (Array.isArray(raw.pending)) s.pending = raw.pending.filter(p => p && typeof p.score === 'number').slice(-20);
     s.lastFlightId = num(raw.lastFlightId, 0);
+    if (raw.gifts && typeof raw.gifts === 'object') for (const g of D.GIFTS || []) {
+      const c = raw.gifts.charges && raw.gifts.charges[g.id];
+      if (typeof c === 'number' && c >= 0) s.gifts.charges[g.id] = Math.min(g.max, Math.floor(c));
+      if (raw.gifts.seen && raw.gifts.seen[g.id] === true) s.gifts.seen[g.id] = true;
+    }
+    if (raw.blessed && typeof raw.blessed === 'object') s.blessed = { best: Math.floor(num(raw.blessed.best, 0)), flights: Math.floor(num(raw.blessed.flights, 0)),
+      today: raw.blessed.today && typeof raw.blessed.today === 'object' ? { key: num(raw.blessed.today.key, 0), best: num(raw.blessed.today.best, 0) } : { key: 0, best: 0 } };
+    if (raw.dailyDone && typeof raw.dailyDone === 'object') s.dailyDone = { key: num(raw.dailyDone.key, 0), n: Math.floor(num(raw.dailyDone.n, 0)), paid: raw.dailyDone.paid === true };
     return s;
   };
 
@@ -335,6 +348,7 @@
     const key = dayKey(now); if (s.today.key !== key) s.today = { key, best: 0 };
     const todayBest = score > s.today.best; if (todayBest) s.today.best = score;
     s.history.push({ s: score, t: now, l: f.laurels, d: Math.round(f.duration) }); s.history = s.history.slice(-HISTORY_KEEP);
+    const dailyBonus = f.daily ? dailyFinished(s, now) : 0;
 
     // Greek Tragedies, from this flight and the ones before it
     const sec = s.secret;
@@ -353,7 +367,52 @@
     if (f.immortal && score >= 400) unlock(s, 'tithonus', now, ach);   // the last tragedy: long past Immortality
 
     const r = reconcile(s, now);
-    return { ach: ach.concat(r.ach), skins: r.skins, trails: r.trails, rankUp: r.rankUp, newBest, todayBest, recorded: true };
+    return { ach: ach.concat(r.ach), skins: r.skins, trails: r.trails, rankUp: r.rankUp, newBest, todayBest, dailyBonus, gifts: [], recorded: true };   // gifts: the page asks newGifts() while Gifts are switched on
+  };
+
+  // ---- Gifts of the Gods ----
+  const GIFT = id => (D.GIFTS || []).find(g => g.id === id);
+  // Unlocked by the Mortal best (the best single flight with no Gift used), so a player who already flew that far has it.
+  const giftUnlocked = (s, id) => { const g = GIFT(id); return !!g && s.best >= g.at; };
+  const giftCharges = (s, id) => { const g = GIFT(id); if (!g) return 0; const c = s.gifts.charges[id]; return typeof c === 'number' ? c : g.max; };
+  // 'locked' | 'empty' | 'poor' (not enough laurels) | 'ready', in that order of importance
+  const giftState = (s, id) => { const g = GIFT(id); if (!g || !giftUnlocked(s, id)) return 'locked'; if (giftCharges(s, id) <= 0) return 'empty'; if (s.laurels.balance < g.cost) return 'poor'; return 'ready'; };
+  // A use: the laurels and one charge together, or nothing at all.
+  const useGift = (s, id) => { const g = GIFT(id); if (giftState(s, id) !== 'ready') return false; s.laurels.balance -= g.cost; s.gifts.charges[id] = giftCharges(s, id) - 1; return true; };
+  // Refill an empty Gift to its full charges, between flights: with laurels (the price of one use) or one rewarded advert.
+  const canRefillGift = (s, id) => giftUnlocked(s, id) && giftCharges(s, id) <= 0;
+  const refillGift = (s, id, how) => {
+    const g = GIFT(id); if (!g || !canRefillGift(s, id)) return false;
+    if (how === 'laurels') { if (s.laurels.balance < g.cost) return false; s.laurels.balance -= g.cost; }
+    else if (how !== 'advert') return false;
+    s.gifts.charges[id] = g.max; return true;
+  };
+  // Gifts unlocked but not yet announced (marked as announced now).
+  const newGifts = s => { const out = []; for (const g of D.GIFTS || []) if (giftUnlocked(s, g.id) && !s.gifts.seen[g.id]) { s.gifts.seen[g.id] = true; out.push(g.id); } return out; };
+
+  // Three Daily Flights flown today: +25 spendable laurels, once a day. Returns the laurels given (0 or 25).
+  const dailyFinished = (s, now = Date.now()) => {
+    const k = dayKey(now); if (s.dailyDone.key !== k) s.dailyDone = { key: k, n: 0, paid: false };
+    s.dailyDone.n++;
+    if (s.dailyDone.n >= DAILY_TRIES && !s.dailyDone.paid) { s.dailyDone.paid = true; grantLaurels(s, D.GIFT_RULES.dailyBonus); return D.GIFT_RULES.dailyBonus; }
+    return 0;
+  };
+
+  // A Blessed flight (a Gift was used). Its laurels are spendable only; its score counts only as a Blessed score.
+  // Artefacts already earned earlier in the flight, before the Gift, were recorded as they happened and stay.
+  // Nothing else is touched: no best, statistics, history, Greek Tragedies or lifetime laurels.
+  const finishBlessed = (s, f, now = Date.now()) => {
+    if (!f.legit) return { newBest: false, recorded: false, dailyBonus: 0 };
+    if (f.id && f.id <= s.lastFlightId) return null;
+    if (f.id) s.lastFlightId = f.id;
+    const score = Math.max(0, Math.floor(f.score)), b = s.blessed, key = dayKey(now);
+    grantLaurels(s, f.laurels);
+    b.flights++;
+    const newBest = score > b.best; if (newBest) b.best = score;
+    if (b.today.key !== key) b.today = { key, best: 0 };
+    if (score > b.today.best) b.today.best = score;
+    const dailyBonus = f.daily ? dailyFinished(s, now) : 0;
+    return { newBest, recorded: true, dailyBonus };
   };
 
   // What the Treasury may show for an achievement. Nothing is spoiled: until an award is unlocked its name,
@@ -369,7 +428,8 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, CORE, STANDARD, MILESTONES, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, trailMet, trailProgress, checkTrails, buyTrail, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, trailMet, trailProgress, checkTrails, buyTrail, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry,
+    giftUnlocked, giftCharges, giftState, useGift, canRefillGift, refillGift, newGifts, dailyFinished, finishBlessed };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

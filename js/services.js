@@ -203,7 +203,7 @@
     // Test builds only: why the last advert could not be loaded, shown after the player-facing message.
     why() { const c = this.cfg(); if (!c || !c.testing) return ''; const w = this.lastError || (!this.ready ? 'not started' : 'still loading') ; return ' [Test build: ' + w + (this.interError ? '; ' + this.interError : '') + ']'; },
     available() { return this.ready && this.rewardedLoaded && this.allowed(); },
-    // Resolves true only when LevelPlay reported the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'.
+    // Resolves true only when LevelPlay reported the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift' | 'giftRefill'.
     // The game decides what the reward is; LevelPlay's reward name and amount are ignored.
     async rewarded(placement) {
       const A = this.plugin(); if (!this.available() || this.showing) return false;

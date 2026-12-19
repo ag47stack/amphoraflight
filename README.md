@@ -75,5 +75,7 @@ only accepts requests from the game's own site and the iOS app (`ALLOWED_ORIGINS
 - `GET /scores?board=daily-YYYYMMDD` or `GET /scores?board=all`: the top 10 (older copies of the game)
 - `POST /scores` with `{"name": "Alex", "score": 12, "day": "20261218"}`: Daily Flights only (a score without a valid day is refused). Answers `{ok, kept, best, rank}` for that day's board; `kept` means that name already has a higher score today. One score per name every 1.5 seconds from one address.
 
+- `GET`/`POST /blessed` with the same parameters: the Blessed boards (Daily Flights where a Gift of the Gods was used), kept apart from the boards above. Until the server with `/blessed` is deployed, Blessed scores wait on the phone.
+
 It runs on Fly.io as the app `amphoraflight` (https://amphoraflight.fly.dev): one small machine in London with `node:22-alpine`, the script mounted at `/app/server.mjs` and a 1 GB volume at `/data`. It sleeps when idle and wakes on the first request. The game talks to it at `LB` in `index.html`. A score sent with no signal waits on the phone and
 goes when it is back online.

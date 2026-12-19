@@ -5,6 +5,8 @@
 //   GET  /scores?board=daily-20261218 | board=all   -> top 10 (older clients)
 //   POST /scores {name, score, day}     -> Daily Flights only: adds to that day's board, that week's board and all time
 //        -> { ok, kept, best, rank } for that day's board (kept: the name already has a higher score today)
+//   GET/POST /blessed ...                -> the same for Blessed flights (a Gift of the Gods was used): their own boards,
+//        blessed-daily-*, blessed-week-* and blessed-all. A Blessed score never goes on the boards above.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +51,7 @@ const dayOk = day => /^\d{8}$/.test(day) && [-1, 0, 1].some(k => dayStr(Date.now
 // Daily boards older than 40 days and weekly boards older than 10 weeks are dropped.
 const prune = () => {
   const key = +dayStr(Date.now() - 40 * 864e5), wk = weekOf(dayStr(Date.now() - 70 * 864e5));
-  for (const b of Object.keys(db.boards)) { if (b.startsWith('daily-') && +b.slice(6) < key) delete db.boards[b]; if (b.startsWith('week-') && b.slice(5) < wk) delete db.boards[b]; }
+  for (const k of Object.keys(db.boards)) { const b = k.replace(/^blessed-/, ''); if (b.startsWith('daily-') && +b.slice(6) < key) delete db.boards[k]; if (b.startsWith('week-') && b.slice(5) < wk) delete db.boards[k]; }
 };
 
 // Weekly boards started after some daily scores were already in: build each from its days, once.
@@ -65,17 +67,18 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
   if (url.pathname === '/health') return send(res, 200, { ok: true }, origin);
-  if (url.pathname !== '/scores') return send(res, 404, { error: 'not found' }, origin);
+  if (url.pathname !== '/scores' && url.pathname !== '/blessed') return send(res, 404, { error: 'not found' }, origin);
+  const P = url.pathname === '/blessed' ? 'blessed-' : '';
   if (req.method === 'GET') {
     const period = url.searchParams.get('period');
-    if (!period) { // older clients
+    if (!period && !P) { // older clients
       const board = url.searchParams.get('board') || 'all';
       if (!/^(all|daily-\d{8})$/.test(board)) return send(res, 400, { error: 'bad board' }, origin);
       return send(res, 200, { board, top: (db.boards[board] || []).slice(0, TOP).map(({ name, score }) => ({ name, score })) }, origin);
     }
     const day = url.searchParams.get('day') || dayStr(Date.now());
     if (!/^(all|week|day)$/.test(period) || !/^\d{8}$/.test(day)) return send(res, 400, { error: 'bad period' }, origin);
-    const board = period === 'all' ? 'all' : period === 'week' ? 'week-' + weekOf(day) : 'daily-' + day;
+    const board = P + (period === 'all' ? 'all' : period === 'week' ? 'week-' + weekOf(day) : 'daily-' + day);
     const list = db.boards[board] || [];
     const offset = Math.max(0, Math.floor(+url.searchParams.get('offset') || 0)), limit = Math.min(PAGE_MAX, Math.max(1, Math.floor(+url.searchParams.get('limit') || 25)));
     const me = cleanName(url.searchParams.get('me')).toLowerCase(), mi = me ? list.findIndex(e => e.name.toLowerCase() === me) : -1;
@@ -89,11 +92,11 @@ http.createServer((req, res) => {
     const name = cleanName(d.name), score = Math.floor(+d.score), day = String(d.day || '');
     if (!name || !(score >= 0 && score <= MAX_SCORE)) return send(res, 400, { error: 'bad score' }, origin);
     const ip = String(req.headers['fly-client-ip'] || req.socket.remoteAddress);
-    if (tooFast(ip + '|' + name.toLowerCase())) return send(res, 429, { error: 'slow down' }, origin);
+    if (tooFast(P + ip + '|' + name.toLowerCase())) return send(res, 429, { error: 'slow down' }, origin);
     // Free flights count for the player's own records only; the leaderboard is Daily Flights.
     if (!dayOk(day)) return send(res, 400, { error: 'daily flights only' }, origin);
-    const entry = { name, score, at: Date.now() }, b = 'daily-' + day;
-    const best = add(b, { ...entry }); add('week-' + weekOf(day), { ...entry }); add('all', { ...entry });
+    const entry = { name, score, at: Date.now() }, b = P + 'daily-' + day;
+    const best = add(b, { ...entry }); add(P + 'week-' + weekOf(day), { ...entry }); add(P + 'all', { ...entry });
     prune(); save();
     send(res, 200, { ok: true, kept: best > score, best, rank: db.boards[b].findIndex(e => e.name.toLowerCase() === name.toLowerCase()) + 1 }, origin);
   });

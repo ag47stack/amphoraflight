@@ -339,5 +339,46 @@ test('trails: Classic by default; four bought 250 to 1,000; Ichor at 300; Thread
   s.trails.equipped = 'hippocrene'; const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.trails.equipped, 'hippocrene'); assert.ok(r.trails.owned.moira !== undefined);
   const bad = P.repair({ trails: { owned: { hippocrene: 'x', bogus: 1 }, equipped: 'daphne' } }); assert.deepEqual(Object.keys(bad.trails.owned), ['classic']); assert.equal(bad.trails.equipped, 'classic');
 });
+test('Gifts: unlock at 75 / 125 / 175 from the Mortal best; 20 / 30 / 60 laurels a use; 2 / 2 / 1 charges', () => {
+  assert.deepEqual(D.GIFTS.map(g => [g.id, g.at, g.cost, g.max]), [['hermes', 75, 20, 2], ['zeus', 125, 30, 2], ['athena', 175, 60, 1]]);
+  assert.equal(D.GIFTS.find(g => g.id === 'hermes').gates, 3); assert.equal(D.GIFT_RULES.lastScore, 289);
+  const s = P.newSave(); s.best = 74; assert.equal(P.giftState(s, 'hermes'), 'locked'); assert.equal(P.useGift(s, 'hermes'), false);
+  s.best = 125; assert.equal(P.giftState(s, 'hermes'), 'poor'); assert.equal(P.giftState(s, 'zeus'), 'poor'); assert.equal(P.giftState(s, 'athena'), 'locked');
+  s.laurels = { balance: 45, lifetime: 45 }; assert.equal(P.giftState(s, 'hermes'), 'ready');
+  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 25); assert.equal(P.giftCharges(s, 'hermes'), 1); assert.equal(s.laurels.lifetime, 45);
+  assert.equal(P.useGift(s, 'zeus'), false, 'not enough laurels: nothing is taken'); assert.equal(s.laurels.balance, 25); assert.equal(P.giftCharges(s, 'zeus'), 2);
+  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(P.giftCharges(s, 'hermes'), 0); assert.equal(P.giftState(s, 'hermes'), 'empty');
+  assert.equal(P.useGift(s, 'hermes'), false); assert.equal(s.laurels.balance, 5);
+  assert.deepEqual(P.newGifts(s), ['hermes', 'zeus']); assert.deepEqual(P.newGifts(s), [], 'each unlock is announced once');
+});
+test('Gifts: an empty Gift refills to full with its price in laurels or one rewarded advert, never while charges remain', () => {
+  const s = P.newSave(); s.best = 200; s.laurels = { balance: 100, lifetime: 0 };
+  assert.equal(P.refillGift(s, 'athena', 'laurels'), false, 'still full');
+  s.gifts.charges.athena = 0; s.gifts.charges.zeus = 0;
+  assert.equal(P.refillGift(s, 'athena', 'free'), false);
+  assert.equal(P.refillGift(s, 'athena', 'laurels'), true); assert.equal(s.laurels.balance, 40); assert.equal(P.giftCharges(s, 'athena'), 1);
+  s.laurels.balance = 10; assert.equal(P.refillGift(s, 'zeus', 'laurels'), false); assert.equal(P.refillGift(s, 'zeus', 'advert'), true); assert.equal(P.giftCharges(s, 'zeus'), 2); assert.equal(s.laurels.balance, 10);
+  assert.equal(P.giftCharges(s, 'hermes'), 2, 'one advert refills one Gift only');
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.gifts.charges.zeus, 2); assert.equal(r.gifts.charges.athena, 1);
+  assert.equal(P.repair({ gifts: { charges: { zeus: 9, bogus: 1 } } }).gifts.charges.zeus, 2); assert.equal(P.repair({}).settings.gifts, true);
+});
+test('Blessed flights: their own best only; laurels spendable only; Mortal best, stats, history and artefacts untouched', () => {
+  const s = P.newSave(); s.best = 80;
+  const before = JSON.stringify({ best: s.best, stats: s.stats, history: s.history, ach: s.ach, secret: s.secret, lifetime: s.laurels.lifetime, today: s.today });
+  const r = P.finishBlessed(s, { id: 5, legit: true, score: 300, laurels: 12, died: true, immortal: true, lvl: 7 });
+  assert.equal(r.newBest, true); assert.equal(s.blessed.best, 300); assert.equal(s.blessed.flights, 1); assert.equal(s.laurels.balance, 12);
+  assert.equal(JSON.stringify({ best: s.best, stats: s.stats, history: s.history, ach: s.ach, secret: s.secret, lifetime: s.laurels.lifetime, today: s.today }), before);
+  assert.equal(s.skins.owned.immortal, undefined, 'a Blessed 300 never gives the Immortal Pegasus');
+  assert.equal(P.finishBlessed(s, { id: 5, legit: true, score: 1, laurels: 1 }), null, 'never recorded twice');
+  assert.equal(P.finishBlessed(s, { id: 6, legit: false, score: 400, laurels: 9 }).recorded, false); assert.equal(s.blessed.best, 300);
+});
+test('Daily bonus: +25 spendable laurels once a day, when the third Daily Flight of the day ends (Mortal or Blessed)', () => {
+  const s = P.newSave(), day = new Date(2026, 11, 19, 10).getTime(), f = (id, extra) => ({ id, legit: true, daily: true, score: 3, laurels: 0, available: 0, missed: 0, bestStreak: 0, pillars: 3, gates: 0, meteors: 0, lvl: 0, duration: 5, died: true, bestBefore: 0, ...extra });
+  assert.equal(P.finishFlight(s, f(1), day).dailyBonus, 0); assert.equal(P.finishBlessed(s, f(2), day + 1).dailyBonus, 0);
+  assert.equal(P.finishFlight(s, f(3, { daily: false }), day + 2).dailyBonus, 0, 'a Free Flight does not count');
+  assert.equal(P.finishFlight(s, f(4), day + 3).dailyBonus, 25); assert.equal(s.laurels.balance, 25); assert.equal(s.laurels.lifetime, 0);
+  assert.equal(P.finishFlight(s, f(5), day + 4).dailyBonus, 0, 'once a day');
+  assert.equal(P.finishFlight(s, f(6), day + 864e5).dailyBonus, 0);
+});
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

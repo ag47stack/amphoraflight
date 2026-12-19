@@ -77,3 +77,24 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
   in both the dashboard and the app. UK/EU players are asked first (Accept or Decline); Declining keeps every
   part of the game, without adverts or advert rewards.
 - Final pack prices, and the price of Remove Adverts.
+
+## Gifts of the Gods (in testing: developer profile only)
+
+Agreed with the owner on 19 Dec 2026. Switched on only in the developer profile (`?dev`) until the owner
+has tested them; the App Store build sets `AMPHORA_GIFTS` once they are approved.
+
+| Gift | Unlock (Mortal best) | Cost per use | Charges | Effect |
+|---|---:|---:|---:|---|
+| Hermes' Sandals | 75 | 20 laurels | 2 | Carries Pegasus through the next three gates, then hands control back |
+| Zeus's Bolt | 125 | 30 laurels | 2 | Shatters the next three gates; the player still flies |
+| Athena's Aegis | 175 | 60 laurels | 1 | A shield that takes one crash, then a brief recovery |
+
+- One Gift per flight, in Free or Daily Flight, and none from 290 (the Final Meteor and Immortality are untouched).
+- A use takes the laurels and one charge together. An empty Gift is refilled between flights, to full, with
+  laurels (the price of one use) or one rewarded advert (one advert refills one Gift). No free refills.
+- A flight with a Gift is **Blessed**: it counts only for the Blessed best (Records: "Mortal" and "Blessed") and
+  the Blessed board in The Pantheon ("Mortal · Blessed"). Artefacts earned before the Gift in that flight stay;
+  nothing after it counts towards artefacts, unlocks, statistics or lifetime laurels. Laurels caught are spendable.
+- Flying all three Daily Flights in a day gives +25 spendable laurels, once a day.
+- Rough cost in ordinary play (about one laurel per 9 points; estimates, not measured): about 4 to 6 flights per use
+  for a player at each unlock level.
