@@ -253,6 +253,9 @@ later, the planned leaderboard IDs are `amphoraflight.daily`, `amphoraflight.wee
 
 - **Privacy Policy URL:** https://ag47stack.github.io/amphoraflight/privacy.html
 - **Support URL:** https://ag47stack.github.io/amphoraflight/support.html
+- **Marketing URL (the developer website):** https://ag47stack.github.io (repository `ag47stack/ag47stack.github.io`, live
+  19 December 2026). app-ads.txt goes at its root, https://ag47stack.github.io/app-ads.txt, once the lines are
+  copied from the Unity dashboard. Enter the same root domain in Unity's Organization Settings, Developer Website.
 - **Support and privacy contact:** amphoraflight@gmail.com
 - **App Review contact email:** for you to confirm. It isn't set anywhere in the project.
 
