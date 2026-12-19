@@ -117,6 +117,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 .stall .st.mys{color:var(--gold);letter-spacing:.06em}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
 .stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#adoff{position:absolute;inset:0;z-index:23;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08e0;border-radius:14px}#adoff[hidden]{display:none}#adoff .card{background:#150d08;width:min(330px,100%);border:1px solid var(--gold);border-radius:14px;padding:22px 20px 14px;text-align:center}#adoff h2{margin:0 0 10px;font:800 22px Cinzel,serif;color:var(--clay)}#adoff p{margin:0 0 10px;font:15px/1.45 Marcellus,serif;color:#e3cfa6}#adoff p b{color:var(--gold);font-weight:400}#adoffgo{display:block;width:100%;margin:14px 0 0;min-height:50px}
 #adc{position:absolute;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;padding:18px;background:#150d08e8;border-radius:14px}#adc[hidden]{display:none}#adc .card{background:#150d08;position:relative;text-align:left;width:min(330px,100%)}#adc h1{font-size:21px;line-height:1.15;text-align:center;margin:0 22px 6px}#adc p{font-size:14.5px;line-height:1.4}.adcb{display:flex;gap:10px;margin-top:16px}.adcb button{flex:1;margin:0;min-height:48px;padding:0 8px}.adcx{position:absolute;top:6px;right:6px;margin:0;min-height:40px;width:40px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink);font-size:24px;line-height:1}.adcl{text-align:center;margin-top:10px}.adcnow{color:var(--gold);text-align:center}#adc .card:focus{outline:none}
 #dlim{position:absolute;inset:0;z-index:19;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08e0;border-radius:14px}#dlim .card{background:#150d08}#dlim[hidden]{display:none}#dlim h1{font-size:24px;line-height:1.15}#dlt{color:var(--gold);font:700 14px Cinzel,serif;letter-spacing:.06em;margin-top:10px}
 #settings{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#settings[hidden]{display:none}
@@ -251,6 +252,13 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
     <p id="dlt"></p>
     <div class="btns"><button id="dlad" type="button" hidden>Watch an advert for one more</button><button id="dlfree" type="button">Free flight</button><button id="dlback" type="button" class="alt">Back</button></div>
     <p class="keys" id="dln"></p>
+  </div></div>
+  <div id="adoff" hidden role="dialog" aria-modal="true" aria-labelledby="adoffh"><div class="card" tabindex="-1">
+    <h2 id="adoffh">Adverts are off</h2>
+    <p>You chose not to allow adverts in Privacy choices, so rewards from adverts are paused. Everything else in the game works as usual.</p>
+    <p><b>To turn them on:</b> tap Privacy choices below, then Accept. You can change this any time in Settings, under Privacy choices.</p>
+    <button type="button" id="adoffgo">Privacy choices</button>
+    <button type="button" id="adoffx" class="txt">Not now</button>
   </div></div>
   <div id="adc" hidden role="dialog" aria-modal="true" aria-labelledby="adch" aria-describedby="adcp1"><div class="card" tabindex="-1">
     <button type="button" class="adcx" id="adcx" aria-label="Close without choosing">×</button>
@@ -684,7 +692,7 @@ const dblUI = () => {
   $('lwon').hidden = !o; if (!o) return giftOverUI();
   $('lgot').textContent = o.done ? n * 2 + ' laurels earned' : n + (n === 1 ? ' laurel' : ' laurels') + ' collected';
   $('lgot').classList.toggle('done', !!o.done);
-  $('dbl').hidden = !(NATIVE && n > 0 && !o.done && AmphoraAdverts.canOffer());
+  $('dbl').hidden = !(NATIVE && n > 0 && !o.done && (AmphoraAdverts.canOffer() || AmphoraAdverts.blockedByChoice()));
   giftOverUI();
   if (!$('rw').hidden) rwUI();
 };
@@ -712,7 +720,7 @@ const rwClose = () => {
   dblUI(); const f = !$('dbl').hidden ? $('dbl') : $('again'); if (mode === 'over' && !$('panel').hidden) f.focus({ preventScroll: true });
 };
 const RWMSG = { notFinished: 'The ad did not finish, so no extra laurels were added. You keep your {n}.', failed: 'No ad could be loaded just now. You keep your {n}.' };
-$('dbl').addEventListener('click', () => { snd('tap'); rwOpen(); });
+$('dbl').addEventListener('click', () => { if (AmphoraAdverts.blockedByChoice()) return adOffPop(); snd('tap'); rwOpen(); });
 $('rwno').addEventListener('click', () => { snd('tap'); rwClose(); });
 $('rwyes').addEventListener('click', async () => {
   const o = overRes; if (!o || o.busy || o.done || !(o.n > 0)) return;
@@ -1677,12 +1685,12 @@ const shopHTML = s => {
   if (!NATIVE || !AmphoraStore.available()) return '';
   const St = AmphoraStore, gift = PR.canTakeAdGift(s), adOk = AmphoraAdverts.canOffer();
   let h = '<section class="shop" aria-label="Get laurels"><h2>Get laurels</h2>';
-  if (gift && AmphoraAdverts.blockedByChoice()) h += '<p class="note" id="sgiftoff">Today\'s advert gift is off because adverts are off. You can turn them on in Settings, under Privacy choices.</p>';
-  else h += '<button type="button" class="alt gift" id="sgift"' + (gift && adOk && !shopBusy ? '' : ' disabled') + '>' + (gift ? (shopBusy === 'gift' ? 'Loading advert…' : 'Watch an advert: +' + PR.AD_GIFT + ' laurels') : 'Today\'s gift is taken. Back tomorrow') + '</button>';
+  const aoff = AmphoraAdverts.blockedByChoice();
+  h += '<button type="button" class="alt gift" id="sgift"' + (gift && (adOk || aoff) && !shopBusy ? '' : ' disabled') + '>' + (gift ? (shopBusy === 'gift' ? 'Loading advert…' : 'Watch an advert: +' + PR.AD_GIFT + ' laurels') : 'Today\'s gift is taken. Back tomorrow') + '</button>';
   const packs = St.products.filter(p => p.laurels);
   if (St.state === 'ready' && packs.length) {
     h += '<div class="packs">' + packs.map(p => '<button type="button" class="pack" data-pid="' + esc(p.id) + '"' + (shopBusy ? ' disabled' : '') + '>' + (p.best ? '<span class="bv">Best value</span>' : '') + '<b>' + n0(p.laurels) + '</b><span>laurels</span><em>' + esc(p.price) + '</em></button>').join('') + '</div>';
-  } else h += '<p class="note">' + (St.state === 'loading' ? 'Opening the shop…' : St.state === 'blocked' ? 'Purchases are turned off on this device (Screen Time).' : 'The shop needs an internet connection.') + (St.state === 'offline' ? ' <button type="button" class="alt mini" id="sretry">Try again</button>' : '') + '</p>';
+  } else h += '<p class="note">' + (St.state === 'loading' ? 'Opening the shop…' : St.state === 'blocked' ? 'Purchases are turned off on this device (Screen Time).' : St.state === 'none' ? 'The laurel packs are not available from the App Store just now. Please try again later.' : 'The shop needs an internet connection.') + (St.state === 'offline' || St.state === 'none' ? ' <button type="button" class="alt mini" id="sretry">Try again</button>' : '') + '</p>';
   const ra = St.products.find(p => p.removeAds);
   if (ra && !s.purchases.removeAds) h += '<button type="button" class="alt mini" id="sremove" data-pid="' + esc(ra.id) + '"' + (shopBusy ? ' disabled' : '') + '>Remove adverts between flights · ' + esc(ra.price) + '</button>';
   h += '<p class="note" id="shopmsg" aria-live="polite">' + esc(shopMsg) + '</p>';
@@ -1726,7 +1734,7 @@ const giftsHTML = s => {
       h += '<p class="gm">' + g.cost + ' laurels a use · ' + n + ' of ' + g.max + ' <span class="gc">' + Array.from({ length: g.max }, (_, i) => '<b' + (i < n ? ' class="f"' : '') + '></b>').join('') + '</span></p>';
       if (n <= 0) {
         h += '<div class="gb"><button type="button" class="alt" data-grefill="' + g.id + '"' + (s.laurels.balance >= g.cost && !giftBusy ? '' : ' disabled') + '>Refill · ' + g.cost + ' laurels</button>';
-        if (NATIVE && !AmphoraAdverts.blockedByChoice()) h += '<button type="button" class="alt" data-gad="' + g.id + '"' + (AmphoraAdverts.canOffer() && !giftBusy ? '' : ' disabled') + '>' + (giftBusy === g.id ? 'Loading advert…' : 'Watch ad to refill') + '</button>';
+        if (NATIVE) h += '<button type="button" class="alt" data-gad="' + g.id + '"' + ((AmphoraAdverts.canOffer() || AmphoraAdverts.blockedByChoice()) && !giftBusy ? '' : ' disabled') + '>' + (giftBusy === g.id ? 'Loading advert…' : 'Watch ad to refill') + '</button>';
         h += '</div>';
       }
     }
@@ -1812,9 +1820,9 @@ $('stables').addEventListener('click', async e => {
   const pk = e.target.closest('.pack, #sremove'); if (pk) return shopBuy(pk.dataset.pid);
   if (e.target.closest('#sretry')) return AmphoraStore.load();
   const gr = e.target.closest('[data-grefill]'); if (gr) return giftRefill(gr.dataset.grefill, 'laurels');
-  const ga = e.target.closest('[data-gad]'); if (ga) return giftRefill(ga.dataset.gad, 'advert');
+  const ga = e.target.closest('[data-gad]'); if (ga) { if (AmphoraAdverts.blockedByChoice()) return adOffPop(); return giftRefill(ga.dataset.gad, 'advert'); }
   if (e.target.closest('#sgift')) {
-    const g = $('sgift'); if (g.disabled || shopBusy) return; shopBusy = 'gift'; shopMsg = ''; reStables();
+    const g = $('sgift'); if (g.disabled || shopBusy) return; if (AmphoraAdverts.blockedByChoice()) return adOffPop(); shopBusy = 'gift'; shopMsg = ''; reStables();
     let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyGift', () => !$('stables').hidden); } catch (e2) {}
     shopBusy = false;
     const ok = r === 'rewarded' && SV() && PR.takeAdGift(SV());
@@ -2002,8 +2010,8 @@ const untilMidnight = () => { const n = new Date(), m = new Date(n.getFullYear()
   return h ? h + ' h ' + (mi === 60 ? 59 : mi) + ' min' : mi + ' min'; };
 const dlUI = () => {
   const s = SV(), ads = AmphoraAdverts.canOffer(), more = !!s && PR.canAddDailyTry(s), off = AmphoraAdverts.blockedByChoice();
-  $('dlad').hidden = !(ads && more);
-  $('dln').textContent = !NATIVE ? 'In the App Store version, an advert will earn one more Daily Flight.' : !more ? 'You have used today\'s extra flights.' : off ? 'Adverts are off, so there is no extra flight from an advert. You can turn adverts on in Settings, under Privacy choices.' : '';
+  $('dlad').hidden = !((ads || off) && more);
+  $('dln').textContent = !NATIVE ? 'In the App Store version, an advert will earn one more Daily Flight.' : !more ? 'You have used today\'s extra flights.' : '';
 };
 const dailyLimit = () => {
   $('dlt').textContent = 'A new course opens in ' + untilMidnight();
@@ -2014,7 +2022,7 @@ const dailyLimit = () => {
 $('dlfree').addEventListener('click', () => start('free'));
 $('dlback').addEventListener('click', () => { $('dlim').hidden = true; (!$('panel').hidden ? $('again') : $('play')).focus({ preventScroll: true }); });
 $('dlad').addEventListener('click', async () => {
-  const b = $('dlad'); if (b.disabled) return; b.disabled = true; b.textContent = 'Loading advert…'; $('dln').textContent = '';
+  const b = $('dlad'); if (b.disabled) return; if (AmphoraAdverts.blockedByChoice()) return adOffPop(); b.disabled = true; b.textContent = 'Loading advert…'; $('dln').textContent = '';
   let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyExtra', () => !$('dlim').hidden); } catch (e) {}
   b.disabled = false; b.textContent = 'Watch an advert for one more';
   if (r === 'rewarded' && SV() && PR.addDailyTry(SV())) { try { AmphoraSave.persist(); } catch (e) {} start('daily'); return; }
@@ -2037,7 +2045,15 @@ const adcAsk = again => new Promise(res => {
   if ($('adc').hidden) adcBack = document.activeElement;
   $('adc').hidden = false; $('adc').querySelector('.card').scrollTop = 0; $('adc').querySelector('.card').focus({ preventScroll: true });
 });
-AmphoraAdverts.onConsentNeeded = again => adcAsk(!!again);   // only ever from a tap: an advert button or Privacy choices
+AmphoraAdverts.onConsentNeeded = again => adcAsk(!!again);
+// An advert button while adverts are off (the player declined in Privacy choices): explain how to turn them on.
+let adoffBack = null;
+const adOffPop = () => { adoffBack = document.activeElement; $('adoff').hidden = false; snd('tap'); $('adoffgo').focus({ preventScroll: true }); };
+const adOffClose = () => { $('adoff').hidden = true; const b = adoffBack; adoffBack = null; if (b && b.isConnected && !b.closest('[hidden]')) b.focus({ preventScroll: true }); };
+$('adoffx').addEventListener('click', () => { snd('tap'); adOffClose(); });
+$('adoffgo').addEventListener('click', () => { adOffClose(); snd('tap'); AmphoraAdverts.showPrivacyChoices(); });
+$('adoff').addEventListener('click', e => { if (e.target === $('adoff')) adOffClose(); });
+addEventListener('keydown', e => { if (!$('adoff').hidden && e.key === 'Escape') adOffClose(); });   // only ever from a tap: an advert button or Privacy choices
 const adcClose = v => {
   if ($('adc').hidden) return;
   $('adc').hidden = true; snd('tap');

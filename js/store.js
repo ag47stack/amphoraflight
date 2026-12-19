@@ -15,7 +15,7 @@
   let queue = Promise.resolve();
 
   const Store = {
-    state: 'unavailable',   // 'unavailable' (web) | 'loading' | 'ready' | 'offline' | 'blocked' (purchases turned off on this device)
+    state: 'unavailable',   // 'unavailable' (web) | 'loading' | 'ready' | 'none' (the App Store sent no packs) | 'offline' | 'blocked' (purchases turned off on this device)
     products: [],           // [{ id, laurels?, removeAds?, best?, price (localised by StoreKit), title }]
     onChange: null,         // called when products or state change
     onCredit: null,         // called with (result, transaction, source) when laurels or remove-adverts are credited
@@ -38,7 +38,7 @@
         const r = await p.getProducts({ productIds: C.products.map(x => x.id) });
         const byId = Object.fromEntries(((r && r.products) || []).map(x => [x.productId, x]));
         this.products = C.products.filter(x => byId[x.id]).map(x => ({ ...x, price: byId[x.id].price, title: byId[x.id].title }));
-        this.state = this.products.length ? 'ready' : 'offline';
+        this.state = this.products.length ? 'ready' : navigator.onLine === false ? 'offline' : 'none';   // online but no packs: not set up or approved in App Store Connect yet
       } catch (e) { this.state = 'offline'; }
       this.changed();
     },
