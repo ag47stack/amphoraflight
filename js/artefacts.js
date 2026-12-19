@@ -1,4 +1,4 @@
-// Amphora Flight: the 31 artefacts of the Treasury of Delphi and the bonus Herald Staff of Iris, drawn on canvas (no image files).
+// Amphora Flight: the 33 artefacts of the Treasury of Delphi and the bonus Herald Staff of Iris, drawn on canvas (no image files).
 // Each is drawn in a 100 x 100 box from a palette, so the same drawing serves three looks:
 //   'gold'   – unlocked, in its own colours
 //   'sealed' – a locked award: a plain sealed stone tablet. It never shows the artefact, so nothing is spoiled
@@ -300,6 +300,33 @@
       leaf(c, 24, 84, 10, 2.4, .5, k.d, '#7a6440'); leaf(c, 72, 88, 10, 2.4, -.4, k.d, '#7a6440');
     }],
     fall: [pal('gold'), (c, k) => bridle(c, k, true)],
+    phaethon: [pal('gold', '#ff9a3c', '#fff6dc'), (c, k) => { // the sun chariot, overturned, under Zeus's bolt
+      const g = c.createRadialGradient(62, 58, 4, 62, 58, 34); g.addColorStop(0, 'rgba(255,170,70,.7)'); g.addColorStop(1, 'rgba(255,170,70,0)'); c.fillStyle = g; c.fillRect(24, 22, 76, 72);
+      c.save(); c.translate(52, 64); c.rotate(-.42);
+      const car = P('M-26 -4 L 18 -4 C 24 -4 26 -10 24 -20 C 22 -28 12 -30 6 -26 L 6 -14 L -22 -14 Z');
+      fill(c, grad(c, k, -26, -30, 24, 0), car); stroke(c, k.b, 1.6, car);
+      stroke(c, k.b, 1, P('M-18 -10 L 14 -10 M10 -22 C 16 -24 20 -20 18 -14'));
+      stroke(c, k.b, 3, P('M-30 -8 L -46 -16')); stroke(c, k.a, 1.6, P('M-30 -8 L -46 -16'));
+      c.restore();
+      circ(c, 60, 72, 14); stroke(c, k.b, 5); circ(c, 60, 72, 14); stroke(c, k.a, 3);
+      c.strokeStyle = k.b; c.lineWidth = 1.6; for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3 + .3; c.beginPath(); c.moveTo(60, 72); c.lineTo(60 + Math.cos(t) * 13, 72 + Math.sin(t) * 13); c.stroke(); }
+      circ(c, 60, 72, 3.4); fill(c, k.c); stroke(c, k.b, 1);
+      for (let i = 0; i < 7; i++) { const t = -Math.PI * .95 + i * .34; stroke(c, k.d, 2, P('M' + (60 + Math.cos(t) * 18) + ' ' + (72 + Math.sin(t) * 18) + ' L ' + (60 + Math.cos(t) * 24) + ' ' + (72 + Math.sin(t) * 24))); }
+      const bolt = P('M34 4 L 22 30 L 32 30 L 20 54 L 44 24 L 33 24 L 44 4 Z');
+      c.shadowColor = '#fff1bf'; c.shadowBlur = 6; fill(c, k.e, bolt); c.shadowBlur = 0; stroke(c, k.b, 1.2, bolt);
+      stroke(c, k.b, 1.2, P('M70 90 l 3 -6 l 3 6 M80 88 l 2 -4 l 2 4 M18 88 l 3 -6 l 3 6'));
+    }],
+    tithonus: [pal('gold', '#c9e6b0', '#fff6dc'), (c, k) => { // a golden cicada, its wings spread
+      const wl = P('M48 40 C 30 36 14 44 10 62 C 16 70 30 66 48 52 Z'), wr = P('M52 40 C 70 36 86 44 90 62 C 84 70 70 66 52 52 Z');
+      [wl, wr].forEach(w => { fill(c, 'rgba(240,250,230,.55)', w); stroke(c, k.b, 1.3, w); });
+      c.strokeStyle = k.b; c.lineWidth = .8; [[46, 44, 18, 58], [46, 48, 26, 64], [40, 41, 16, 52]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); c.beginPath(); c.moveTo(100 - a, b); c.lineTo(100 - x, y); c.stroke(); });
+      const body = P('M50 28 C 60 28 62 40 60 56 C 58 70 54 80 50 82 C 46 80 42 70 40 56 C 38 40 40 28 50 28 Z');
+      fill(c, grad(c, k, 40, 28, 62, 82), body); stroke(c, k.b, 1.6, body);
+      c.strokeStyle = k.b; c.lineWidth = 1; for (let i = 0; i < 4; i++) { const y = 56 + i * 6; c.beginPath(); c.moveTo(43 + i, y); c.quadraticCurveTo(50, y + 3, 57 - i, y); c.stroke(); }
+      ell(c, 50, 26, 11, 7); fill(c, grad(c, k, 40, 20, 60, 34)); stroke(c, k.b, 1.4);
+      circ(c, 40, 24, 3.6); fill(c, k.b); circ(c, 60, 24, 3.6); fill(c, k.b); circ(c, 39, 23, 1.2); fill(c, k.c); circ(c, 59, 23, 1.2); fill(c, k.c);
+      stroke(c, k.b, 1.2, P('M44 34 L 30 40 L 26 48 M56 34 L 70 40 L 74 48 M45 44 L 32 54 M55 44 L 68 54'));
+    }],
   };
 
   // The golden bridle, whole (Bellerophon) or snapped (The Fall of Bellerophon)

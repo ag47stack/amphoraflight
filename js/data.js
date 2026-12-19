@@ -6,7 +6,7 @@
     { id: 'riches', name: 'Riches of the Gods', blurb: 'Laurels gathered across every flight.' },
     { id: 'labours', name: 'Labours of Heracles', blurb: 'Dedication, endurance and long mastery.' },
     { id: 'feats', name: 'Feats of Legend', blurb: 'Exceptional skill and other ways to fly.' },
-    { id: 'tragedies', name: 'Greek Tragedies', blurb: 'Seven secrets. Their names are hidden until they find you.' },
+    { id: 'tragedies', name: 'Greek Tragedies', blurb: 'Nine secrets. Their names are hidden until they find you.' },
   ];
 
   // greek/say: the name in Greek letters and how to say it; source: where the story is told in ancient writing;
@@ -227,6 +227,14 @@
       req: 'Score zero, then beat your personal best in your very next flight.',
       lore: "Herodotus tells of a phoenix that carried its father's remains to Egypt in a shell of myrrh. In later stories, the phoenix rose from its own ashes and began life anew.",
       link: 'From nothing to a new best in a single flight.' },
+    { id: 'phaethon', cat: 'tragedies', secret: true, name: 'Phaethon — Struck from the Sky', artefact: 'Fallen Sun Chariot', kind: 'phaethon', goal: 3,
+      greek: "Φαέθων", say: "FAY-eh-thon", source: "Ovid, Metamorphoses, book 1, line 750, to book 2, line 400",
+      fact: "In Ovid’s story, Phaethon’s sisters wept for him for so long that they turned into poplar trees, and their tears hardened into amber.",
+      more: "https://en.wikipedia.org/wiki/Phaethon",
+      req: 'Fall within a second of a lightning bolt, three times.',
+      lore: "Phaethon begged his father Helios, god of the sun, to let him drive the sun chariot for a single day. The horses felt a weak hand on the reins and bolted, and the sun scorched the earth, until Zeus struck the boy down with a thunderbolt.",
+      quote: 'He asked to carry the sun. The sky would not forgive him.',
+      link: 'Three falls beneath the lightning of Zeus.' },
     { id: 'tantalus', cat: 'tragedies', secret: true, name: 'Tantalus — Eternal Torment', artefact: 'Forbidden Fruit', kind: 'tantalus', goal: 2,
       greek: "Τάνταλος", say: "TAN-ta-los", source: "Homer, Odyssey, book 11, lines 582–592",
       fact: "In the myth, fruit hung just above Tantalus. Every time he reached for it, the branches lifted out of reach.",
@@ -251,11 +259,19 @@
       lore: 'Proud after his victories, Bellerophon tried to ride Pegasus up to Olympus itself. Zeus sent a gadfly to sting the horse, and Bellerophon fell to earth while Pegasus flew on alone.',
       quote: 'You reached the heavens, but the gods would not let you stay.',
       link: 'Immortal for a moment, then cast down.' },
+    { id: 'tithonus', cat: 'tragedies', secret: true, name: 'Tithonus — Endless Years', artefact: 'Golden Cicada', kind: 'tithonus', goal: 400,
+      greek: "Τιθωνός", say: "ti-THOH-nos", source: "Homeric Hymn to Aphrodite, lines 218–238",
+      fact: "In later versions of the myth, Tithonus shrank until he became a cicada, an insect whose song carries on through the long summer days.",
+      more: "https://en.wikipedia.org/wiki/Tithonus",
+      req: 'Reach Immortality, then keep flying to 400 points.',
+      lore: "Eos, goddess of the dawn, loved the Trojan prince Tithonus and asked Zeus to make him immortal. She forgot to ask that he stay young. He lived on and on, older and frailer each year, until she shut him away behind shining doors.",
+      quote: 'Immortal, but never young again.',
+      link: 'Long past Immortality, and still the years went on.' },
   ];
 
   const RANKS = [
     { at: 0, name: 'Mortal' }, { at: 5, name: 'Warrior' }, { at: 10, name: 'Hero' }, { at: 15, name: 'Champion' },
-    { at: 20, name: 'Demigod' }, { at: 25, name: 'Olympian' }, { at: 31, name: 'Eternal' },
+    { at: 20, name: 'Demigod' }, { at: 25, name: 'Olympian' }, { at: 33, name: 'Eternal' },
   ];
 
   // Colours for each Pegasus. body/wing/inc (incised lines)/eye; out: an outline for light bodies.

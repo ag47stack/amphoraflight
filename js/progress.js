@@ -5,7 +5,7 @@
   const D = root.AMPHORA_DATA || (typeof require === 'function' ? require('./data.js') : null);
   const SAVE_VERSION = 2;   // 2: seven milestones (25 to 300); version 1 saves had six (50 to 300)
   const HISTORY_KEEP = 20;
-  // CORE: the 31 artefacts that count for ranks (Eternal at 31). STANDARD: the 24 of them that are not secret, all
+  // CORE: the 33 artefacts that count for ranks (Eternal at 33). STANDARD: the 24 of them that are not secret, all
   // needed for the Aether Pegasus. Bonus artefacts (Iris's Herald Staff) are in neither.
   const CORE = D.ACHIEVEMENTS.filter(a => !a.bonus).map(a => a.id);
   const STANDARD = D.ACHIEVEMENTS.filter(a => !a.secret && !a.bonus).map(a => a.id);
@@ -38,7 +38,7 @@
       // milestones: flights that reached each milestone (25, 50, 100, 150, 200, 250, 300)
       milestones: [0, 0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
     },
-    secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0 },
+    secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0, phaethon: 0 },
     history: [],
     ach: {},                       // id -> { at: ms, retro?: true }
     skins: { owned: { classic: 0 }, equipped: 'classic' },
@@ -86,7 +86,7 @@
     }
     if (raw.secret) s.secret = {
       same: raw.secret.same && typeof raw.secret.same === 'object' ? { score: typeof raw.secret.same.score === 'number' ? raw.secret.same.score : -1, n: num(raw.secret.same.n, 0) } : s.secret.same,
-      lastZero: raw.secret.lastZero === true, tantalus: num(raw.secret.tantalus, 0),
+      lastZero: raw.secret.lastZero === true, tantalus: num(raw.secret.tantalus, 0), phaethon: num(raw.secret.phaethon, 0),
     };
     if (Array.isArray(raw.history)) s.history = raw.history.filter(h => h && typeof h.s === 'number').slice(-HISTORY_KEEP);
     if (raw.ach && typeof raw.ach === 'object') for (const a of D.ACHIEVEMENTS) if (raw.ach[a.id] && typeof raw.ach[a.id].at === 'number') s.ach[a.id] = { ...raw.ach[a.id] };
@@ -157,6 +157,7 @@
       case 'gates': return { cur: Math.min(a.goal, st.gates + (fl.gates || 0)), goal: a.goal };
       case 'visits': return { cur: Math.min(a.goal, st.visits), goal: a.goal };
       case 'tantalus': return { cur: Math.min(a.goal, s.secret.tantalus), goal: a.goal };
+      case 'phaethon': return { cur: Math.min(a.goal, s.secret.phaethon), goal: a.goal };
       default: return null;
     }
   };
@@ -190,6 +191,7 @@
       case 'gates': return st.gates >= a.goal;
       case 'visits': return st.visits >= a.goal;
       case 'tantalus': return s.secret.tantalus >= a.goal;
+      case 'phaethon': return s.secret.phaethon >= a.goal;
       default: return false;
     }
   };
@@ -338,9 +340,11 @@
       if (score >= 290 && score <= 298) { sec.tantalus++; if (sec.tantalus >= 2) unlock(s, 'tantalus', now, ach); }
       if (score === 299) unlock(s, 'icarus', now, ach);
       if (f.immortal && score >= 300 && score <= 309) unlock(s, 'fall', now, ach);
+      if (f.bolt) { sec.phaethon++; if (sec.phaethon >= 3) unlock(s, 'phaethon', now, ach); }   // fell within a second of a lightning bolt
     } else sec.same = { score: -1, n: 0 };
     if (sec.lastZero && f.bestBefore > 0 && score > f.bestBefore) unlock(s, 'phoenix', now, ach);   // there must be an existing best to beat
     sec.lastZero = score === 0;
+    if (f.immortal && score >= 400) unlock(s, 'tithonus', now, ach);   // the last tragedy: long past Immortality
 
     const r = reconcile(s, now);
     return { ach: ach.concat(r.ach), skins: r.skins, trails: r.trails, rankUp: r.rankUp, newBest, todayBest, recorded: true };

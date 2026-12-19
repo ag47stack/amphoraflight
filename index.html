@@ -444,7 +444,7 @@ const rngIn = (a, b) => a + rng() * (b - a);
 const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
-let mode = 'ready', peg, cols, ahead, wreaths, dust, flaps = [], pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
+let boltAt = -1e9, mode = 'ready', peg, cols, ahead, wreaths, dust, flaps = [], pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
 let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0, finalState = 0, flightBest = 0, pbDone = false;
 const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
 // Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
@@ -694,6 +694,7 @@ addEventListener('keydown', e => { if ($('au').hidden) return; e.stopImmediatePr
 const die = cause => {
   const ended = cause === 'ended';   // the player ended the flight from the pause screen: no crash, and no Greek Tragedy
   if (ended && fl) fl.died = false;
+  if (fl) fl.bolt = !ended && performance.now() - boltAt < 1000;   // Phaethon: struck down beneath the lightning
   lastCause = cause; mode = 'over'; $('pause').hidden = true; if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
   if (!ended) snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
@@ -783,7 +784,7 @@ const step = dt => {
   if (env.storm > .7 && env.gold < .1 && (env.nextBolt -= dt) <= 0) {
     const S = CFG.storm, x0 = rnd(50, W - 50), pts = [[x0, 50]];
     for (let y = 50; y < 300;) { y += rnd(22, 40); pts.push([pts[pts.length - 1][0] + rnd(-22, 22), y]); }
-    bolt = { pts, l: 1 }; env.flash = SET().reducedLightning ? 0 : S.flash; env.nextBolt = rnd(...S.boltEverySec); snd('thunder', { at: rnd(...S.thunderDelaySec) });
+    bolt = { pts, l: 1 }; boltAt = performance.now(); env.flash = SET().reducedLightning ? 0 : S.flash; env.nextBolt = rnd(...S.boltEverySec); snd('thunder', { at: rnd(...S.thunderDelaySec) });
   }
 
   // Meteors (from 400)

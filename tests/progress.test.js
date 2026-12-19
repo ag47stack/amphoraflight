@@ -14,12 +14,12 @@ const has = (s, id) => !!s.ach[id];
 const NOW = Date.UTC(2026, 11, 18, 12);
 
 console.log('Data');
-test('31 core achievements (24 standard, 7 secret) in five categories of 6/6/6/6/7, plus one bonus', () => {
-  assert.equal(D.ACHIEVEMENTS.length, 32); assert.equal(P.CORE.length, 31); assert.equal(P.STANDARD.length, 24);
+test('33 core achievements (24 standard, 9 secret) in five categories of 6/6/6/6/9, plus one bonus', () => {
+  assert.equal(D.ACHIEVEMENTS.length, 34); assert.equal(P.CORE.length, 33); assert.equal(P.STANDARD.length, 24);
   assert.deepEqual(D.ACHIEVEMENTS.filter(a => a.bonus).map(a => a.id), ['iris']);
   assert.ok(!P.CORE.includes('iris') && !P.STANDARD.includes('iris'));
-  assert.deepEqual(D.CATEGORIES.map(c => D.ACHIEVEMENTS.filter(a => a.cat === c.id && !a.bonus).length), [6, 6, 6, 6, 7]);
-  assert.equal(D.ACHIEVEMENTS.filter(a => a.secret).length, 7);
+  assert.deepEqual(D.CATEGORIES.map(c => D.ACHIEVEMENTS.filter(a => a.cat === c.id && !a.bonus).length), [6, 6, 6, 6, 9]);
+  assert.equal(D.ACHIEVEMENTS.filter(a => a.secret).length, 9);
   assert.ok(D.ACHIEVEMENTS.filter(a => a.secret).every(a => a.cat === 'tragedies'));
 });
 test('every achievement has a name, artefact, requirement, lore and connection', () => {
@@ -105,17 +105,26 @@ test('Fall of Bellerophon: 300 to 309 after Immortality in the same flight; 310 
 test('Tantalus, Icarus and Bellerophon ranges never overlap', () => {
   for (let sc = 280; sc <= 320; sc++) { const s = P.newSave(); s.secret.tantalus = 1; play(s, { score: sc, immortal: sc >= 300 }); const hit = ['tantalus', 'icarus', 'fall'].filter(i => has(s, i)); assert.ok(hit.length <= 1, sc + ': ' + hit); }
 });
+test('Phaethon: three falls within a second of lightning, counted across flights; a flight ended from pause does not count', () => {
+  const s = P.newSave(); play(s, { score: 60, bolt: true }); play(s, { score: 70, bolt: true }); play(s, { score: 80, bolt: false }); play(s, { score: 65, bolt: true, died: false });
+  assert.ok(!has(s, 'phaethon')); play(s, { score: 90, bolt: true }); assert.ok(has(s, 'phaethon'));
+});
+test('Tithonus, the last tragedy: Immortality and on to 400, not before', () => {
+  const s = P.newSave(); play(s, { score: 399, immortal: true }); assert.ok(!has(s, 'tithonus')); play(s, { score: 400, immortal: true }); assert.ok(has(s, 'tithonus'));
+  const ids = D.ACHIEVEMENTS.filter(a => a.cat === 'tragedies').map(a => a.id); assert.equal(ids.length, 9); assert.equal(ids[ids.length - 1], 'tithonus');
+});
 test('a flight ended from the pause menu (not a fall) never counts as a tragic death', () => { const s = P.newSave(); play(s, { score: 299, died: false }); assert.ok(!has(s, 'icarus')); });
 
 console.log('Ranks, skins and Aether');
-test('rank thresholds 0/5/10/15/20/25/31', () => {
-  const names = [0, 4, 5, 9, 10, 15, 20, 24, 25, 30, 31].map(n => D.RANKS[P.rankIndex(n)].name);
+test('rank thresholds 0/5/10/15/20/25/33', () => {
+  const names = [0, 4, 5, 9, 10, 15, 20, 24, 25, 32, 33].map(n => D.RANKS[P.rankIndex(n)].name);
   assert.deepEqual(names, ['Mortal', 'Mortal', 'Warrior', 'Warrior', 'Hero', 'Champion', 'Demigod', 'Demigod', 'Olympian', 'Olympian', 'Eternal']);
 });
-test('all 31 achievements give the Eternal rank, with a rank-up reported', () => {
-  const s = P.newSave(); for (const id of P.CORE.slice(0, 30)) s.ach[id] = { at: 1 }; s.ach.iris = { at: 1 }; P.reconcile(s);
-  assert.equal(P.unlockedCount(s), 30); assert.equal(P.rankOf(s).name, 'Olympian');   // Iris does not make up the 31st
-  s.ach[P.CORE[30]] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
+test('all 33 achievements give the Eternal rank, with a rank-up reported', () => {
+  assert.equal(P.CORE.length, 33);
+  const s = P.newSave(); for (const id of P.CORE.slice(0, 32)) s.ach[id] = { at: 1 }; s.ach.iris = { at: 1 }; P.reconcile(s);
+  assert.equal(P.unlockedCount(s), 32); assert.equal(P.rankOf(s).name, 'Olympian');   // Iris does not make up the 33rd
+  s.ach[P.CORE[32]] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
 });
 test('the six bought colours cost 250 to 1,500 laurels and never unlock by themselves', () => {
   assert.deepEqual(D.SKINS.filter(k => k.kind === 'price').map(k => [k.id, k.cost]), [['midnight', 250], ['ocean', 500], ['emerald', 750], ['amethyst', 1000], ['bronze', 1250], ['crimson', 1500]]);

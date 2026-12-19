@@ -315,7 +315,7 @@ purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/
 >
 > - A new Daily Flight course every day, with a leaderboard
 > - Free flight whenever you like
-> - The Treasury of Delphi: 31 artefacts to discover, each with a myth retold from the ancient writers
+> - The Treasury of Delphi: 33 artefacts to discover, each with a myth retold from the ancient writers
 > - The Stables: Pegasus colours to buy with laurels, and rare ones earned only by deeds
 > - Plays offline. No account needed.
 

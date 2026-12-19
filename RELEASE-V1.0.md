@@ -34,7 +34,7 @@ This is the V1.0 web build for the owner's review. **The App Store wrapper has n
 - The server accepts Daily Flights only.
 
 **Collecting**
-- The Treasury of Delphi: 31 artefacts, 7 of them secret, each with a myth, its ancient source and a
+- The Treasury of Delphi: 33 artefacts, 9 of them secret, each with a myth, its ancient source and a
   "Did you know?". Nothing is shown before it is unlocked.
 - The Stables: eight Pegasus colours.
   - Bought with laurels: Midnight 250, Ocean 500, Emerald 750, Amethyst 1,000, Bronze 1,250, Scarlet 1,500.
