@@ -252,8 +252,20 @@
       if (v === 'accepted' || v === 'declined') await this.choose(v); else this.notify();
     },
     // Test builds only (config testing: true): LevelPlay's integration test suite, from Settings.
-    testSuiteAvailable() { const c = this.cfg(); return !!(this.plugin() && c && c.testing && this.ready && this.allowed()); },
-    async showTestSuite() { const A = this.plugin(); if (!A || !this.testSuiteAvailable()) return; try { await A.launchTestSuite(); } catch (e) {} },
+    // Test builds only (testing: true): reachable from Settings before any advert has been watched, so the setup can be
+    // checked without tapping a real advert button. Asks for consent first where needed, then starts LevelPlay.
+    testSuiteAvailable() { const c = this.cfg(); return !!(this.plugin() && c && c.testing && this.consentStatus() !== 'declined'); },
+    async showTestSuite() {
+      const A = this.plugin(); if (!A || !this.testSuiteAvailable()) return;
+      if (this.consentStatus() === 'unanswered') {
+        let v = 'dismissed'; try { v = this.onConsentNeeded ? await this.onConsentNeeded(false) : 'dismissed'; } catch (e) {}
+        if (v !== 'accepted' && v !== 'declined') { this.notify(); return; }
+        await this.choose(v); if (v === 'declined') return;
+      }
+      await this.markStarted(); await this.init();
+      if (!this.ready) return;
+      try { await A.launchTestSuite(); } catch (e) {}
+    },
   };
   Adverts.CONSENT_REV = CONSENT_REV;
   root.addEventListener && root.addEventListener('online', () => {
