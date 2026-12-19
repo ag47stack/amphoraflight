@@ -31,7 +31,7 @@ Gravity, flap strength and the hitbox never change. All tuning is in `CFG` at th
 ## Around the game
 
 - **The Treasury of Delphi:** 31 artefacts in five collections, plus Iris's Herald Staff, a bonus artefact for reaching The Ascent (not counted towards ranks or the Aether Pegasus), each with a myth, its ancient source and a "Did you know?". Locked ones never show their name or picture; the seven Greek Tragedies are secret.
-- **The Stables:** Pegasus colours. Six are bought with laurels (Midnight 250, Ocean 500, Emerald 750, Amethyst 1,000, Bronze 1,250, Scarlet 1,500); Obsidian and Celestial can only be earned, and two secret colours (Immortal and Aether) stay hidden in The Stables until earned.
+- **The Stables:** Pegasus colours. Six are bought with laurels (Midnight 250, Ocean 500, Emerald 750, Amethyst 1,000, Bronze 1,250, Scarlet 1,500); Obsidian, Celestial, Immortal and Aether can only be earned; Immortal and Aether show as a shadow in The Stables until earned.
 - **Records, Settings, How to Play,** a "Did you know?" fact on the title screen, pause with a 3-2-1 countdown, and a privacy page (`privacy.html`).
 - **Sound:** recorded effects in `audio/` (see `audio/README.md` for sources and licences) plus sounds made in code by `js/audio.js`.
 

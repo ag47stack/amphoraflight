@@ -1315,15 +1315,10 @@ const openStables = () => {
   const g = document.createElement('div'); g.className = 'stalls';
   for (const z of AMPHORA_DATA.SKINS) {
     const own = s.skins.owned[z.id] !== undefined, pr = PR.skinProgress(s, z), b = document.createElement('button');
-    if (!own && (z.kind === 'immortal' || z.kind === 'aether')) {   // secret colours: a shadow until earned, like the Greek Tragedies
-      b.type = 'button'; b.className = 'stall secret'; b.dataset.id = z.id; b.setAttribute('aria-label', 'Secret Pegasus, locked');
-      const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview({ ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL }, 120, 78)); b.append(pv);
-      b.insertAdjacentHTML('beforeend', '<span class="sn">?</span><span class="sd">A secret Pegasus. Some deeds are rewarded in ways no one tells you about.</span><span class="st lock">Secret</span>');
-      g.append(b); continue;
-    }
     b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : ''); b.dataset.id = z.id;
     b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
-    const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(z, 120, 78)); b.append(pv);
+    const hide = !own && (z.kind === 'immortal' || z.kind === 'aether');   // the two rarest keep their look a surprise until earned
+    const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(hide ? { ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL } : z, 120, 78)); b.append(pv);
     b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(z.name) + '</span><span class="sd">' + esc(own ? z.desc : z.req) + '</span>'
       + (z.id === eq ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
         : z.kind === 'price' && s.laurels.balance >= z.cost ? '<span class="st buy">Buy · ' + n0(z.cost) + ' laurels</span>'

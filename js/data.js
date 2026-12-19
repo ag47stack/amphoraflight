@@ -53,7 +53,7 @@
       greek: "ἀθανασία", say: "a-tha-na-SEE-uh", source: "Hesiod, Theogony, lines 947–949; Ovid, Metamorphoses, book 8, lines 176–182",
       fact: "In one story, Dionysus placed Ariadne’s crown in the sky. You can look for it today as a group of stars called the Northern Crown.",
       more: "https://en.wikipedia.org/wiki/Corona_Borealis",
-      req: 'Reach 300 points in a single flight.',
+      req: 'Reach 300 points in a single flight. Also unlocks the Immortal Pegasus.',
       lore: "Dionysus married Ariadne, and Zeus granted her eternal youth and immortality. In Ovid's telling, Dionysus cast her crown into the sky, where its jewels became the stars of the Northern Crown.",
       link: 'At 300 points the gods crown you and Pegasus turns to gold.' },
     // A bonus artefact beside the Trials: not one of the 31, so it never counts towards ranks or the Aether Pegasus.
@@ -61,7 +61,7 @@
       greek: "Ἶρις", say: "EYE-ris", source: "Homer, Iliad, book 23 (Iris and the winds Boreas and Zephyrus); Hesiod, Theogony (her family)",
       fact: "Iris was the goddess of the rainbow and a messenger for the Greek gods. In Homer’s Iliad, she calls on two winds, Boreas and Zephyrus, to help Achilles.",
       more: "https://en.wikipedia.org/wiki/Iris_(mythology)",
-      req: 'Reach 250 points in a single flight. A bonus artefact: it is not counted towards ranks.',
+      req: 'Reach 250 points in a single flight. A bonus artefact: it is not counted towards ranks or the Aether Pegasus.',
       lore: "Iris, the swift-footed goddess of the rainbow, carried messages for the gods and was often painted with golden wings and a herald's staff. In Homer's Iliad, when Achilles prays to the North Wind and the West Wind, Iris hurries to their home and calls them to his side.",
       link: "At The Ascent the storm clears and a rainbow rises over Mount Olympus. That rainbow is the game's own idea: Iris bringing the gods word that Pegasus is drawing near." },
 
@@ -267,8 +267,8 @@
       pal: { body: '#14214a', wing: '#1b2c5e', inc: '#c9d3e6', eye: '#e8eef8' } },
     { id: 'ocean', name: 'Ocean', desc: 'Mediterranean turquoise and white.', req: 'Buy it for 500 laurels.', kind: 'price', cost: 500,
       pal: { body: '#13a3a8', wing: '#f4fbfb', inc: '#ffffff', eye: '#0b3c46', out: '#0b5c64' } },
-    { id: 'emerald', name: 'Emerald', desc: 'Deep emerald green with pale jade detailing.', req: 'Buy it for 750 laurels.', kind: 'price', cost: 750,
-      pal: { body: '#0d5a3a', wing: '#137a4d', inc: '#b8f0cf', eye: '#eafff2' } },
+    { id: 'emerald', name: 'Emerald', desc: 'Bright emerald green with pale jade detailing.', req: 'Buy it for 750 laurels.', kind: 'price', cost: 750,
+      pal: { body: '#13a85a', wing: '#22c46e', inc: '#d6ffe6', eye: '#f2fff7', out: '#0a5a30' } },
     { id: 'amethyst', name: 'Amethyst', desc: 'Violet amethyst with lilac detailing.', req: 'Buy it for 1,000 laurels.', kind: 'price', cost: 1000,
       pal: { body: '#4a2470', wing: '#5e3290', inc: '#d9c2ff', eye: '#f6efff' } },
     { id: 'bronze', name: 'Bronze', desc: 'Burnished bronze, like a temple statue.', req: 'Buy it for 1,250 laurels.', kind: 'price', cost: 1250,
