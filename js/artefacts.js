@@ -1,4 +1,4 @@
-// Amphora Flight: the 33 artefacts of the Treasury of Delphi and the bonus Herald Staff of Iris, drawn on canvas (no image files).
+// Amphora Flight: the 34 artefacts of the Treasury of Delphi and the bonus Herald Staff of Iris, drawn on canvas (no image files).
 // Each is drawn in a 100 x 100 box from a palette, so the same drawing serves three looks:
 //   'gold'   – unlocked, in its own colours
 //   'sealed' – a locked award: a plain sealed stone tablet. It never shows the artefact, so nothing is spoiled
@@ -40,6 +40,24 @@
       const up = P('M24 64 C 26 50 32 44 40 44 L 46 44 C 50 52 60 60 74 66 Z'); fill(c, k.a, up); stroke(c, k.b, 1.6, up);
       c.strokeStyle = k.b; c.lineWidth = 1.6; [[30, 52, 46, 58], [28, 58, 56, 63], [36, 46, 40, 60]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
       c.save(); c.translate(30, 56); c.rotate(.25); wing(c, k, true, .78); c.restore();
+    }],
+    aeolus: [pal('wood', '#dfe4ea', '#f4e4c1'), (c, k) => { // the bag of winds: ox-hide, tied with a silver cord
+      c.save(); c.lineCap = 'round'; c.globalAlpha = .9;   // the winds, curling round the bag
+      [[20, 34, 1], [80, 30, -1], [84, 66, -1], [16, 70, 1]].forEach(([x, y, f]) => {
+        c.beginPath(); c.moveTo(x - 12 * f, y + 4); c.quadraticCurveTo(x - 2 * f, y + 6, x + 2 * f, y); c.arc(x - 2 * f, y - 2, 4, f > 0 ? 0 : Math.PI, f > 0 ? Math.PI * 1.5 : -Math.PI * .5, f < 0);
+        stroke(c, k.e, 2.2);
+      });
+      c.restore();
+      const bag = P('M50 38 C 30 38 18 54 21 70 C 24 85 37 91 50 91 C 63 91 76 85 79 70 C 82 54 70 38 50 38 Z');
+      fill(c, grad(c, k, 30, 38, 72, 91), bag); stroke(c, k.b, 1.8, bag);
+      c.save(); c.setLineDash([2.4, 3]); stroke(c, k.b, 1.1, P('M50 44 C 46 60 46 76 50 88')); c.restore();   // the stitched seam
+      stroke(c, k.c, 1.4, P('M32 56 C 30 64 31 72 35 78'));                                                   // a sheen on the hide
+      const neck = P('M43 40 C 42 32 39 25 34 17 C 42 20 58 20 66 17 C 61 25 58 32 57 40 Z');
+      fill(c, k.a, neck); stroke(c, k.b, 1.6, neck);
+      stroke(c, k.b, 1, P('M44 21 L 46 33 M50 21 L 50 34 M56 21 L 54 33'));                                  // gathered folds
+      stroke(c, k.d, 3, P('M41 31 C 46 34 54 34 59 31 M42 36 C 46 39 54 39 58 36'));                          // the silver cord, twice round
+      stroke(c, k.d, 2.2, P('M57 37 C 63 42 64 49 60 55 M58 37 C 66 40 70 46 69 52'));                        // its loose ends
+      circ(c, 57.5, 36.5, 2.4); fill(c, k.d);
     }],
     athena: [pal('silver', '#d9b45a'), (c, k) => { // owl
       const body = P('M50 20 C 70 20 76 36 76 54 C 76 74 64 86 50 86 C 36 86 24 74 24 54 C 24 36 30 20 50 20 Z');

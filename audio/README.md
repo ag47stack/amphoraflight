@@ -28,7 +28,7 @@ These tags show who made each sound. They do not show what licence it was downlo
 | `thunder-distant-a.mp3`, `thunder-distant-b.mp3` | Far-off rumbles from 150, and most lightning strikes | `PM_4_Thunder_Isolated_Distant_Low_Rumble_ORTF_PCMD100` | PM |
 | `thunder-close.mp3` | An occasional stronger strike (never twice within 25 s, never over a meteor warning) | `zapsplat_nature_thunder_crack_loud_close_002_79720` (peak softened) | Zapsplat |
 | `rain-loop.mp3` | Rain from 150, fading out at Olympus (300) | `gma_rain_light_hard_surface_loop_01_748` (crossfaded for a seamless loop) | GMA |
-| `wind-gust.mp3` | Divine Winds at 50 | `zapsplat_nature_wind_cold_high_altitude_gusty_mountains_97992` | Zapsplat |
+| `wind-gust.mp3` | Winds of Aeolus at 25 | `zapsplat_nature_wind_cold_high_altitude_gusty_mountains_97992` | Zapsplat |
 | `artefact.mp3` | Artefact unlocked (one cue for several; held until the game-over summary) | `esm_ancient_game_magic_heal_spell_…` | ESM |
 
 ## Music

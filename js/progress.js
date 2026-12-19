@@ -3,15 +3,15 @@
 // so tests/progress.test.js can check each rule directly.
 (function (root) {
   const D = root.AMPHORA_DATA || (typeof require === 'function' ? require('./data.js') : null);
-  const SAVE_VERSION = 2;   // 2: seven milestones (25 to 300); version 1 saves had six (50 to 300)
+  const SAVE_VERSION = 3;   // 3: the Winged Sandals moved to the Greek Tragedies; 2: seven milestones (25 to 300); 1: six (50 to 300)
   const HISTORY_KEEP = 20;
-  // CORE: the 33 artefacts that count for ranks (Eternal at 33). STANDARD: the 24 of them that are not secret, all
+  // CORE: the 34 artefacts that count for ranks (Eternal at 34). STANDARD: the 24 of them that are not secret, all
   // needed for the Aether Pegasus. Bonus artefacts (Iris's Herald Staff) are in neither.
   const CORE = D.ACHIEVEMENTS.filter(a => !a.bonus).map(a => a.id);
   const STANDARD = D.ACHIEVEMENTS.filter(a => !a.secret && !a.bonus).map(a => a.id);
   const MILESTONES = 7;
   // Before December 2026 the Trials were at 50, 100, 150, 200, 250 and 300.
-  const LEGACY_GOAL = { hermes: 50, zeus: 100, athena: 150, hephaestus: 200, asteria: 250, immortality: 300 };
+  const LEGACY_GOAL = { aeolus: 50, zeus: 100, athena: 150, hephaestus: 200, asteria: 250, immortality: 300 };
 
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -38,7 +38,7 @@
       // milestones: flights that reached each milestone (25, 50, 100, 150, 200, 250, 300)
       milestones: [0, 0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
     },
-    secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0, phaethon: 0 },
+    secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0, phaethon: 0, firstFall: 0 },
     history: [],
     ach: {},                       // id -> { at: ms, retro?: true }
     skins: { owned: { classic: 0 }, equipped: 'classic' },
@@ -86,10 +86,13 @@
     }
     if (raw.secret) s.secret = {
       same: raw.secret.same && typeof raw.secret.same === 'object' ? { score: typeof raw.secret.same.score === 'number' ? raw.secret.same.score : -1, n: num(raw.secret.same.n, 0) } : s.secret.same,
-      lastZero: raw.secret.lastZero === true, tantalus: num(raw.secret.tantalus, 0), phaethon: num(raw.secret.phaethon, 0),
+      lastZero: raw.secret.lastZero === true, tantalus: num(raw.secret.tantalus, 0), phaethon: num(raw.secret.phaethon, 0), firstFall: num(raw.secret.firstFall, 0),
     };
     if (Array.isArray(raw.history)) s.history = raw.history.filter(h => h && typeof h.s === 'number').slice(-HISTORY_KEEP);
     if (raw.ach && typeof raw.ach === 'object') for (const a of D.ACHIEVEMENTS) if (raw.ach[a.id] && typeof raw.ach[a.id].at === 'number') s.ach[a.id] = { ...raw.ach[a.id] };
+    // Before version 3 the Winged Sandals were the Trial at 25 points. Those who earned them keep them (now a Greek
+    // Tragedy) and are given the new Trial at 25, the Bag of Winds, for the same flight.
+    if (num(raw.v, 1) < 3 && s.ach.hermes && !s.ach.aeolus) s.ach.aeolus = { ...s.ach.hermes };
     if (raw.skins && typeof raw.skins === 'object') {
       if (raw.skins.owned && typeof raw.skins.owned === 'object') for (const k of D.SKINS.map(x => x.id)) if (typeof raw.skins.owned[k] === 'number') s.skins.owned[k] = raw.skins.owned[k];
       s.skins.owned.classic = s.skins.owned.classic || 0;
@@ -158,6 +161,7 @@
       case 'visits': return { cur: Math.min(a.goal, st.visits), goal: a.goal };
       case 'tantalus': return { cur: Math.min(a.goal, s.secret.tantalus), goal: a.goal };
       case 'phaethon': return { cur: Math.min(a.goal, s.secret.phaethon), goal: a.goal };
+      case 'firstFall': return { cur: Math.min(a.goal, s.secret.firstFall), goal: a.goal };
       default: return null;
     }
   };
@@ -192,6 +196,7 @@
       case 'visits': return st.visits >= a.goal;
       case 'tantalus': return s.secret.tantalus >= a.goal;
       case 'phaethon': return s.secret.phaethon >= a.goal;
+      case 'firstFall': return s.secret.firstFall >= a.goal;
       default: return false;
     }
   };
@@ -340,6 +345,7 @@
       if (score >= 290 && score <= 298) { sec.tantalus++; if (sec.tantalus >= 2) unlock(s, 'tantalus', now, ach); }
       if (score === 299) unlock(s, 'icarus', now, ach);
       if (f.immortal && score >= 300 && score <= 309) unlock(s, 'fall', now, ach);
+      if (f.pillar && score === 0) { sec.firstFall++; if (sec.firstFall >= 3) unlock(s, 'hermes', now, ach); }   // Protesilaus: the very first pillar
       if (f.bolt) { sec.phaethon++; if (sec.phaethon >= 3) unlock(s, 'phaethon', now, ach); }   // fell within a second of a lightning bolt
     } else sec.same = { score: -1, n: 0 };
     if (sec.lastZero && f.bestBefore > 0 && score > f.bestBefore) unlock(s, 'phoenix', now, ach);   // there must be an existing best to beat

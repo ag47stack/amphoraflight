@@ -329,7 +329,7 @@ const $ = id => document.getElementById(id);
 // ---- Milestones and difficulty. Every threshold and tuning value is here, in one place. ----
 const CFG = {
   milestones: [
-    { at: 25, name: 'Divine Winds' },
+    { at: 25, name: 'Winds of Aeolus' },
     { at: 50, name: "Zeus's Wrath" },
     { at: 100, name: 'Narrow Passage' },
     { at: 150, name: 'Shifting Gates' },
@@ -707,6 +707,7 @@ const die = cause => {
   const ended = cause === 'ended';   // the player ended the flight from the pause screen: no crash, and no Greek Tragedy
   if (ended && fl) fl.died = false;
   if (fl) fl.bolt = !ended && performance.now() - boltAt < 1000;   // Phaethon: struck down beneath the lightning
+  if (fl) fl.pillar = cause === 'pillar';   // Protesilaus: at score 0 this can only be the very first pillar
   lastCause = cause; mode = 'over'; $('pause').hidden = true; if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
   if (!ended) snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
@@ -1037,7 +1038,7 @@ const draw = () => {
   sky();
   cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
   wreaths.forEach(wreath);
-  if (env.wind > 0) { // Divine Winds: a tailwind. Each streak's bright head leads, on the right, and its tail fades behind.
+  if (env.wind > 0) { // Winds of Aeolus: a tailwind. Each streak's bright head leads, on the right, and its tail fades behind.
     cx.lineCap = 'round'; const n = SET().reducedParticles ? windP.length / 2 : windP.length;
     for (let i = 0; i < n; i++) {
       const p = windP[i], g = cx.createLinearGradient(p.x - p.l, 0, p.x, 0);

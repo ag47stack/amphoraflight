@@ -13,7 +13,7 @@ the App Store (see `NATIVE.md`). Age rating 9+.
 
 | Score | Milestone | What changes |
 | --- | --- | --- |
-| 25 | Divine Winds | A tailwind: speed rises 5% over 4 seconds, with wind streaks |
+| 25 | Winds of Aeolus | A tailwind: speed rises 5% over 4 seconds, with wind streaks |
 | 50 | Zeus's Wrath | A storm: clouds, rain, lightning and thunder |
 | 100 | Narrow Passage | New column gaps are 7.5% smaller |
 | 150 | Shifting Gates | Every second column pair drifts up and down |

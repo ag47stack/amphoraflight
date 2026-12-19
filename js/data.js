@@ -14,13 +14,13 @@
   // kind and goal drive both the unlock check and the progress shown in the Treasury.
   const ACHIEVEMENTS = [
     // ---- Trials of Olympus ----
-    { id: 'hermes', cat: 'trials', name: "Hermes' Flight", artefact: 'Winged Sandals', kind: 'flightScore', goal: 25, milestone: 'Divine Winds',
-      greek: "Ἑρμῆς", say: "HER-meez", source: "Homer, Odyssey, book 5, lines 43–46",
-      fact: "Hermes was the messenger of the gods. His golden sandals let him fly as fast as the wind, and ancient artists often showed them with little wings.",
-      more: "https://en.wikipedia.org/wiki/Talaria",
+    { id: 'aeolus', cat: 'trials', name: 'Aeolus, Keeper of the Winds', artefact: 'Bag of Winds', kind: 'flightScore', goal: 25, milestone: 'Winds of Aeolus',
+      greek: "Αἴολος", say: "EE-oh-lus", source: "Homer, Odyssey, book 10, lines 1–76",
+      fact: "Aeolus lived on a floating island ringed by a wall of unbreakable bronze.",
+      more: "https://en.wikipedia.org/wiki/Aeolus_(son_of_Hippotes)",
       req: 'Reach 25 points in a single flight.',
-      lore: "Hermes, son of Zeus and the nymph Maia, was born in a cave on Mount Cyllene. In the Odyssey, Zeus sends him to the nymph Calypso with orders to let Odysseus sail home.",
-      link: 'Earned at Divine Winds, when the winds first quicken your flight.' },
+      lore: "Zeus made Aeolus keeper of the winds. For Odysseus he bound them all in an ox-hide bag tied with a silver cord, leaving only the west wind free to blow the ships home. Within sight of Ithaca the crew, sure the bag held gold, opened it, and the winds drove them all the way back.",
+      link: 'Earned at the Winds of Aeolus, when the winds first quicken your flight.' },
     { id: 'zeus', cat: 'trials', name: "Zeus's Wrath", artefact: "Zeus's Thunderbolt", kind: 'flightScore', goal: 50, milestone: "Zeus's Wrath",
       greek: "Ζεύς", say: "ZYOOSS", source: "Hesiod, Theogony, lines 139–141 and 501–506",
       fact: "Three one-eyed giants called Cyclopes gave Zeus his thunderbolt. Their names were Brontes, Steropes and Arges.",
@@ -123,7 +123,7 @@
       more: "https://en.wikipedia.org/wiki/Shield_of_Achilles",
       req: 'Complete 100 separate flights scoring at least 50 points.',
       lore: "When Hector stripped Achilles' armour from the body of Patroclus, Thetis begged Hephaestus to make her son new armour. The god worked through the night and gave her a shield, a helmet, a breastplate and greaves.",
-      link: 'A hundred flights past Divine Winds: the record of a great warrior.' },
+      link: 'A hundred flights past the Winds of Aeolus: the record of a great warrior.' },
     { id: 'heracles', cat: 'labours', name: 'Heracles', artefact: "Nemean Lion's Pelt", kind: 'flights150', goal: 12,
       greek: "Ἡρακλῆς", say: "HERR-a-kleez", source: "Apollodorus, Library 2.5.1; Hesiod, Theogony, lines 326–332",
       fact: "In the myth, ordinary weapons couldn’t pierce the Nemean Lion’s hide. Heracles wore its pelt like armour.",
@@ -206,6 +206,13 @@
       req: 'Visit your Flight Records 25 times.',
       lore: "The nymph Echo loved the beautiful youth Narcissus, but he scorned her, and she faded away until only her voice remained. Nemesis, the goddess of retribution, punished his pride.",
       link: 'Twenty-five visits to admire your own records.' },
+    { id: 'hermes', cat: 'tragedies', secret: true, name: 'Protesilaus — First to Fall', artefact: 'Winged Sandals', kind: 'firstFall', goal: 3,
+      greek: "Πρωτεσίλαος", say: "pro-tess-i-LAY-os", source: "Homer, Iliad, book 2, lines 698–702; Apollodorus, Epitome 3.30; Hyginus, Fabulae 103–104",
+      fact: "Homer says that when Protesilaus fell, he left behind a grieving wife and a house only half built.",
+      more: "https://en.wikipedia.org/wiki/Protesilaus",
+      req: 'Crash into the very first pillar, three times.',
+      lore: "Protesilaus was the first Greek ashore at Troy, and the first to fall. His wife Laodamia grieved so deeply that the gods let Hermes, the guide of souls, lead him up from the underworld to see her for three hours. When Hermes led him back down, her grief was so great that she followed him.",
+      link: 'Three times at the very first pillar: like Protesilaus, the first to fall.' },
     { id: 'sisyphus', cat: 'tragedies', secret: true, name: 'Sisyphus', artefact: 'Eternal Boulder', kind: 'sisyphus', goal: 3,
       greek: "Σίσυφος", say: "SIS-i-fos", source: "Homer, Odyssey, book 11, lines 593–600",
       fact: "Sisyphus had to push a huge stone up a hill. Each time he got near the top, it rolled back down and he had to start again.",
@@ -271,7 +278,7 @@
 
   const RANKS = [
     { at: 0, name: 'Mortal' }, { at: 5, name: 'Warrior' }, { at: 10, name: 'Hero' }, { at: 15, name: 'Champion' },
-    { at: 20, name: 'Demigod' }, { at: 25, name: 'Olympian' }, { at: 33, name: 'Eternal' },
+    { at: 20, name: 'Demigod' }, { at: 25, name: 'Olympian' }, { at: 34, name: 'Eternal' },
   ];
 
   // Colours for each Pegasus. body/wing/inc (incised lines)/eye; out: an outline for light bodies.
