@@ -93,10 +93,10 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
-.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}.stall:not(.own) .pv canvas{opacity:.88;filter:saturate(.8)}
+.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.pic{display:block;max-width:none}.stall .pv .pic{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}.stall:not(.own) .pv .pic{opacity:.88;filter:saturate(.8)}
 .stall.solo{grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
 .stabs{display:flex;gap:6px;margin:16px auto 0;width:min(260px,100%);padding:4px;border-radius:999px;background:#24150c;border:1px solid #c8642e55}.stabs button{flex:1;margin:0;min-height:38px;padding:0;border-radius:999px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:700 14px Cinzel,serif;letter-spacing:.1em}.stabs button.on{background:var(--clay);color:#150d08}
-.stall.secret .pv{position:relative;background:radial-gradient(ellipse at 50% 60%,#b9734a,#8e4f2e)}.stall.secret .pv canvas{opacity:1;filter:none}
+.stall.secret .pv{position:relative;background:radial-gradient(ellipse at 50% 60%,#b9734a,#8e4f2e)}.stall.secret .pv .pic{opacity:1;filter:none}
 .stall.secret .pv::after{content:'?';position:absolute;right:10px;top:6px;width:20px;height:20px;border-radius:50%;background:#150d08cc;border:1px solid #e8b04a99;color:var(--gold);font:700 13px/19px Cinzel,serif;text-align:center}
 .stall .st.mys{color:var(--gold);letter-spacing:.06em}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
@@ -112,7 +112,7 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 .rhero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}.rt{background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:10px 6px;text-align:center}.rt b{display:block;font:800 26px/1.1 Cinzel,serif;color:var(--ink)}.rt span{display:block;font-size:11px;letter-spacing:.06em;color:#c9b38a;margin-top:3px}.rt.g b{color:var(--gold)}.rt.w b{font-size:15px;line-height:1.75}
 .rchart{margin-top:10px;background:#24150c;border:1px solid #c8642e55;border-radius:12px;padding:8px 8px 4px}.rchart canvas{display:block;width:100%;height:170px;background:none;border-radius:0}.rnote{margin:6px 0 2px;text-align:center;font-size:12px;color:#c9b38a}
 .rlist{margin:6px 0 0;padding:0;list-style:none}.rlist li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid #c8642e26;font-size:14px}.rlist li b{font:700 15px Cinzel,serif;color:var(--ink);white-space:nowrap}.rlist li.dim{color:#8f7a5c}.rlist li.dim b{color:#8f7a5c}
-.rnew{margin-top:16px;display:flex;gap:12px;align-items:center;background:#2c1a0c;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.rnew canvas{width:64px;height:64px;flex:none;background:none;border-radius:0}.rnew b{display:block;font:700 12px Cinzel,serif;letter-spacing:.14em;color:var(--gold)}.rnew p{margin:2px 0 0;font-size:14px}
+.rnew{margin-top:16px;display:flex;gap:12px;align-items:center;background:#2c1a0c;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.rnew .pic{width:64px;height:64px;flex:none;background:none;border-radius:0}.rnew b{display:block;font:700 12px Cinzel,serif;letter-spacing:.14em;color:var(--gold)}.rnew p{margin:2px 0 0;font-size:14px}
 #stables{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#stables[hidden]{display:none}
 #treasury,#tdetail{position:absolute;inset:0;z-index:18;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#2a140a,#150d08 60%);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#treasury[hidden],#tdetail[hidden]{display:none}#tdetail{z-index:19}
 .tq{padding:16px 16px 28px}.tq header{position:relative;text-align:center;padding:8px 44px 4px}.tq h1{margin:0;font:800 23px/1.1 Cinzel,serif;color:var(--ink)}.tq h1 small{display:block;font:600 11px Cinzel,serif;letter-spacing:.34em;color:var(--gold);margin-bottom:4px}
@@ -121,11 +121,11 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 .tq h2{margin:22px 0 0;font:700 15px Cinzel,serif;letter-spacing:.14em;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #c8642e66;padding-bottom:4px}.tq h2 span{font-size:12px;color:var(--gold);letter-spacing:.06em}.tq .blurb{margin:4px 0 10px;font-size:13px;color:#c9b38a}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.alc{margin:0;padding:0;min-height:0;background:none;border:0;box-shadow:none;border-radius:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;cursor:pointer}.alc:active{transform:translateY(1px);box-shadow:none}
 .niche{width:88px;height:98px;border-radius:44px 44px 6px 6px;background:linear-gradient(#3a2516,#24150c);box-shadow:inset 0 0 0 2px #c8642e88,inset 0 8px 16px #0008;display:grid;place-items:center;position:relative}.alc.got .niche{background:linear-gradient(#efe7d8,#cfc4b0 70%,#b7ab95);box-shadow:inset 0 0 0 2px #e8b04a,inset 0 0 0 4px #8a5a14,inset 0 8px 16px #0005}
-.niche::after{content:'';position:absolute;left:-5px;right:-5px;bottom:-5px;height:8px;border-radius:2px;background:linear-gradient(#7a4a2a,#3a2516)}.alc.got .niche::after{background:linear-gradient(#e8b04a,#8a5a14)}.niche canvas,.alcbig canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.niche canvas{filter:drop-shadow(0 4px 5px #0007)}
+.niche::after{content:'';position:absolute;left:-5px;right:-5px;bottom:-5px;height:8px;border-radius:2px;background:linear-gradient(#7a4a2a,#3a2516)}.alc.got .niche::after{background:linear-gradient(#e8b04a,#8a5a14)}.niche .pic,.alcbig .pic{background:none;border-radius:0;cursor:inherit;touch-action:auto}.niche .pic{filter:drop-shadow(0 4px 5px #0007)}
 .alc{position:relative}.alc .bon{position:absolute;top:-4px;right:2px;font:700 9px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#150d08;background:var(--gold);border-radius:6px;padding:2px 5px}
 .alc .nm{margin-top:9px;font:600 11.5px/1.2 Cinzel,serif;text-align:center;color:#c9b38a;min-height:2.4em}.alc.got .nm{color:var(--ink)}.alc .pb{width:70px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:2px}.alc .pb i{display:block;height:100%;background:#c18b2c}
 .dq{position:relative;padding:18px 20px 28px}.dq .x{top:12px;left:auto;right:12px;z-index:2}.dq .alcbig{margin:4px auto 0;width:196px;height:216px;border-radius:98px 98px 10px 10px;background:linear-gradient(#3a2516,#24150c);box-shadow:inset 0 0 0 3px #c8642e88,inset 0 10px 24px #0008;display:grid;place-items:center;position:relative}.dq .alcbig.got{background:linear-gradient(#efe7d8,#cfc4b0 70%,#b7ab95);box-shadow:inset 0 0 0 3px #e8b04a,inset 0 0 0 5px #8a5a14,inset 0 10px 24px #0005}
-.dq .alcbig::after{content:'';position:absolute;left:-8px;right:-8px;bottom:-8px;height:12px;border-radius:3px;background:linear-gradient(#e8b04a,#8a5a14)}.dq .alcbig canvas{filter:drop-shadow(0 6px 8px #0007)}
+.dq .alcbig::after{content:'';position:absolute;left:-8px;right:-8px;bottom:-8px;height:12px;border-radius:3px;background:linear-gradient(#e8b04a,#8a5a14)}.dq .alcbig .pic{filter:drop-shadow(0 6px 8px #0007)}
 .dq .kick{margin:20px 0 2px;text-align:center;font:600 11px Cinzel,serif;letter-spacing:.24em;color:var(--gold)}.dq h2{margin:0;text-align:center;font:800 25px/1.12 Cinzel,serif;color:var(--ink)}.dq .art{margin:4px 0 0;text-align:center;color:var(--gold);font:600 16px Cinzel,serif}
 .dq .gk{margin:6px 0 0;text-align:center;color:#c9b38a;font-size:15px}.dq .gk b{font:400 19px Georgia,'Times New Roman',serif;color:var(--ink);margin-right:6px}
 .dq .keyl{height:10px;margin:14px auto;width:150px;background:repeating-linear-gradient(90deg,var(--gold) 0 2px,transparent 2px 10px),linear-gradient(var(--gold),var(--gold)) top/100% 2px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom/100% 2px no-repeat;opacity:.7}
@@ -1275,10 +1275,21 @@ new MutationObserver(list => {
     for (const cv2 of n.tagName === 'CANVAS' ? [n] : n.querySelectorAll('canvas')) if (!cv2.isConnected && cv2 !== cv) { cv2.width = 0; cv2.height = 0; }
   }
 }).observe(document.body, { childList: true, subtree: true });
-// each painting is drawn once, then copied (drawing all 32 every time would be slow on a phone)
+// Pictures on the menu screens are drawn on a canvas once, then shown as plain images. On iPhone every canvas on
+// the page is a separate layer on the graphics chip; in the scrolling Stables and Treasury lists, inside rounded,
+// clipped frames, iOS dropped or cut off some of those layers, so some pictures came out blank or half drawn.
+// An image is an ordinary part of the page and is always shown. The canvas is freed straight after.
+const toImg = (el, url) => {
+  const img = new Image(); img.className = 'pic'; img.alt = ''; img.draggable = false; img.decoding = 'sync';
+  img.style.cssText = el.style.cssText; img.src = url || el.toDataURL('image/png');
+  if (!url) { el.width = 0; el.height = 0; }
+  return img;
+};
+// each painting is drawn once and kept as an image (drawing all 32 every time would be slow on a phone)
 const artCanvas = (id, size, look) => {
-  const k = id + ':' + size + ':' + look, src = artCache[k] || (artCache[k] = AmphoraArtefacts.canvas(id, size, look));
-  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.style.cssText = src.style.cssText; c.getContext('2d').drawImage(src, 0, 0); return c;
+  const k = id + ':' + size + ':' + look;
+  if (!artCache[k]) { const src = AmphoraArtefacts.canvas(id, size, look); artCache[k] = { url: src.toDataURL('image/png'), css: src.style.cssText }; src.width = 0; src.height = 0; }
+  const img = toImg({ style: { cssText: artCache[k].css } }, artCache[k].url); return img;
 };
 const blankSave = () => PR.newSave();
 const openTreasury = () => {
@@ -1386,7 +1397,7 @@ const trailPreview = (t, w, h, hide) => {
   }
   c.translate(px, py); c.scale(sc, sc);
   drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: hide ? SECRET_PAL : AMPHORA_DATA.SKINS[0].pal, k: 0, dead: false });
-  return el;
+  return toImg(el);
 };
 const SECRET_PAL = { body: '#2a1a10', wing: '#2a1a10', inc: '#3d2818', eye: '#3d2818' };
 const skinPreview = (z, w, h) => {
@@ -1397,7 +1408,7 @@ const skinPreview = (z, w, h) => {
   c.translate(w / 2 - 2 * sc, h / 2 + 8 * sc); c.scale(sc, sc);
   if (imm || z.pal.aura) { const g = c.createRadialGradient(0, -6, 4, 0, -6, 40); g.addColorStop(0, imm ? 'rgba(255,226,140,.6)' : 'rgba(200,215,255,.6)'); g.addColorStop(1, 'rgba(255,226,140,0)'); c.fillStyle = g; c.fillRect(-40, -46, 80, 80); }
   drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: imm ? AMPHORA_DATA.SKINS[0].pal : z.pal, k: imm ? 1 : 0, dead: false });
-  return el;
+  return toImg(el);
 };
 // ---- The laurel shop, in the Stables (App Store build only: StoreKit packs and the daily advert gift) ----
 let shopMsg = '', shopBusy = false;
