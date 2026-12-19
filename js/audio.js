@@ -152,14 +152,13 @@
     gate: { pr: 2, gap: .4, fn: () => { if (!clip('stoneGate', { rate: rnd(.96, 1.04) })) burst(1.1, { type: 'bandpass', f: 150, f2: 110, q: 2.2, vol: .14, a: .25, brown: true, flight: true }); } },
 
     // storm
-    // with lightning: usually a rumble, now and then (never twice within 25 s, never over a hazard warning) the close crack
-    // every visible lightning bolt gets thunder: never dropped for lack of voices (pr 2), a close crack most of the time,
-    // otherwise a far roll; quieter, not silent, while a meteor warning plays
+    // every visible lightning bolt: the close crack at once (a phone speaker can't play a deep rumble alone), then a far
+    // roll under it for weight; quieter, never silent, while a meteor warning plays
     thunder: { pr: 2, fn: o => {
-      const t = now(), at = (o && o.at) || 0, under = t < hazardUntil;
-      if (has('thunderClose') && !under && t - lastCrack > 6 && Math.random() < .7) { lastCrack = t; clip('thunderClose', { at, rate: rnd(.94, 1.04), gain: 1.15 }); return; }
-      if (clip(pick(['thunderFar2', 'thunderFar2', 'thunderFar1']), { at, rate: rnd(.92, 1.05), gain: under ? .7 : 1.15 })) return;
-      thunder(at, o && o.v); } },
+      const at = (o && o.at) || 0, under = now() < hazardUntil;
+      const crack = clip('thunderClose', { at, rate: rnd(.94, 1.06), gain: under ? .75 : 1.25 });
+      const roll = clip(pick(['thunderFar2', 'thunderFar1']), { at: at + .35, rate: rnd(.92, 1.05), gain: under ? .45 : .75, pan: rnd(-.3, .3) });
+      if (!crack && !roll) thunder(at, o && o.v); } },
     distantThunder: { pr: 1, fn: () => { if (clip(pick(['thunderFar1', 'thunderFar2']), { rate: rnd(.85, 1.02), gain: .6, pan: rnd(-.5, .5) })) return; burst(rnd(3.5, 5), { type: 'lowpass', f: rnd(160, 230), f2: 60, vol: rnd(.06, .09), a: rnd(.4, .9), brown: true, flight: true, curve: 'target' }); } },
 
     // meteors (warning and impact sounds were already good and are kept)
@@ -286,7 +285,7 @@
   let flapVoice = null;
 
   // ---------- reward queue ----------
-  const rewards = []; let rewardFree = 0, hazardUntil = 0, busyUntil = 0, held = false, lastCrack = -99;
+  const rewards = []; let rewardFree = 0, hazardUntil = 0, busyUntil = 0, held = false;
   const FINAL_RATE = .86;
   const pumpRewards = (force) => {
     if (!ctx || !rewards.length) return;

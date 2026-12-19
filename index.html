@@ -344,7 +344,9 @@ const CFG = {
   wreaths: { chance: 0.25, points: 2 },                                   // share of gaps with a laurel wreath
   winds: { speedMul: 1.05, rampSec: 4, particles: 18, streakSpeed: [330, 470] }, // 25: streaks overtake Pegasus from behind (a tailwind)
   narrow: { gapMul: 0.925 },                                              // 100: new pillars only
-  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [8, 14], flash: 0.05, boltAlpha: 0.75, thunderDelaySec: [0.1, 0.4] }, // 50
+  // lightning: a forked strike in front of the pillars, often just ahead of Pegasus (a distraction), one flicker, a flash
+  // and the close crack at once. Reduced lightning (Settings): no flash, no flicker, no shake, a fainter bolt.
+  storm: { fadeSec: 6, darkness: 0.5, rain: 70, boltEverySec: [6, 11], flash: 0.2, boltAlpha: 1, boltSec: .6, shake: .3, thunderDelaySec: [0.02, 0.1] }, // 50
   gates: { everyByLevel: [0, 0, 0, 0, 2, 2, 2, 2], amp: 26, periodSec: 3.6 }, // from 150: every second pair of columns moves
   meteors: { firstAfterPoints: 5, everyPoints: [10, 15], warnSec: 2.2, minFlightSec: 0.55, radius: 7, slope: 0.5, offset: 26 }, // 200
   // 250, The Ascent: the storm clears, Mount Olympus and a soft rainbow appear behind the pillars, and ordinary meteors
@@ -753,7 +755,7 @@ const step = dt => {
   env.gold = appr(env.gold, env.goldTo, 1 / I.goldSec, dt);
   env.asc = appr(env.asc, env.ascTo, 1 / CFG.ascent.showSec, dt);
   env.skin = appr(env.skin, env.skinTo, 1 / I.transformSec, dt);
-  env.beamT = Math.max(0, env.beamT - dt); env.flash = Math.max(0, env.flash - dt * .25);
+  env.beamT = Math.max(0, env.beamT - dt); env.flash = Math.max(0, env.flash - dt * .7);
   if (ann && (ann.t += dt) > CFG.announce.sec) ann = null;
   const sc = env.storm > .5 && env.gold < .5 ? CREAM : BLACK; if ($('score').dataset.c !== sc) { $('score').dataset.c = sc; $('score').style.color = sc; }
 
@@ -764,7 +766,8 @@ const step = dt => {
   if (env.wind > 0) windP.forEach(p => { p.x += p.v * dt; if (p.x > W + 10) { p.x = -p.l - rnd(0, 120); p.y = rnd(TOPB + 10, H - BAND - 10); p.v = rnd(...CFG.winds.streakSpeed); p.a = rnd(.35, 1); } });
   if (env.storm > 0) rain.forEach(r => { r.y += 640 * dt; r.x -= (160 + v * .3) * dt; if (r.y > H - BAND) { r.y -= H - BAND + rnd(0, 40); r.x = rnd(0, W + 80); } });
   clouds.forEach(c => { c.x -= 6 * dt; if (c.x < -60) c.x += W + 110; });
-  if (bolt && (bolt.l -= dt * 1.6) <= 0) bolt = null;
+  if (bolt) { bolt.age += dt; if (!bolt.re && bolt.age > .13) { bolt.re = true; if (!SET().reducedLightning) env.flash = Math.max(env.flash, CFG.storm.flash * .6); }   // the second flicker
+    if ((bolt.l -= dt / CFG.storm.boltSec) <= 0) bolt = null; }
   const trType = env.skin > .5 ? 'gold' : skinBase().trail;   // golden at Immortality; embers or starlight for some skins
   if (trType && mode !== 'over' && (trailIn -= dt) <= 0) { trailIn = (SET().reducedParticles ? .07 : .03) * (trType === 'gold' ? 1 : 1.6); trail.push({ x: peg.x - 14, y: peg.y + rnd(-6, 6), vx: -(v * .6 + 40), vy: rnd(-20, 20), l: 1, ty: trType }); }
   trail.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.5; }); trail = trail.filter(p => p.l > 0);
@@ -793,11 +796,15 @@ const step = dt => {
   }
   cols = cols.filter(c => c.x > -c.w - 30); wreaths = wreaths.filter(g => g.x > -30 && !g.got);
 
-  // Zeus's lightning: atmosphere only, one soft flash at a time, never rapid.
+  // Zeus's lightning: a forked strike, often in the open sky just ahead of Pegasus, so it draws the eye. One at a time,
+  // never rapid (at least 6 seconds apart), and it never touches Pegasus or changes the flight.
   if (env.storm > .7 && env.gold < .1 && (env.nextBolt -= dt) <= 0) {
-    const S = CFG.storm, x0 = rnd(50, W - 50), pts = [[x0, 50]];
-    for (let y = 50; y < 300;) { y += rnd(22, 40); pts.push([pts[pts.length - 1][0] + rnd(-22, 22), y]); }
-    bolt = { pts, l: 1 }; boltAt = performance.now(); env.flash = SET().reducedLightning ? 0 : S.flash; env.nextBolt = rnd(...S.boltEverySec); snd('thunder', { at: rnd(...S.thunderDelaySec) });
+    const S = CFG.storm, red = SET().reducedLightning;
+    const x0 = Math.random() < .7 ? rnd(peg.x + 70, W - 30) : rnd(30, W - 30), end = rnd(380, H - BAND - 10), pts = [[x0, TOPB + 6]];
+    for (let y = TOPB + 6; y < end;) { y = Math.min(end, y + rnd(20, 38)); let x = pts[pts.length - 1][0] + rnd(-26, 26); if (Math.abs(x - peg.x) < 46 && Math.abs(y - peg.y) < 60) x = peg.x + 46 * Math.sign(x - peg.x || 1); pts.push([Math.max(8, Math.min(W - 8, x)), y]); }
+    const forks = []; for (let f = 0; f < 2; f++) { const i = 2 + Math.floor(Math.random() * (pts.length - 4)); if (!pts[i]) continue; const fp = [pts[i]], dir = Math.random() < .5 ? -1 : 1; for (let k = 0; k < 3; k++) { const q = fp[fp.length - 1]; fp.push([q[0] + dir * rnd(10, 24), q[1] + rnd(16, 28)]); } forks.push(fp); }
+    bolt = { pts, forks, l: 1, age: 0, re: !!red }; boltAt = performance.now(); env.flash = red ? 0 : S.flash; if (!red) shake = Math.max(shake, S.shake);
+    env.nextBolt = rnd(...S.boltEverySec); snd('thunder', { at: rnd(...S.thunderDelaySec) });
   }
 
   // Meteors (from 400)
@@ -866,12 +873,6 @@ const sky = () => {
   // Zeus's storm: the sky darkens (columns are drawn after this, so they stay clear)
   if (env.storm > 0) {
     cx.globalAlpha = env.storm * CFG.storm.darkness; cx.fillStyle = '#2a1a22'; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1;
-    if (bolt) {
-      cx.lineCap = 'round'; cx.lineJoin = 'round';
-      const ba = CFG.storm.boltAlpha * (SET().reducedLightning ? .45 : 1);
-      [[8, .18], [2.5, 1]].forEach(([lw, a]) => { cx.globalAlpha = bolt.l * a * ba; cx.strokeStyle = CREAM; cx.lineWidth = lw; cx.beginPath(); bolt.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); });
-      cx.globalAlpha = 1;
-    }
   }
   const ca = Math.min(1, env.storm * 1.6);
   if (ca > 0) { // storm clouds, which part to either side at 500
@@ -1029,6 +1030,21 @@ const drawAnnouncement = () => {
   cx.restore();
 };
 
+const drawBolt = () => {
+  const red = SET().reducedLightning, flick = !red && bolt.age > .07 && bolt.age < .13 ? .2 : 1;
+  const a0 = Math.min(1, bolt.l * 1.6) * flick * CFG.storm.boltAlpha * (red ? .45 : 1);
+  const path = pts => { cx.beginPath(); pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); };
+  cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
+  [[18, .1, CREAM], [8, .3, CREAM], [3, 1, '#fffdf4']].forEach(([lw, a, col]) => {
+    cx.globalAlpha = a0 * a; cx.strokeStyle = col; cx.lineWidth = lw; path(bolt.pts);
+    cx.lineWidth = lw * .55; bolt.forks.forEach(path);
+  });
+  const [ex, ey] = bolt.pts[bolt.pts.length - 1], g = cx.createRadialGradient(ex, ey, 0, ex, ey, 34);   // where it strikes
+  g.addColorStop(0, 'rgba(255,250,230,' + (.55 * a0).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,250,230,0)');
+  cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(ex - 34, ey - 34, 68, 68);
+  cx.restore();
+};
+
 const draw = () => {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.oy > 0 || VIEW.ox > 0) { cx.fillStyle = BLACK; cx.fillRect(0, 0, cv.width, cv.height); }
@@ -1038,6 +1054,7 @@ const draw = () => {
   sky();
   cols.forEach(c => { column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
   wreaths.forEach(wreath);
+  if (bolt) drawBolt();   // in front of the pillars, behind Pegasus
   if (env.wind > 0) { // Winds of Aeolus: a tailwind. Each streak's bright head leads, on the right, and its tail fades behind.
     cx.lineCap = 'round'; const n = SET().reducedParticles ? windP.length / 2 : windP.length;
     for (let i = 0; i < n; i++) {

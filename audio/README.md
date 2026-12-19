@@ -25,8 +25,8 @@ These tags show who made each sound. They do not show what licence it was downlo
 | `meteor-whoosh-final.mp3` | The Final Meteor at 299 (played slightly slower and lower) | same file, fuller whoosh with more low end | Zapsplat |
 | `meteor-impact.mp3` | Only when a meteor hits Pegasus | same file, impact part | Zapsplat |
 | `choir-immortality.mp3` | Once, on reaching 300 | `zapsplat_sound_design_cinematic_choir_ahh_warm_positive_angelic_114253` | Zapsplat |
-| `thunder-distant-a.mp3`, `thunder-distant-b.mp3` | Far-off rumbles from 150, and most lightning strikes | `PM_4_Thunder_Isolated_Distant_Low_Rumble_ORTF_PCMD100` | PM |
-| `thunder-close.mp3` | An occasional stronger strike (never twice within 25 s, never over a meteor warning) | `zapsplat_nature_thunder_crack_loud_close_002_79720` (peak softened) | Zapsplat |
+| `thunder-distant-a.mp3`, `thunder-distant-b.mp3` | Far-off rumbles in Zeus's storm, and the roll under every lightning strike | `PM_4_Thunder_Isolated_Distant_Low_Rumble_ORTF_PCMD100` | PM |
+| `thunder-close.mp3` | Every lightning strike, at once (quieter, never silent, during a meteor warning) | `zapsplat_nature_thunder_crack_loud_close_002_79720` (peak softened) | Zapsplat |
 | `rain-loop.mp3` | Rain from 150, fading out at Olympus (300) | `gma_rain_light_hard_surface_loop_01_748` (crossfaded for a seamless loop) | GMA |
 | `wind-gust.mp3` | Winds of Aeolus at 25 | `zapsplat_nature_wind_cold_high_altitude_gusty_mountains_97992` | Zapsplat |
 | `artefact.mp3` | Artefact unlocked (one cue for several; held until the game-over summary) | `esm_ancient_game_magic_heal_spell_…` | ESM |
