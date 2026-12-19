@@ -1229,7 +1229,9 @@ let lastArt = '';
 $('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
 
-const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); };
+let swapWaiting = false;
+const swapReload = () => { if (mode === 'ready' && !$('title').hidden) location.reload(); else swapWaiting = true; };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); if (swapWaiting) location.reload(); };
 $('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', () => afterOver(toMenu));
@@ -1611,7 +1613,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 addEventListener('blur', () => pauseFlight('away'));
 addEventListener('pagehide', () => AU.suspend());
 soundUI(); skinUI();
-if ('serviceWorker' in navigator && !NATIVE) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !NATIVE) {
+  // When a new version takes over, reload once (on the home screen, never mid-flight), so the page never runs with a mix of old and new files.
+  const hadWorker = !!navigator.serviceWorker.controller; let swapped = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadWorker || swapped) return; swapped = true; swapReload(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
 // App Store build: recover any purchase interrupted last time, load the shop, and start adverts once the first flight is done.
 if (NATIVE && !DEVP) { AmphoraStore.init(); if (SV() && SV().introSeen && SV().nameAsked) AmphoraAdverts.init(); }
 });
