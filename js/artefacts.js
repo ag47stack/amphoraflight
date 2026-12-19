@@ -1,4 +1,4 @@
-// Amphora Flight: the 31 artefacts of the Treasury of Delphi, drawn on canvas (no image files).
+// Amphora Flight: the 31 artefacts of the Treasury of Delphi and the bonus Herald Staff of Iris, drawn on canvas (no image files).
 // Each is drawn in a 100 x 100 box from a palette, so the same drawing serves three looks:
 //   'gold'   – unlocked, in its own colours
 //   'sealed' – a locked award: a plain sealed stone tablet. It never shows the artefact, so nothing is spoiled
@@ -78,6 +78,25 @@
       const band = P('M16 70 L 84 70 L 84 82 L 16 82 Z'); fill(c, k.a, band); stroke(c, k.b, 1.6, band);
       [12, 40, 60, 88].forEach(x => { circ(c, x, x === 12 || x === 88 ? 34 : 24, 4); fill(c, k.c); stroke(c, k.b, 1); });
       [[30, 76, k.d], [50, 76, k.e], [70, 76, k.d]].forEach(([x, y, col]) => { ell(c, x, y, 4.5, 3.5); fill(c, col); stroke(c, k.b, 1); });
+    }],
+
+    iris: [pal('gold', '#7fb0d8', '#f4e4c1'), (c, k) => { // Iris's herald staff (kerykeion), winged, before a faint rainbow
+      ['#c9473a', '#e0873e', '#e9c35a', '#8fae5a', '#5f93b0', '#7d6aa8'].forEach((col, i) => { c.globalAlpha = .55; c.beginPath(); c.arc(50, 70, 44 - i * 3.6, Math.PI * 1.08, Math.PI * 1.92); stroke(c, col, 3.2); });
+      c.globalAlpha = 1;
+      c.save(); c.translate(50, 54); c.rotate(.32);
+      const shaft = P('M-2.6 -22 L 2.6 -22 L 2.6 40 L -2.6 40 Z'); fill(c, grad(c, k, -3, 0, 3, 0), shaft); stroke(c, k.b, 1.2, shaft);
+      [-8, 6, 20, 32].forEach(y => stroke(c, k.b, 1, P('M-2.6 ' + y + ' L 2.6 ' + (y + 3))));
+      // the herald's head: a ring with two curled horns, as on Greek vases
+      const ring = P('M0 -22 C -10 -22 -12 -34 -6 -38 C -2 -41 2 -41 6 -38 C 12 -34 10 -22 0 -22 Z');
+      fill(c, grad(c, k, -10, -40, 10, -22), ring); stroke(c, k.b, 1.6, ring);
+      ell(c, 0, -30, 3.4, 4.6); fill(c, k.b);
+      const horns = P('M-6 -38 C -14 -44 -14 -54 -6 -54 C -2 -54 -2 -49 -5 -48 M6 -38 C 14 -44 14 -54 6 -54 C 2 -54 2 -49 5 -48');
+      stroke(c, k.b, 4.4, horns); stroke(c, k.a, 2.4, horns);
+      c.save(); c.translate(-3, -16); wing(c, k, true, .5); c.restore();
+      c.save(); c.translate(3, -16); wing(c, k, false, .5); c.restore();
+      const butt = P('M-3 40 L 3 40 L 1.6 47 L -1.6 47 Z'); fill(c, k.a, butt); stroke(c, k.b, 1.1, butt);
+      c.restore();
+      star(c, 80, 20, 3.4, 1.3, 4); fill(c, k.c); star(c, 20, 30, 2.4, 1, 4); fill(c, k.c);
     }],
 
     // ---------- Riches of the Gods ----------

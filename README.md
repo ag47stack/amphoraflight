@@ -13,19 +13,24 @@ the App Store (see `NATIVE.md`). Age rating 9+.
 
 | Score | Milestone | What changes |
 | --- | --- | --- |
-| 50 | Divine Winds | A tailwind: speed rises 5% over 4 seconds, with wind streaks |
-| 100 | Zeus's Wrath | A storm: clouds, rain, lightning and thunder |
-| 150 | Narrow Passage | New column gaps are 7.5% smaller |
-| 200 | Shifting Gates | Every second column pair drifts up and down |
-| 250 | Rain of Fire | A fireball every 10 to 15 points, warned 2.2 seconds ahead |
+| 25 | Divine Winds | A tailwind: speed rises 5% over 4 seconds, with wind streaks |
+| 50 | Zeus's Wrath | A storm: clouds, rain, lightning and thunder |
+| 100 | Narrow Passage | New column gaps are 7.5% smaller |
+| 150 | Shifting Gates | Every second column pair drifts up and down |
+| 200 | Rain of Fire | A fireball every 10 to 15 points, warned 2.2 seconds ahead |
+| 250 | The Ascent | The storm clears, Olympus and a soft rainbow appear on the horizon, one chime; fireballs come about half as often (20 to 30 points apart) until 298 |
 | 300 | Immortality | The storm parts, golden Olympus, and the Immortal Pegasus |
+
+Each milestone has a Treasury artefact: Hermes' Flight (25), Zeus's Wrath (50), Athena's Wisdom (100),
+Hephaestus' Forge (150), Asteria's Descent (200), Iris's Message (250, a bonus artefact) and Immortality (300).
+The Final Meteor at 299 and the golden sequence at 300 are unchanged.
 
 Gravity, flap strength and the hitbox never change. All tuning is in `CFG` at the top of the script in
 `index.html`.
 
 ## Around the game
 
-- **The Treasury of Delphi:** 31 artefacts in five collections, each with a myth, its ancient source and a "Did you know?". Locked ones never show their name or picture; the seven Greek Tragedies are secret.
+- **The Treasury of Delphi:** 31 artefacts in five collections, plus Iris's Herald Staff, a bonus artefact for reaching The Ascent (not counted towards ranks or the Aether Pegasus), each with a myth, its ancient source and a "Did you know?". Locked ones never show their name or picture; the seven Greek Tragedies are secret.
 - **The Stables:** Pegasus colours. Three are bought with laurels; Obsidian, Celestial, Immortal and Aether can only be earned.
 - **Records, Settings, How to Play,** a "Did you know?" fact on the title screen, pause with a 3-2-1 countdown, and a privacy page (`privacy.html`).
 - **Sound:** recorded effects in `audio/` (see `audio/README.md` for sources and licences) plus sounds made in code by `js/audio.js`.

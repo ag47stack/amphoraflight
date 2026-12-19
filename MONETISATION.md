@@ -29,9 +29,10 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
    - £2.49 for 900;
    - £4.99 for 2,000, marked "best value";
    - £9.99 for 4,500.
-2. **Rewarded advert on the game-over screen (Double Laurels).** The results show "Laurels collected this
-   flight: 12" (already credited) and, with at least one laurel, "Watch ad to double" with "12 → 24 laurels"
-   under it. Play Again stays the main action. The first tap on any advert button is what starts adverts at all
+2. **Rewarded advert on the game-over screen (Double Laurels).** Fallen shows "12 laurels collected"
+   (already credited) and, with at least one laurel, a small "Double them" button. It opens the Double Laurels
+   screen ("You've earned 12 laurels. Watch a short ad to earn 12 more.", "12 → 24 laurels", Watch ad / No
+   thanks). The single flight button stays the main action. The first tap on any advert button is what starts adverts at all
    (and asks for UK/EU consent first); interstitials begin only on later flights. The bonus is paid once, to
    that flight, when Unity confirms the reward ("24 laurels earned").
 3. **Optional daily rewarded advert** for +25 laurels.

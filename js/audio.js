@@ -3,7 +3,7 @@
 //
 //   AmphoraAudio.unlock()                 call from a tap or key press (browsers only allow sound after one)
 //   AmphoraAudio.settings({ master, sfx, ambience, muted })
-//   AmphoraAudio.scene(name)              ambience: 'off' | 'menu' | 'calm' | 'winds' | 'storm' | 'fire' | 'final' | 'olympus'
+//   AmphoraAudio.scene(name)              ambience: 'off' | 'menu' | 'calm' | 'winds' | 'storm' | 'fire' | 'ascent' | 'final' | 'olympus'
 //   AmphoraAudio.play(name, opts)         a sound effect by name (see SOUNDS below)
 //   AmphoraAudio.grind(level)             0..1, the stone sound of moving gates near Pegasus
 //   AmphoraAudio.duck(on)                 lower the ambience while a hazard warning plays
@@ -142,6 +142,8 @@
     storm: { pr: 2, fn: () => { chime(); if (!clip('thunderFar1', { at: .8 })) thunder(.8, .9); } },
     gates: { pr: 2, fn: () => { chime(); if (clip('stoneGate', { at: .3 })) return; burst(1.6, { type: 'bandpass', f: 160, f2: 120, q: 2.2, vol: .14, a: .25, brown: true, flight: true }); burst(1.6, { type: 'bandpass', f: 700, f2: 420, q: 3, vol: .025, a: .2, flight: true }); } },
     fire: { pr: 2, fn: () => { chime(); burst(2.4, { type: 'lowpass', f: 110, vol: .2, a: .8, brown: true, flight: true }); } },
+    // The Ascent: one short celestial chime as the storm clears (bells only, no recording needed)
+    ascent: { pr: 2, fn: () => { [1319, 1568, 1976, 2637].forEach((f, i) => bell(f, i * .12, .03, 1.6, .7, true)); burst(1.2, { type: 'bandpass', f: 2400, f2: 6000, q: 1.4, vol: .025, a: .5, wet: .7, flight: true }); } },
     // the choir, once, as Olympus turns gold; it fades by itself. Built-in bells only if the recording is missing.
     // shortened: the choir swells, then fades out from 3 s and is gone by 4.5 s
     immortality: { pr: 3, fn: () => { const v = clip('choir'); if (v) { const t = now(); v.g.gain.setValueAtTime(v.g.gain.value, t + 3); v.g.gain.linearRampToValueAtTime(0.0001, t + 4.5); v.s.stop(t + 4.6); bell(1568, .1, .012, 2, .8); bell(2349, .4, .008, 2, .8); return; } celestial(); } },
@@ -287,9 +289,10 @@
     winds: { wind: .34, air: .04 },
     storm: { wind: .21, rain: .3, rumble: .1, distant: .6 },
     fire: { wind: .18, rain: .22, rumble: .34, crackle: 1, distant: .35 },
+    ascent: { wind: .13, air: .05, birds: .25, crackle: .25, distant: .1 },   // the storm has cleared; meteors still fall
     olympus: { wind: .09, air: .04, birds: .5 },
   };
-  const FADE = { final: 1.4, off: .6, olympus: 4 };
+  const FADE = { final: 1.4, off: .6, olympus: 4, ascent: 4 };
   const layer = {}; let cur = 'off', curDef = SCENES.off, nextBird = 6, nextDistant = 8, nextCrackle = 0;
   const ensureLayer = name => {
     if (layer[name]) return layer[name];

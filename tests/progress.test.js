@@ -14,10 +14,12 @@ const has = (s, id) => !!s.ach[id];
 const NOW = Date.UTC(2026, 11, 18, 12);
 
 console.log('Data');
-test('31 achievements: 24 standard and 7 secret, in five categories of 6/6/6/6/7', () => {
-  assert.equal(D.ACHIEVEMENTS.length, 31);
+test('31 core achievements (24 standard, 7 secret) in five categories of 6/6/6/6/7, plus one bonus', () => {
+  assert.equal(D.ACHIEVEMENTS.length, 32); assert.equal(P.CORE.length, 31); assert.equal(P.STANDARD.length, 24);
+  assert.deepEqual(D.ACHIEVEMENTS.filter(a => a.bonus).map(a => a.id), ['iris']);
+  assert.ok(!P.CORE.includes('iris') && !P.STANDARD.includes('iris'));
+  assert.deepEqual(D.CATEGORIES.map(c => D.ACHIEVEMENTS.filter(a => a.cat === c.id && !a.bonus).length), [6, 6, 6, 6, 7]);
   assert.equal(D.ACHIEVEMENTS.filter(a => a.secret).length, 7);
-  assert.deepEqual(D.CATEGORIES.map(c => D.ACHIEVEMENTS.filter(a => a.cat === c.id).length), [6, 6, 6, 6, 7]);
   assert.ok(D.ACHIEVEMENTS.filter(a => a.secret).every(a => a.cat === 'tragedies'));
 });
 test('every achievement has a name, artefact, requirement, lore and connection', () => {
@@ -27,14 +29,14 @@ test('Heracles, never Hercules', () => assert.ok(!JSON.stringify(D).includes('He
 test('no milestone is called Wrath of the Gods or The Final Trial', () => { const j = JSON.stringify(D); assert.ok(!j.includes('Wrath of the Gods') && !j.includes('Final Trial')); });
 
 console.log('Trials of Olympus and Beyond Olympus (single-flight scores)');
-for (const [id, goal] of [['hermes', 50], ['zeus', 100], ['athena', 150], ['hephaestus', 200], ['asteria', 250], ['immortality', 300], ['beyond', 500]]) {
+for (const [id, goal] of [['hermes', 25], ['zeus', 50], ['athena', 100], ['hephaestus', 150], ['asteria', 200], ['iris', 250], ['immortality', 300], ['beyond', 500]]) {
   test(`${id} at ${goal}, not at ${goal - 1}`, () => {
     const s = P.newSave();
     P.checkLive(s, flight({ score: goal - 1 })); assert.ok(!has(s, id));
     P.checkLive(s, flight({ score: goal })); assert.ok(has(s, id));
   });
 }
-test('lower trials do not unlock higher ones', () => { const s = P.newSave(); P.checkLive(s, flight({ score: 120 })); assert.ok(has(s, 'zeus') && !has(s, 'athena')); });
+test('lower trials do not unlock higher ones', () => { const s = P.newSave(); P.checkLive(s, flight({ score: 70 })); assert.ok(has(s, 'zeus') && !has(s, 'athena')); });
 test('reaching 300 unlocks the Immortal skin; 299 does not', () => {
   const a = P.newSave(); play(a, { score: 299 }); assert.equal(a.skins.owned.immortal, undefined);
   const b = P.newSave(); play(b, { score: 305, immortal: true, lvl: 6 }); assert.ok(b.skins.owned.immortal !== undefined);
@@ -111,8 +113,9 @@ test('rank thresholds 0/5/10/15/20/25/31', () => {
   assert.deepEqual(names, ['Mortal', 'Mortal', 'Warrior', 'Warrior', 'Hero', 'Champion', 'Demigod', 'Demigod', 'Olympian', 'Olympian', 'Eternal']);
 });
 test('all 31 achievements give the Eternal rank, with a rank-up reported', () => {
-  const s = P.newSave(); for (const a of D.ACHIEVEMENTS.slice(0, 30)) s.ach[a.id] = { at: 1 }; P.reconcile(s);
-  s.ach[D.ACHIEVEMENTS[30].id] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
+  const s = P.newSave(); for (const id of P.CORE.slice(0, 30)) s.ach[id] = { at: 1 }; s.ach.iris = { at: 1 }; P.reconcile(s);
+  assert.equal(P.unlockedCount(s), 30); assert.equal(P.rankOf(s).name, 'Olympian');   // Iris does not make up the 31st
+  s.ach[P.CORE[30]] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
 });
 test('Midnight, Crimson and Ocean are bought with laurels and never unlock by themselves', () => {
   for (const [id, cost] of [['midnight', 300], ['ocean', 750], ['crimson', 1500]]) {
@@ -155,7 +158,7 @@ test('test (non-legit) flights record nothing', () => { const s = P.newSave(); P
 test('statistics add up', () => {
   const s = P.newSave(); play(s, { score: 120, laurels: 9, pillars: 102, duration: 100, lvl: 2, bestStreak: 4 }); play(s, { score: 60, laurels: 3, pillars: 54, duration: 50, lvl: 1 });
   assert.equal(s.stats.flights, 2); assert.equal(s.stats.points, 180); assert.equal(s.stats.pillars, 156); assert.equal(s.laurels.lifetime, 12);
-  assert.equal(s.stats.maxLaurels, 9); assert.equal(s.stats.longest, 100); assert.deepEqual(s.stats.milestones, [2, 1, 0, 0, 0, 0]); assert.equal(s.best, 120); assert.equal(s.history.length, 2);
+  assert.equal(s.stats.maxLaurels, 9); assert.equal(s.stats.longest, 100); assert.deepEqual(s.stats.milestones, [2, 1, 0, 0, 0, 0, 0]); assert.equal(s.best, 120); assert.equal(s.history.length, 2);
 });
 test("today's best resets on a new local day", () => {
   const s = P.newSave(); P.finishFlight(s, flight({ score: 50 }), new Date(2026, 11, 18, 23, 59).getTime()); assert.equal(s.today.best, 50);
@@ -171,7 +174,7 @@ test('migration from the earlier web version keeps the best, name, queue, skin a
 test('migration with a best of 37 unlocks nothing', () => { const s = P.fromLegacy({ best: 37 }, NOW); assert.deepEqual(s.ach, {}); assert.equal(s.skins.owned.immortal, undefined); });
 test('a damaged save is repaired field by field', () => {
   const s = P.repair({ best: 'x', stats: { flights: -4, points: 90, milestones: [1, 'a'] }, ach: { hermes: { at: 5 }, bogus: { at: 1 }, zeus: 'no' }, skins: { owned: { immortal: 3 }, equipped: 'aether' }, settings: { music: .3, master: 7, ambience: .2, haptics: false } });
-  assert.equal(s.best, 0); assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 90); assert.deepEqual(s.stats.milestones, [1, 0, 0, 0, 0, 0]);
+  assert.equal(s.best, 0); assert.equal(s.stats.flights, 0); assert.equal(s.stats.points, 90); assert.deepEqual(s.stats.milestones, [1, 1, 0, 0, 0, 0, 0]);
   assert.deepEqual(Object.keys(s.ach), ['hermes']); assert.equal(s.skins.equipped, 'classic'); assert.equal(s.settings.music, undefined); assert.equal(s.settings.master, 0.8); assert.equal(s.settings.ambience, 0.2); assert.equal(s.settings.haptics, false);
 });
 test('repair of nonsense gives a fresh save', () => { assert.deepEqual(Object.keys(P.repair('junk')), Object.keys(P.newSave())); });
@@ -260,6 +263,31 @@ test('Double Laurels: the record survives a reload, stays short, and a damaged o
   const r = P.repair(JSON.parse(JSON.stringify(s))); assert.ok(P.flightDoubled(r, 'f59')); assert.ok(!P.doubleFlight(r, 'f59', 1));
   assert.deepEqual(P.repair({ doubled: [3, null, 'ok', ''] }).doubled, ['ok']);
   assert.equal(P.repair({ adsStartedAt: 'x' }).adsStartedAt, 0); assert.equal(P.repair({ adsStartedAt: 5 }).adsStartedAt, 5);
+});
+test('Iris is not needed for Aether: 24 standard artefacts unlock it without her', () => {
+  const s = P.newSave(); for (const id of P.STANDARD) s.ach[id] = { at: 1 }; const r = P.reconcile(s); assert.ok(r.skins.includes('aether'));
+  const t2 = P.newSave(); for (const id of P.STANDARD.slice(1)) t2.ach[id] = { at: 1 }; t2.ach.iris = { at: 1 }; P.reconcile(t2); assert.equal(t2.skins.owned.aether, undefined);
+});
+test('seven milestones are counted per flight (lvl 1 to 7)', () => {
+  const s = P.newSave(); play(s, { score: 305, lvl: 7, immortal: true }); play(s, { score: 260, lvl: 6 }); play(s, { score: 30, lvl: 1 });
+  assert.deepEqual(s.stats.milestones, [3, 2, 2, 2, 2, 2, 1]);
+});
+test('a version 1 save: its six milestone counts move to the same scores, earned artefacts are kept', () => {
+  const v1 = { v: 1, best: 280, ach: { hermes: { at: 5 }, zeus: { at: 6 }, athena: { at: 7 }, hephaestus: { at: 8 }, asteria: { at: 9 } }, stats: { flights: 40, milestones: [30, 20, 12, 6, 3, 0] } };
+  const s = P.repair(v1);
+  assert.deepEqual(s.stats.milestones, [30, 30, 20, 12, 6, 3, 0]); assert.equal(s.v, 2);
+  assert.deepEqual(Object.keys(s.ach).sort(), ['asteria', 'athena', 'hephaestus', 'hermes', 'zeus']);
+  assert.ok(!has(s, 'iris'));   // a best of 280 cannot show The Ascent was reached: earned on a future flight
+  P.reconcile(s); assert.ok(!has(s, 'iris'));
+  assert.deepEqual(P.repair(JSON.parse(JSON.stringify(s))).stats.milestones, [30, 30, 20, 12, 6, 3, 0]);   // not moved twice
+});
+test('a version 1 save with a best between the old and new scores: the lower Trial waits for a flight', () => {
+  const s = P.repair({ v: 1, best: 40, ach: {}, stats: { milestones: [0, 0, 0, 0, 0, 0] } }); P.reconcile(s);
+  assert.ok(!has(s, 'hermes')); P.checkLive(s, flight({ score: 25 })); assert.ok(has(s, 'hermes'));
+});
+test('pre-1.0 web saves: Trials only at the scores they had then, never Iris', () => {
+  const s = P.fromLegacy({ best: 260 }); assert.ok(has(s, 'asteria') && has(s, 'hephaestus') && !has(s, 'iris') && !has(s, 'immortality'));
+  const t2 = P.fromLegacy({ best: 40 }); assert.ok(!has(t2, 'hermes'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

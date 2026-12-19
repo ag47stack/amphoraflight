@@ -117,20 +117,26 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
 - **COPPA:** not child-directed (`childDirected: false`), matching the dashboard's "Not child-directed" choice.
   Change both together if that ever changes.
 - **Nothing starts before the first advert tap.** The advert SDK is not started, and nothing is requested or
-  shown (no interstitials either), until the player first taps an advert button: usually "Watch ad to double" on
+  shown (no interstitials either), until the player first taps an advert button: usually "Double them", then Watch ad, on
   the game-over screen (also the Stables gift or an extra Daily Flight). That tap is remembered in the save
   (`adsStartedAt`). From then on LevelPlay starts at launch, adverts are preloaded, and the usual interstitial
   schedule applies on later flights (never straight after a rewarded advert on the same game over).
-- **Game-over laurels and Double Laurels.** The results show "Laurels collected this flight: 12", already
-  credited. With at least one laurel there is a secondary "Watch ad to double" button with "12 → 24 laurels"
-  under it, shown even before LevelPlay has started; at zero laurels only the count is shown. Play Again (the
-  filled button for the run just flown) stays the main action, and the player can restart at once.
+- **Game-over laurels and Double Laurels.** Fallen is one card: the result, the score (the largest number), the
+  personal best, the laurels, then exactly one flight button and a quieter Menu. The laurel line reads
+  "12 laurels collected" (already credited), with a small "Double them" button; at zero, "0 laurels collected"
+  and no button. The flight button is "Play Daily Flight" (with "N attempts left today") while today's Daily
+  Flight attempts remain, then "Fly Free", then "Fly Free Again" after a Free Flight. There is no leaderboard
+  content on Fallen; The Pantheon on the home screen is the way in.
+  - "Double them" opens the Double Laurels screen: "You've earned 12 laurels. Watch a short ad to earn 12 more."
+    with "12 → 24 laurels" as the focal point, and Watch ad / No thanks. No thanks (or Escape) goes back to
+    Fallen and sends nothing to Unity.
   - The bonus is credited only when LevelPlay reports the reward, after the advert has opened. It is tied to that
     flight's id, recorded in the save (`doubled`), so a late or duplicate callback can never pay twice or pay a
     different flight. A reward reported before the advert opened, or more than 1.5 s after it closed, is ignored.
-  - On success: "+12" and the result reads "24 laurels earned". Closed early, offline, no advert or a failed show:
-    the player keeps the original 12, a line says so, and the button can be tried again.
-  - If the player starts the next flight while the advert is still loading, it is not shown.
+  - On success the screen closes and Fallen reads "24 laurels earned", without the button. Closed early,
+    offline, no advert or a failed show: the player keeps the original 12, the screen says so, and Watch ad
+    becomes Try again. Declining or closing the privacy screen goes back to Fallen.
+  - If the player leaves the screen while the advert is still loading, it is not shown.
 - **UK/EU consent (the privacy screen).** In the UK, EU, EEA, Switzerland and Gibraltar, the first advert tap
   opens the privacy screen before anything starts. The region is judged on the phone: a Europe time zone (or
   Iceland, the Canaries, Madeira, the Azores or the Faroes), or one of those regions in the phone's languages.

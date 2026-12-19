@@ -9,8 +9,8 @@ This is the V1.0 web build for the owner's review. **The App Store wrapper has n
 ## What V1.0 contains
 
 **Flying**
-- Six milestones: Divine Winds 50, Zeus's Wrath 100, Narrow Passage 150, Shifting Gates 200,
-  Rain of Fire 250, Immortality 300.
+- Seven milestones: Divine Winds 25, Zeus's Wrath 50, Narrow Passage 100, Shifting Gates 150,
+  Rain of Fire 200, The Ascent 250 (fewer fireballs, Olympus and a rainbow), Immortality 300.
 - The Final Meteor at 299, which is harmless.
 - Pause with a 3-2-1 countdown. The game pauses itself when the phone locks or the player leaves the
   app.

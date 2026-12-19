@@ -3,9 +3,15 @@
 // so tests/progress.test.js can check each rule directly.
 (function (root) {
   const D = root.AMPHORA_DATA || (typeof require === 'function' ? require('./data.js') : null);
-  const SAVE_VERSION = 1;
+  const SAVE_VERSION = 2;   // 2: seven milestones (25 to 300); version 1 saves had six (50 to 300)
   const HISTORY_KEEP = 20;
-  const STANDARD = D.ACHIEVEMENTS.filter(a => !a.secret).map(a => a.id);
+  // CORE: the 31 artefacts that count for ranks (Eternal at 31). STANDARD: the 24 of them that are not secret, all
+  // needed for the Aether Pegasus. Bonus artefacts (Iris's Herald Staff) are in neither.
+  const CORE = D.ACHIEVEMENTS.filter(a => !a.bonus).map(a => a.id);
+  const STANDARD = D.ACHIEVEMENTS.filter(a => !a.secret && !a.bonus).map(a => a.id);
+  const MILESTONES = 7;
+  // Before December 2026 the Trials were at 50, 100, 150, 200, 250 and 300.
+  const LEGACY_GOAL = { hermes: 50, zeus: 100, athena: 150, hephaestus: 200, asteria: 250, immortality: 300 };
 
   const dayKey = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
@@ -29,7 +35,8 @@
     doubled: [],       // ids of the last flights whose laurels were doubled by an advert (each flight once only)
     stats: {
       flights: 0, points: 0, pillars: 0, maxLaurels: 0, bestStreak: 0, time: 0, longest: 0, highestLvl: 0,
-      milestones: [0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
+      // milestones: flights that reached each milestone (25, 50, 100, 150, 200, 250, 300)
+      milestones: [0, 0, 0, 0, 0, 0, 0], immortals: 0, meteors: 0, gates: 0, flights50: 0, flights150: 0, visits: 0,
     },
     secret: { same: { score: -1, n: 0 }, lastZero: false, tantalus: 0 },
     history: [],
@@ -65,7 +72,15 @@
     s.adsStartedAt = num(raw.adsStartedAt, 0);
     if (Array.isArray(raw.doubled)) s.doubled = raw.doubled.filter(x => typeof x === 'string' && x).slice(-DOUBLED_KEEP);
     if (raw.stats) for (const k of Object.keys(s.stats)) {
-      if (k === 'milestones') { if (Array.isArray(raw.stats.milestones)) s.stats.milestones = s.stats.milestones.map((d, i) => num(raw.stats.milestones[i], d)); }
+      if (k === 'milestones') {
+        if (!Array.isArray(raw.stats.milestones)) continue;
+        let m = raw.stats.milestones;
+        // Version 1 counted six milestones at 50, 100, 150, 200, 250 and 300. Each count is exactly the number of
+        // flights that reached that score, so it moves to the new milestone at the same score; the new first one,
+        // at 25, starts from the 50 count (every flight that reached 50 passed 25).
+        if (!(num(raw.v, 1) >= 2) && m.length <= 6) m = [m[0], m[0], m[1], m[2], m[3], m[4], m[5]];
+        s.stats.milestones = s.stats.milestones.map((d, i) => num(m[i], d));
+      }
       else s.stats[k] = num(raw.stats[k], s.stats[k]);
     }
     if (raw.secret) s.secret = {
@@ -107,13 +122,14 @@
     if (legacy.skin === 'immortal' && s.skins.owned.immortal !== undefined) s.skins.equipped = 'immortal';
     if (legacy.sound === false) s.settings.muted = true;   // the old music switch has nothing to map to: there is no music
     // A saved best proves the single-flight score achievements up to it.
-    for (const a of D.ACHIEVEMENTS) if (a.kind === 'flightScore' && best >= a.goal) s.ach[a.id] = { at: now, retro: true };
+    // Only at the scores where those milestones were in that version of the game (a bonus artefact never).
+    for (const a of D.ACHIEVEMENTS) if (a.kind === 'flightScore' && !a.bonus && best >= (LEGACY_GOAL[a.id] || a.goal)) s.ach[a.id] = { at: now, retro: true };
     if (s.ach.immortality && s.skins.owned.immortal === undefined) s.skins.owned.immortal = now;
     s.migratedFrom = 'legacy';
     return s;
   };
 
-  const unlockedCount = s => Object.keys(s.ach).length;
+  const unlockedCount = s => CORE.filter(id => s.ach[id]).length;   // bonus artefacts are not counted
   const rankIndex = n => { let r = 0; D.RANKS.forEach((k, i) => { if (n >= k.at) r = i; }); return r; };
   const rankOf = s => D.RANKS[rankIndex(unlockedCount(s))];
 
@@ -286,7 +302,7 @@
     s.laurels.lifetime += f.laurels; s.laurels.balance += f.laurels;
     st.maxLaurels = Math.max(st.maxLaurels, f.laurels); st.bestStreak = Math.max(st.bestStreak, f.bestStreak);
     st.time += f.duration; st.longest = Math.max(st.longest, f.duration); st.highestLvl = Math.max(st.highestLvl, f.lvl);
-    for (let i = 0; i < f.lvl && i < 6; i++) st.milestones[i]++;
+    for (let i = 0; i < f.lvl && i < MILESTONES; i++) st.milestones[i]++;
     if (f.immortal) st.immortals++;
     st.meteors += f.meteors; st.gates += f.gates;
     if (score >= 50) st.flights50++;
@@ -325,7 +341,7 @@
 
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
-  const api = { SAVE_VERSION, STANDARD, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
+  const api = { SAVE_VERSION, CORE, STANDARD, MILESTONES, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
     progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
