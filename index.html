@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:44px 22px 84px;text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
 #title[hidden]{display:none}
-.crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both}
+.crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both;padding-bottom:100px}   /* open sky for Pegasus above Play */
 .over{font:600 13px Cinzel,serif;letter-spacing:.42em;color:#150d08;margin:0 0 6px;padding-left:.42em}
 #title h2{margin:0;font:800 clamp(42px,15vw,60px)/.92 Cinzel,serif;color:#150d08;letter-spacing:.06em;padding-left:.06em;text-shadow:0 2px 0 #f4e4c166}
 #title h2 span{display:block;font-size:.62em;letter-spacing:.32em;padding-left:.32em;color:#3a1c0c}
@@ -73,7 +73,8 @@ section.shop .gift,section.shop #sremove{width:100%;margin:4px 0}section.shop .n
 button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
-@media (max-height:720px){#title{padding-top:30px;padding-bottom:72px}.menu{gap:7px}}
+@media (max-height:720px){#title{padding-top:18px;padding-bottom:70px}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
+@media (max-height:680px){.crest{padding-bottom:74px}}
 @media (max-height:620px){#title{padding-top:22px;padding-bottom:54px}.menu{gap:5px}#tfact small{display:none}#tfact b{display:inline;margin-right:4px}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
 #tfact small:empty{display:none}
 #tfact small{display:block;margin-top:2px;font-size:10px;color:#c9b38a}
@@ -424,6 +425,13 @@ let mode = 'ready', peg, cols, ahead, wreaths, dust, pops, trail, score, t = 0, 
 let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0, finalState = 0, flightBest = 0, pbDone = false;
 const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
 // Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
+// On the home screen Pegasus flies in the open sky between the tagline and Play, whatever the phone's height.
+const homeY = () => {
+  const ti = $('title'); if (ti.hidden) return H / 2 - 40;
+  const r = cv.getBoundingClientRect(), a = ti.querySelector('.tag').getBoundingClientRect().bottom, b = $('play').getBoundingClientRect().top;
+  if (!r.height || !(b > a)) return H / 2 - 40;
+  return clamp((a + (b - a) * .6 - r.top) * H / r.height, TOPB + 40, H - BAND - 40);   // a little low: the wings rise above the body
+};
 const reset = () => {
   peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; pops = []; trail = [];
   score = 0; colIdx = 0; speed = CFG.base.speed; nextIn = .6; lvl = 0; meteor = null; bolt = null; ann = null; unlockedNow = false; finalState = 0; pbDone = false;
@@ -683,7 +691,7 @@ const step = dt => {
   dust.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 2; });
   pops.forEach(p => { p.y -= 40 * dt; p.l -= dt * 1.4; });
   dust = dust.filter(s => s.l > 0); pops = pops.filter(p => p.l > 0);
-  if (mode === 'ready') { peg.y = H / 2 - 40 + Math.sin(t * 2.6) * 12; peg.vy = Math.cos(t * 2.6) * 40; return; }
+  if (mode === 'ready') { const hm = !$('title').hidden; peg.y = homeY() + Math.sin(t * 2.6) * (hm ? 7 : 12); peg.vy = Math.cos(t * 2.6) * (hm ? 24 : 40); return; }
   if (mode === 'over') { if (peg.y < H - BAND + 30) { peg.vy = Math.min(peg.vy + 1500 * dt, 650); peg.y += peg.vy * dt; } return; }
 
   if (fl) fl.duration += dt;
