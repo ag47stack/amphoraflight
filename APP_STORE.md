@@ -3,13 +3,14 @@
 Prepared 18 December 2026. The iOS project is ready to open in Xcode. **It has not been built**: there is no Mac
 here, and the owner asked to review before the first build. Nothing in this file has been sent to Apple.
 
-**Before the first build, three things stay open on purpose:**
+**Before the first build:**
 - **Build tools:** use **Xcode 26 or later with the iOS 26 SDK**. Apple rejects uploads built with older SDKs.
-- **Adverts:** Unity LevelPlay, in **test mode** (`testing: true`), until the payout checks pass and real adverts
-  are approved (section 3).
-- **App Privacy answers** (section 6) are **provisional** until the final advert and leaderboard setup is
-  verified. The sound licences (section 9) are also still to be matched against your ZapSplat Premium download
-  records.
+- **Adverts:** Unity LevelPlay stays in **test mode** (`testing: true`) for the owner's own iPhone build. It is
+  switched to live adverts just before the archive for upload, with the owner's go-ahead (section 3).
+- **App Privacy answers** (section 6) are checked against Unity's table; LevelPlay's own entries are added from
+  Xcode's privacy report at the first archive. The sound licences (section 9) were approved by the owner on
+  19 December 2026.
+- **app-ads.txt** must be live at the root of the developer website before live adverts (section 3).
 
 ## Release checklist and approval gates
 
@@ -40,7 +41,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 | App Review contact email | Open | Section 5 |
 | Live adverts (LevelPlay): payout profile with W-8BEN and a bank in the same legal name (individual publisher and USD payouts confirmed by Unity); Tipalti SMS to +1 284 (unanswered, ask Tipalti); COPPA Not child-directed (done, matches the app); block gambling and mature ad categories in the dashboard; UK/EU consent set-up confirmed by Unity on 19 December 2026 (no change needed); app-ads.txt at the root of the developer website; test devices and Unity Ads test mode set in the dashboard; then `testing: false` | Open (test mode until then) | Section 3 |
 | Audio licences: ESM, PM and GMA matched to the ZapSplat Premium download records, plus credit lines | **Approved by the owner, 19 December 2026** (checked by the owner against their records; not verified here) | Section 9, `audio/README.md` |
-| App Privacy answers, once LevelPlay and the leaderboard setup are final | Provisional | Section 6 |
+| App Privacy answers | Checked against Unity's table on 19 December 2026; LevelPlay's own entries to add from Xcode's privacy report at the first archive | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
 
 ## 1. The app's identity (set in the project)
@@ -256,34 +257,40 @@ later, the planned leaderboard IDs are `amphoraflight.daily`, `amphoraflight.wee
 - **Support and privacy contact:** amphoraflight@gmail.com
 - **App Review contact email:** for you to confirm. It isn't set anywhere in the project.
 
-## 6. App Privacy (the "nutrition label"): PROVISIONAL
+## 6. App Privacy (the "nutrition label")
 
-**Provisional: do not submit these answers yet.** They are a draft until both of these are verified:
-- **the final LevelPlay setup:** real adverts approved, and the UK/EU consent set-up confirmed by Unity, checked
-  against Unity's App Store privacy guidance for LevelPlay and Unity Ads (not yet read: Unity's pages were not
-  reachable from the build environment);
-- **the final leaderboard setup:** what the server stores and logs (score, nickname, day, and whether IP
-  addresses appear in the host's logs).
+Checked on 19 December 2026 against Unity's own table, "Apple privacy survey for Unity Ads"
+(https://docs.unity.com/en-us/grow/ads/privacy/apple-privacy-survey), which Unity support pointed to. That table
+covers the Unity Ads SDK only. **Still to check at the first Xcode archive:** the LevelPlay SDK's own entries, from
+Xcode's privacy report (Organizer, the archive, then Generate Privacy Report), which combines every SDK's
+privacy manifest. Add any data type it lists that is not below.
 
-Then I update this table, `ios/App/App/PrivacyInfo.xcprivacy` and `privacy.html` together, so all three match.
-TestFlight testing can go ahead without these answers; App Review needs them.
+Answer **"Yes, we collect data"**, then:
 
-Draft answers: **"Yes, we collect data"**, then:
-
-| Data type | Collected by | Linked to the player? | Used for tracking? | Purposes |
+| Data type | Collected by | Linked to the user? | Used for tracking? | Purposes |
 |---|---|---|---|---|
 | Gameplay Content (Daily Flight score) | the game | No | No | App Functionality |
 | Other User Content (leaderboard nickname) | the game | No | No | App Functionality |
-| Device ID (an identifier for this app on this device, not the IDFA) | LevelPlay / Unity Ads | No | No | Third-Party Advertising, Analytics |
-| Product Interaction (advert interactions) | LevelPlay / Unity Ads | No | No | Third-Party Advertising, Analytics |
-| Advertising Data | LevelPlay / Unity Ads | No | No | Third-Party Advertising |
-| Coarse Location (from the IP address) | LevelPlay / Unity Ads | No | No | Third-Party Advertising |
-| Crash Data / Performance Data | LevelPlay / Unity Ads | No | No | Analytics |
+| Coarse Location (country, from the IP address) | Unity Ads | No | No | Third-Party Advertising, Analytics |
+| User ID | Unity Ads | Yes | No | App Functionality |
+| Device ID (an ID for this app on this device; the IDFA is never used) | Unity Ads | Yes | No | Third-Party Advertising, Analytics |
+| Purchase History | Unity Ads | Yes | No | Third-Party Advertising, Analytics |
+| Product Interaction | Unity Ads | No | No | Third-Party Advertising, Analytics |
+| Advertising Data | Unity Ads | Yes | No | Third-Party Advertising, Analytics |
+| Other Usage Data | Unity Ads | Yes | No | Third-Party Advertising, Analytics |
+| Performance Data | Unity Ads | Yes | No | App Functionality, Analytics |
+| Other Data Types (device language, make, model, screen size, connection type) | Unity Ads | Yes | No | App Functionality, Third-Party Advertising, Analytics |
+| Customer Support (only if a player reports an advert) | Unity Ads | No | No | App Functionality |
 
-**Still to confirm, with the rest of this section:** check every LevelPlay and Unity Ads row against Unity's
-current App Store privacy guidance once the setup is final; the rows above are carried over from the AdMob draft.
-The SDKs ship their own privacy manifests, which Xcode combines into the app's privacy report. Purchases are handled by Apple; the game sends no
-purchase data anywhere. The app includes its own privacy manifest (`ios/App/App/PrivacyInfo.xcprivacy`).
+**Tracking is "No" throughout.** Unity's table marks Device ID as used for tracking only with App Tracking
+Transparency ("For tracking, enable ATT"). The game never shows the ATT prompt, so the IDFA is never available.
+
+**Not collected,** per Unity's table and the game: contact details, health, financial details, precise location,
+contacts, photos, audio, browsing and search history, crash data, sensitive information.
+
+Purchases are handled by Apple; the game sends no purchase data anywhere. The app's own privacy manifest
+(`ios/App/App/PrivacyInfo.xcprivacy`) covers the game's data; the SDKs ship their own. `privacy.html` matches
+this table (updated 19 December 2026).
 
 ## 7. The rest of the App Store Connect listing
 
