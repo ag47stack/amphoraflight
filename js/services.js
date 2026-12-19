@@ -237,9 +237,10 @@
       try {
         handles.push(await A.addListener('onInterstitialAdClosed', () => finish()));
         handles.push(await A.addListener('onInterstitialAdDisplayFailed', () => finish()));
-        A.showInterstitial().catch(() => finish());
+        this.showing = true; A.showInterstitial().catch(() => finish());
         await done;
       } catch (e) {}
+      this.showing = false;
       handles.forEach(h => { try { h.remove(); } catch (e) {} });
       this.loadInterstitial();
       return true;
