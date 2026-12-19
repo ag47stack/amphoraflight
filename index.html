@@ -1146,18 +1146,19 @@ const markSent = sc => ls.set('amphora.sentday', { k: today().key, s: Math.max(s
 const lbOffer = () => { $('lbstat').hidden = true; const f = $('lbform'), b = DEVP ? 0 : dailyBest(); f.hidden = !LB || b < 1 || sentToday() >= b; $('lbname').value = ls.get(NAMEKEY, ''); $('lbsend').disabled = false; $('lbsend').textContent = "Add today's best, " + b + ', to the Pantheon'; sent = null; };
 const PERIOD = { day: 'Today', week: 'This week', all: 'All time' };
 // Send waiting scores. Returns { done, last } where last is the server's answer for the newest score sent.
-let flushing = null;
+let flushing = null; const lbLog = { sent: 0, last: 'nothing sent yet' };   // for the check screen
 const flush = () => flushing || (flushing = (async () => {
   const q = ls.get('amphora.queue', []); let last = null, why = '';
   while (q.length) {
     let r;
     try { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
       r = await fetch(LB + '/scores', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q[0]), signal: c.signal }); clearTimeout(t); }
-    catch (e) { why = navigator.onLine === false ? 'offline' : 'unreachable'; break; }
+    catch (e) { why = navigator.onLine === false ? 'offline' : 'unreachable'; lbLog.last = 'no reply: ' + ((e && (e.message || e.name)) || e); break; }
+    lbLog.last = 'HTTP ' + r.status + ' for ' + q[0].score;
     if (r.status === 429) { why = 'busy'; break; }
     if (!r.ok && r.status !== 400) { why = 'unreachable'; break; }
     try { last = await r.json(); } catch (e) { last = null; }
-    q.shift(); ls.set('amphora.queue', q);
+    q.shift(); ls.set('amphora.queue', q); lbLog.sent++;
   }
   flushing = null;
   if (q.length && why === 'busy') setTimeout(() => flush().then(r => r.done && showBoard()), 2500);   // try again shortly
@@ -1733,7 +1734,18 @@ if (DEVP) {
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
 // Hidden: tap the title five times quickly, or open the game with ?dev
 let devTaps = [];
-if (!RELEASE) document.querySelector('#title h2').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
+document.querySelector('#title h2').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; if (RELEASE) checkScreen(); else $('devp').hidden = !$('devp').hidden; } });
+// The App Store build has no developer tools; five taps on the title show only this read-only check, for fixing problems.
+const checkScreen = () => {
+  let el = $('chk'); if (el) { el.remove(); return; }
+  el = document.createElement('div'); el.id = 'chk';
+  el.style.cssText = 'position:absolute;left:8px;right:8px;top:calc(var(--oy,0px) + 8px);z-index:40;background:#150d08f2;border:1px solid #c8642e;color:#f4e4c1;font:13px/1.45 Marcellus,serif;padding:10px 12px;border-radius:10px;user-select:text;-webkit-user-select:text';
+  const a = AU.diag(), q = ls.get('amphora.queue', []);
+  const rowsC = [['Sound', a.state + ', ' + a.loaded + ' recordings loaded'], ['Not loaded', a.failed || 'none'], ['Silent-mode setting', a.session], ['Muted in game', a.muted ? 'yes' : 'no'],
+    ['Rider name', riderName() ? 'set' : 'none'], ['Send automatically', SET().autoPost ? 'on' : 'off'], ['Scores waiting', String(q.length)], ['Scores sent this session', String(lbLog.sent)], ['Last send', lbLog.last], ['Online', navigator.onLine === false ? 'no' : 'yes'], ['Build', (window.AMPHORA_VERSION || '') + ' ' + location.protocol]];
+  el.innerHTML = '<b style="font:700 13px Cinzel,serif;letter-spacing:.1em;color:#e8b04a">CHECK</b>' + rowsC.map(([k, v]) => '<div><span style="color:#c9b38a">' + k + ':</span> ' + String(v).replace(/[<>&]/g, '') + '</div>').join('') + '<div style="color:#c9b38a;margin-top:6px">Tap the title five times again to close.</div>';
+  $('title').append(el);
+};
 if (DEVP) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
 addEventListener('pointerdown', () => AU.unlock(), { passive: true });
 for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => AU.unlock(), { passive: true, capture: true });   // iPhone needs one of these

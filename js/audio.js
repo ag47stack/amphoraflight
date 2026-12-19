@@ -232,16 +232,22 @@
     try { decoder = OAC ? new OAC(1, 1, 44100) : null; } catch (e) { decoder = null; }
     return decoder || ctx;
   };
+  // A clip that fails is tried again on a later tap (up to 4 times); why it failed is kept for the check screen.
+  const fails = {}, tries = {};
   const loadAsset = async name => {
-    const a = CLIPS[name]; if (!a || buffers[name] !== undefined) return;
-    buffers[name] = null;
+    const a = CLIPS[name]; if (!a || buffers[name] !== undefined || (tries[name] || 0) >= 4) return;
+    buffers[name] = null; tries[name] = (tries[name] || 0) + 1;
     try {
-      const r = await fetch(a.url); if (!r.ok) { buffers[name] = undefined; return; }
-      const data = await r.arrayBuffer(), dc = decoderCtx();
-      if (!dc) { buffers[name] = undefined; return; }      // try again once the real context exists
-      buffers[name] = trimPadding(await decode(dc, data), dc);
+      const r = await fetch(a.url); if (!r.ok) { fails[name] = 'HTTP ' + r.status; buffers[name] = undefined; return; }
+      const data = await r.arrayBuffer();
+      if (!data.byteLength) { fails[name] = 'empty file'; buffers[name] = undefined; return; }
+      let dc = decoderCtx(), b = null;
+      if (!dc) { buffers[name] = undefined; tries[name]--; return; }      // try again once the real context exists
+      try { b = await decode(dc, data.slice(0)); }
+      catch (e) { if (ctx && dc !== ctx) { dc = ctx; b = await decode(ctx, data); } else throw e; }   // the phone's own player as a second way
+      buffers[name] = trimPadding(b, dc); delete fails[name];
       if (name === 'rain' && layer.rain) relayer('rain');
-    } catch (e) { buffers[name] = null; }
+    } catch (e) { fails[name] = 'decode: ' + ((e && (e.message || e.name)) || String(e)).slice(0, 60); buffers[name] = undefined; }
   };
   const loadAll = () => { for (const k of Object.keys(CLIPS)) loadAsset(k); };
   const has = name => !!buffers[name];
@@ -389,7 +395,7 @@
     suspend() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },
     resume() { if (ctx && ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {}); },
     loaded() { return Object.keys(CLIPS).filter(has); },
-    diag() { return { state: ctx ? ctx.state : 'not started', rate: ctx ? ctx.sampleRate : 0, session: navigator.audioSession ? navigator.audioSession.type : 'n/a', loaded: Object.keys(CLIPS).filter(has).length + '/' + Object.keys(CLIPS).length, failed: Object.keys(CLIPS).filter(k => buffers[k] === null).join(' '), muted: cfg.muted, master: cfg.master, sfx: cfg.sfx, offline: !!(root.OfflineAudioContext || root.webkitOfflineAudioContext) }; },
+    diag() { return { state: ctx ? ctx.state : 'not started', rate: ctx ? ctx.sampleRate : 0, session: navigator.audioSession ? navigator.audioSession.type : 'n/a', loaded: Object.keys(CLIPS).filter(has).length + '/' + Object.keys(CLIPS).length, failed: Object.keys(fails).map(k => k + ' (' + fails[k] + ')').join(', '), muted: cfg.muted, master: cfg.master, sfx: cfg.sfx, offline: !!(root.OfflineAudioContext || root.webkitOfflineAudioContext) }; },
     beep() { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = .25; o.connect(g).connect(ctx.destination); o.start(); o.stop(now() + .35); },
     stats() { return { loaded: Object.keys(CLIPS).filter(has).length, voices, live: live.size, layers: Object.keys(layer), scene: cur, state: ctx ? ctx.state : 'none', grind: grindLevel }; },
   };

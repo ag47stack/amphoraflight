@@ -19,7 +19,7 @@ for (const f of files.concat('sw.js')) {
 }
 
 // Mark the copy as a release: the developer profile, test runs and ?diag are switched off.
-const ix = path.join(dist, 'index.html'), mark = '<script>window.AMPHORA_RELEASE = true;</script>\n<script src="js/data.js"></script>';
+const ix = path.join(dist, 'index.html'), mark = '<script>window.AMPHORA_RELEASE = true; window.AMPHORA_VERSION = \'' + version + '\';</script>\n<script src="js/data.js"></script>';
 let html = fs.readFileSync(ix, 'utf8');
 if (!html.includes('<script src="js/data.js"></script>')) { console.error('index.html: release marker anchor not found'); process.exit(1); }
 html = html.replace('<script src="js/data.js"></script>', mark);
