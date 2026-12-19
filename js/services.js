@@ -188,18 +188,20 @@
         this.loadRewarded(); if (!this.interLoaded) this.loadInterstitial(); this.notify(); return;
       }
       try { await this.applyPrivacy(); await A.initialize({ appKey: c.appKey, isTesting: !!c.testing }); }
-      catch (e) { return; }                                     // offline or failed: no adverts; tried again when online
+      catch (e) { this.lastError = 'start: ' + ((e && e.message) || e); return; }                                     // offline or failed: no adverts; tried again when online
       this.ready = true; this.loadRewarded(); this.loadInterstitial(); this.notify();
     },
     loadRewarded() {
       const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return Promise.resolve();
       if (this.rewardedLoaded) return Promise.resolve();
       return this.loadingR || (this.loadingR = (async () => {
-        try { await A.loadRewarded({ adUnitId: this.cfg().units.rewarded }); this.rewardedLoaded = this.allowed(); } catch (e) { this.rewardedLoaded = false; }
+        try { await A.loadRewarded({ adUnitId: this.cfg().units.rewarded }); this.rewardedLoaded = this.allowed(); this.lastError = ''; } catch (e) { this.rewardedLoaded = false; this.lastError = 'rewarded: ' + ((e && e.message) || e); }
         this.loadingR = null; this.notify();
       })());
     },
-    async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return; try { await A.loadInterstitial({ adUnitId: this.cfg().units.interstitial }); this.interLoaded = this.allowed(); } catch (e) { this.interLoaded = false; } },
+    async loadInterstitial() { const A = this.plugin(); if (!A || !this.ready || !this.allowed()) return; try { await A.loadInterstitial({ adUnitId: this.cfg().units.interstitial }); this.interLoaded = this.allowed(); } catch (e) { this.interLoaded = false; this.interError = 'full-screen: ' + ((e && e.message) || e); } },
+    // Test builds only: why the last advert could not be loaded, shown after the player-facing message.
+    why() { const c = this.cfg(); if (!c || !c.testing) return ''; const w = this.lastError || (!this.ready ? 'not started' : 'still loading') ; return ' [Test build: ' + w + (this.interError ? '; ' + this.interError : '') + ']'; },
     available() { return this.ready && this.rewardedLoaded && this.allowed(); },
     // Resolves true only when LevelPlay reported the reward. placement: 'dailyExtra' | 'doubleLaurels' | 'dailyGift'.
     // The game decides what the reward is; LevelPlay's reward name and amount are ignored.

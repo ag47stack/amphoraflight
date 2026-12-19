@@ -689,7 +689,7 @@ $('rwyes').addEventListener('click', async () => {
   }
   if (overRes !== o) return;
   if (o.done || r === 'declined' || r === 'dismissed' || r === 'cancelled' || r === 'unavailable') return rwClose();   // back to Fallen, laurels as they were
-  o.msg = (RWMSG[r] || RWMSG.failed).replace('{n}', o.n + (o.n === 1 ? ' laurel' : ' laurels'));
+  o.msg = (RWMSG[r] || RWMSG.failed).replace('{n}', o.n + (o.n === 1 ? ' laurel' : ' laurels')) + (r === 'notFinished' ? '' : AmphoraAdverts.why());
   rwUI(); $('rwyes').focus({ preventScroll: true });
 });
 addEventListener('keydown', e => { if ($('rw').hidden || !$('adc').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); rwClose(); } }, true);
@@ -1540,7 +1540,7 @@ $('stables').addEventListener('click', async e => {
     let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyGift', () => !$('stables').hidden); } catch (e2) {}
     shopBusy = false;
     const ok = r === 'rewarded' && SV() && PR.takeAdGift(SV());
-    shopMsg = ok ? '+' + PR.AD_GIFT + ' laurels added.' : r === 'notFinished' ? 'The advert did not finish, so no laurels were added.' : r === 'failed' ? 'No advert could be loaded just now. Try again with an internet connection.' : '';
+    shopMsg = ok ? '+' + PR.AD_GIFT + ' laurels added.' : r === 'notFinished' ? 'The advert did not finish, so no laurels were added.' : r === 'failed' ? 'No advert could be loaded just now. Try again with an internet connection.' + AmphoraAdverts.why() : '';
     if (ok) { try { AmphoraSave.persist(); } catch (e2) {} snd('laurel'); info(); }
     return reStables();
   }
@@ -1741,7 +1741,7 @@ $('dlad').addEventListener('click', async () => {
   if ($('dlim').hidden) return;
   dlUI();
   if (r === 'notFinished') $('dln').textContent = 'The advert did not finish, so no flight was added.';
-  else if (r === 'failed') $('dln').textContent = 'No advert could be loaded just now. Try again in a moment, with an internet connection.';
+  else if (r === 'failed') $('dln').textContent = 'No advert could be loaded just now. Try again in a moment, with an internet connection.' + AmphoraAdverts.why();
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlim').hidden) $('dlback').click(); });
 // ---- UK/EU advert consent (App Store build). Unity's SDK is not started until the player accepts (js/services.js).
