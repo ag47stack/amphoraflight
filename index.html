@@ -574,7 +574,7 @@ const drawTrail = (c, f) => {
   c.shadowBlur = 0; c.globalAlpha = 1;
 };
 const flap = () => { if (carrying()) return; peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); spawnTrail(trailNow(), peg.x - 8, peg.y - 4, flaps); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden || !$('adc').hidden || !$('rw').hidden || !$('au').hidden || !$('tdetail').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'over' && performance.now() - overAt > 450) playAgain(); else if (mode === 'ready') start(); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden || !$('adc').hidden || !$('rw').hidden || !$('au').hidden || !$('tdetail').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'ready') start(); };   // after a fall only the button on the Fallen card starts the next flight (owner, 19 December 2026)
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -761,7 +761,8 @@ const die = cause => {
   if (fl) fl.bolt = !ended && performance.now() - boltAt < 1000;   // Phaethon: struck down beneath the lightning
   if (fl) fl.pillar = cause === 'pillar';   // Protesilaus: at score 0 this can only be the very first pillar
   lastCause = cause; mode = 'over'; $('pause').hidden = true; $('gifts').hidden = true;
-  const blessed = !!(fl && fl.blessed);   // a Gift was used: a Blessed flight if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
+  const blessed = !!(fl && fl.blessed);   // a Gift was used: a Blessed flight
+  if (!ended) buzz(70); pbUI(); overAt = performance.now(); shake = ended ? 0 : 1; AU.newFlight(); AU.grind(0);
   if (!ended) snd(cause === 'meteor' ? 'hitMeteor' : cause === 'ground' ? 'hitGround' : 'hitPillar'); snd('gameOver');
   setTimeout(() => AU.flushRewards(), 1400);   // any artefact earned in flight sounds once, with the summary
   if (cause === 'meteor') { for (let i = 0; i < 14; i++) dust.push({ x: peg.x, y: peg.y, vx: rnd(-160, 160), vy: rnd(-160, 160), l: 1, fire: true }); }
@@ -1462,7 +1463,6 @@ addEventListener('online', () => flush().then(() => showBoard()));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (ls.get('amphora.queue', []).length || ls.get('amphora.bqueue', []).length)) flush(); });
 flush().finally(() => showBoard());
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-$('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card') && $('panel').classList.contains('over')) { e.preventDefault(); press(); } });
 // Leaving the game-over screen: a gentle full-screen advert first, now and then (App Store build only).
 const afterOver = async go => {
   if (NATIVE && mode === 'over' && SV()) { const s = SV(); try { await AmphoraAdverts.maybeInterstitial({ flights: s.stats.flights, gameOvers: overCount, calm: overCalm, removeAds: s.purchases.removeAds, skip: !!(overRes && overRes.tried) }); } catch (e) {} }
