@@ -1355,7 +1355,13 @@ const paced = fdt => {
   const ideal = Math.max(1, Math.round(frameEst / STEP)) * STEP;
   return Math.abs(fdt - ideal) < ideal * .3 ? ideal : fdt;
 };
-const loop = now => { const fdt = Math.min((now - last) / 1000, .1); acc = frozen() ? 0 : Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
+// While an advert is on screen the game stands still: no drawing and no sound underneath it, so the advert's video
+// has the phone's graphics and audio to itself (drawing under it made adverts stutter and freeze).
+let adQuiet = false;
+const loop = now => {
+  if (AmphoraAdverts.showing) { if (!adQuiet) { adQuiet = true; AU.suspend(); } last = now; acc = 0; return requestAnimationFrame(loop); }
+  if (adQuiet) { adQuiet = false; if (!paused && !document.hidden) AU.resume(); last = now; }
+  const fdt = Math.min((now - last) / 1000, .1); acc = frozen() ? 0 : Math.min(acc + paced(fdt), .1 + STEP / 2); last = now; while (acc >= STEP - 1e-6) { step(STEP); acc -= STEP; } draw(); audioFrame(fdt); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
 // 'Did you know?': simple facts for children. It moves on one fact each time the title screen opens, and on each tap.
