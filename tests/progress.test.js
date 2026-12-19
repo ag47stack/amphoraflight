@@ -339,16 +339,16 @@ test('trails: Classic by default; four bought 250 to 1,000; Ichor at 300; Thread
   s.trails.equipped = 'hippocrene'; const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.trails.equipped, 'hippocrene'); assert.ok(r.trails.owned.moira !== undefined);
   const bad = P.repair({ trails: { owned: { hippocrene: 'x', bogus: 1 }, equipped: 'daphne' } }); assert.deepEqual(Object.keys(bad.trails.owned), ['classic']); assert.equal(bad.trails.equipped, 'classic');
 });
-test('Gifts: unlock at 75 / 125 / 175 from the Mortal best; 20 / 30 / 60 laurels a use; 2 / 2 / 1 charges', () => {
-  assert.deepEqual(D.GIFTS.map(g => [g.id, g.at, g.cost, g.max]), [['hermes', 75, 20, 2], ['zeus', 125, 30, 2], ['athena', 175, 60, 1]]);
+test('Gifts: unlock at 75 / 125 / 175 from the Mortal best; 10 / 15 / 50 laurels a use; 2 / 2 / 1 charges', () => {
+  assert.deepEqual(D.GIFTS.map(g => [g.id, g.at, g.cost, g.max]), [['hermes', 75, 10, 2], ['zeus', 125, 15, 2], ['athena', 175, 50, 1]]);
   assert.equal(D.GIFTS.find(g => g.id === 'hermes').gates, 3); assert.equal(D.GIFT_RULES.lastScore, 289);
   const s = P.newSave(); s.best = 74; assert.equal(P.giftState(s, 'hermes'), 'locked'); assert.equal(P.useGift(s, 'hermes'), false);
   s.best = 125; assert.equal(P.giftState(s, 'hermes'), 'poor'); assert.equal(P.giftState(s, 'zeus'), 'poor'); assert.equal(P.giftState(s, 'athena'), 'locked');
-  s.laurels = { balance: 45, lifetime: 45 }; assert.equal(P.giftState(s, 'hermes'), 'ready');
-  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 25); assert.equal(P.giftCharges(s, 'hermes'), 1); assert.equal(s.laurels.lifetime, 45);
-  assert.equal(P.useGift(s, 'zeus'), false, 'not enough laurels: nothing is taken'); assert.equal(s.laurels.balance, 25); assert.equal(P.giftCharges(s, 'zeus'), 2);
+  s.laurels = { balance: 22, lifetime: 22 }; assert.equal(P.giftState(s, 'hermes'), 'ready');
+  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 12); assert.equal(P.giftCharges(s, 'hermes'), 1); assert.equal(s.laurels.lifetime, 22);
+  assert.equal(P.useGift(s, 'zeus'), false, 'not enough laurels: nothing is taken'); assert.equal(s.laurels.balance, 12); assert.equal(P.giftCharges(s, 'zeus'), 2);
   assert.equal(P.useGift(s, 'hermes'), true); assert.equal(P.giftCharges(s, 'hermes'), 0); assert.equal(P.giftState(s, 'hermes'), 'empty');
-  assert.equal(P.useGift(s, 'hermes'), false); assert.equal(s.laurels.balance, 5);
+  assert.equal(P.useGift(s, 'hermes'), false); assert.equal(s.laurels.balance, 2);
   assert.deepEqual(P.newGifts(s), ['hermes', 'zeus']); assert.deepEqual(P.newGifts(s), [], 'each unlock is announced once');
 });
 test('Gifts: an empty Gift refills to full with its price in laurels or one rewarded advert, never while charges remain', () => {
@@ -356,7 +356,7 @@ test('Gifts: an empty Gift refills to full with its price in laurels or one rewa
   assert.equal(P.refillGift(s, 'athena', 'laurels'), false, 'still full');
   s.gifts.charges.athena = 0; s.gifts.charges.zeus = 0;
   assert.equal(P.refillGift(s, 'athena', 'free'), false);
-  assert.equal(P.refillGift(s, 'athena', 'laurels'), true); assert.equal(s.laurels.balance, 40); assert.equal(P.giftCharges(s, 'athena'), 1);
+  assert.equal(P.refillGift(s, 'athena', 'laurels'), true); assert.equal(s.laurels.balance, 50); assert.equal(P.giftCharges(s, 'athena'), 1);
   s.laurels.balance = 10; assert.equal(P.refillGift(s, 'zeus', 'laurels'), false); assert.equal(P.refillGift(s, 'zeus', 'advert'), true); assert.equal(P.giftCharges(s, 'zeus'), 2); assert.equal(s.laurels.balance, 10);
   assert.equal(P.giftCharges(s, 'hermes'), 2, 'one advert refills one Gift only');
   const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.gifts.charges.zeus, 2); assert.equal(r.gifts.charges.athena, 1);

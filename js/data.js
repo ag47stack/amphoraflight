@@ -345,11 +345,11 @@
   // Gift is refilled between flights, with laurels (refill, the same as one use) or one rewarded advert.
   // Using any Gift makes that flight Blessed: it counts only for the Blessed best and the Blessed board.
   const GIFTS = [
-    { id: 'hermes', name: "Hermes' Sandals", god: 'Hermes', at: 75, cost: 20, max: 2, gates: 3,
+    { id: 'hermes', name: "Hermes' Sandals", god: 'Hermes', at: 75, cost: 10, max: 2, gates: 3,
       text: 'Hermes carries Pegasus through the next three gates, then hands the reins back.' },
-    { id: 'zeus', name: "Zeus's Bolt", god: 'Zeus', at: 125, cost: 30, max: 2, gates: 3,
+    { id: 'zeus', name: "Zeus's Bolt", god: 'Zeus', at: 125, cost: 15, max: 2, gates: 3,
       text: 'Lightning shatters the next three gates as they come. You still keep Pegasus in the air.' },
-    { id: 'athena', name: "Athena's Aegis", god: 'Athena', at: 175, cost: 60, max: 1,
+    { id: 'athena', name: "Athena's Aegis", god: 'Athena', at: 175, cost: 50, max: 1,
       text: 'A golden shield that takes one crash for you, then gives you a moment to recover.' },
   ];
   const GIFT_RULES = { lastScore: 289, dailyBonus: 25 };   // no Gift from 290 (the Final Meteor and Immortality stay untouched)

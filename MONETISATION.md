@@ -87,11 +87,11 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 Agreed with the owner on 19 Dec 2026. Switched on only in the developer profile (`?dev`) until the owner
 has tested them; the App Store build sets `AMPHORA_GIFTS` once they are approved.
 
-| Gift | Unlock (Mortal best) | Cost per use | Charges | Effect |
+| Gift | Unlock (Mortal best) | Cost per use (owner, 19 Dec 2026: lowered from 20 / 30 / 60) | Charges | Effect |
 |---|---:|---:|---:|---|
-| Hermes' Sandals | 75 | 20 laurels | 2 | Carries Pegasus through the next three gates, then hands control back |
-| Zeus's Bolt | 125 | 30 laurels | 2 | Shatters the next three gates; the player still flies |
-| Athena's Aegis | 175 | 60 laurels | 1 | A shield that takes one crash, then a brief recovery |
+| Hermes' Sandals | 75 | 10 laurels | 2 | Carries Pegasus through the next three gates, then hands control back |
+| Zeus's Bolt | 125 | 15 laurels | 2 | Shatters the next three gates; the player still flies |
+| Athena's Aegis | 175 | 50 laurels | 1 | A shield that takes one crash, then a brief recovery |
 
 - One Gift per flight, in Free or Daily Flight, and none from 290 (the Final Meteor and Immortality are untouched).
 - A use takes the laurels and one charge together. An empty Gift is refilled between flights, to full, with
