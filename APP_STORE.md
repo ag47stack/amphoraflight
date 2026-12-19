@@ -293,9 +293,10 @@ later, the planned leaderboard IDs are `amphoraflight.daily`, `amphoraflight.wee
 
 Checked on 19 December 2026 against Unity's own table, "Apple privacy survey for Unity Ads"
 (https://docs.unity.com/en-us/grow/ads/privacy/apple-privacy-survey), which Unity support pointed to. That table
-covers the Unity Ads SDK only. **Still to check at the first Xcode archive:** the LevelPlay SDK's own entries, from
-Xcode's privacy report (Organizer, the archive, then Generate Privacy Report), which combines every SDK's
-privacy manifest. Add any data type it lists that is not below.
+covers the Unity Ads SDK only. Checked against every privacy manifest in build 1.0 (6) (19 December 2026, listed in
+the GitHub Actions log): the only data type not in Unity's table is Other Diagnostic Data, from the LevelPlay Ad
+Quality SDK (not linked, not tracking, Analytics and App Functionality); it is added below. The Ad Quality SDK also
+declares Device ID and Performance Data, already listed.
 
 Answer **"Yes, we collect data"**, then:
 
@@ -313,6 +314,7 @@ Answer **"Yes, we collect data"**, then:
 | Performance Data | Unity Ads | Yes | No | App Functionality, Analytics |
 | Other Data Types (device language, make, model, screen size, connection type) | Unity Ads | Yes | No | App Functionality, Third-Party Advertising, Analytics |
 | Customer Support (only if a player reports an advert) | Unity Ads | No | No | App Functionality |
+| Other Diagnostic Data | LevelPlay (Ad Quality SDK) | No | No | Analytics, App Functionality |
 
 **Tracking is "No" throughout.** Unity's table marks Device ID as used for tracking only with App Tracking
 Transparency ("For tracking, enable ATT"). The game never shows the ATT prompt, so the IDFA is never available.
