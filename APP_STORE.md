@@ -260,8 +260,10 @@ If no advert is ready, or there is no signal, a tap says so, nothing is lost, an
 
 **Tracking:**
 - Non-personalised adverts only, for every player.
-- The game never asks for App Tracking Transparency, so the IDFA is not used. `NSUserTrackingUsageDescription` is
-  set only because the LevelPlay SDK refers to Apple's tracking framework; the prompt is never shown.
+- The game never asks for App Tracking Transparency, so the IDFA is not used. `NSUserTrackingUsageDescription` was
+  removed from Info.plist (19 December 2026): App Store Connect refuses a build that has it unless App Privacy
+  declares tracking. The game never calls the plugin's requestTrackingAuthorization. Don't re-run the plugin's
+  levelplay-manifest.js without taking the key out again.
 - Adverts start only when the player first taps an advert button, and in the UK/EU only after they accept.
 - The privacy screen is not Apple's tracking prompt, and accepting it does not allow tracking.
 

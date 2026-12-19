@@ -65,8 +65,6 @@
 	<false/>
 	<key>LevelPlayCMPProvider</key>
 	<string>custom</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Amphora Flight does not track you and never asks to. Adverts in the game are not personalised.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
