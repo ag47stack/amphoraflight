@@ -82,7 +82,7 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
   part of the game, without adverts or advert rewards.
 - Final pack prices, and the price of Remove Adverts.
 
-## Gifts of the Gods (in testing: developer profile only)
+## Gifts of the Gods (in the iOS app from build 16; developer profile only on the web)
 
 Agreed with the owner on 19 Dec 2026. Switched on only in the developer profile (`?dev`) until the owner
 has tested them; the App Store build sets `AMPHORA_GIFTS` once they are approved.

@@ -354,8 +354,8 @@ AmphoraSave.load().catch(() => {}).then(() => {
 // The App Store build (scripts/build.mjs) sets AMPHORA_RELEASE: no developer profile, test runs or diagnostics there.
 const RELEASE = !!window.AMPHORA_RELEASE;
 const DEVP = !RELEASE && /[?&#]dev\b/.test(location.search + location.hash);
-// Gifts of the Gods: only in the developer profile until the owner approves them (then the build sets AMPHORA_GIFTS).
-const GIFTS_ON = DEVP || !!window.AMPHORA_GIFTS;
+// Gifts of the Gods: in the iOS app (the owner, 19 December 2026, from build 16) and the developer profile; not yet in the web game.
+const GIFTS_ON = DEVP || AmphoraPlatform.isNative() || !!window.AMPHORA_GIFTS;
 const NAMEKEY = DEVP ? 'amphora.devname' : 'amphora.name';   // the developer profile has its own rider's name
 if (DEVP && AmphoraSave.data) { const fresh = !localStorage.getItem('amphora.devsave.v1'); AmphoraSave.enterDev(); if (fresh) { AmphoraSave.data.introSeen = true; AmphoraSave.data.nameAsked = true; AmphoraSave.persist(); } }
 const W = 360, H = 640, BAND = 58, TOPB = 20;
