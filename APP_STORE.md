@@ -265,6 +265,11 @@ If no advert is ready, or there is no signal, a tap says so, nothing is lost, an
 
 As things stand (9+, not Kids), none of this applies.
 
+**Unity Ads app (the advert network behind LevelPlay), created 20 December 2026:** Amphora Flight, iOS, Game ID
+`800543480`, bidding placements `BP_Rewarded_iOS` and `BP_Interstitial_iOS`. These are Unity Ads IDs. The game itself
+talks to LevelPlay (app key `2ab6b00dd`, its own ad unit IDs in `js/config.js`); Unity Ads is connected to that
+LevelPlay app as a network in the LevelPlay dashboard. Not secret: built into adverts and the dashboard.
+
 ## 4. Game Center
 
 **Not part of the first build.** The app uses the game's own leaderboard (Fly.io), which now accepts scores
