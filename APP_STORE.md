@@ -245,8 +245,8 @@ from 18 December 2026. Nothing has been compiled or run on an iPhone yet.
   - double a flight's laurels, on the game-over screen;
   - a daily gift of 25 laurels, in the Stables.
 - **Interstitial:**
-  - none in the first 5 flights;
-  - at most one every 3 game overs and every 3 minutes;
+  - none in the first 10 flights;
+  - at most one every 6 game overs and every 6 minutes;
   - never after a new record, an artefact or an unlock;
   - none with Remove Adverts.
 

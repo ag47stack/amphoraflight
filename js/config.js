@@ -26,9 +26,9 @@
       // COPPA: matches the LevelPlay dashboard, where the app is set to "Not child-directed" (the game is
       // rated 9+ and is not in the Kids category). Change both together if that ever changes.
       childDirected: false,
-      // Gentle full-screen adverts (MONETISATION.md): none in the first 5 flights; at most one every
-      // 3 game overs and every 3 minutes; never after a new record, an artefact or an unlock.
-      interstitial: { firstAfterFlights: 5, everyGameOvers: 3, minGapSec: 180 },
+      // Gentle full-screen adverts (MONETISATION.md): none in the first 10 flights; at most one every
+      // 6 game overs and every 6 minutes (owner, 19 December 2026); never after a new record, an artefact or an unlock.
+      interstitial: { firstAfterFlights: 10, everyGameOvers: 6, minGapSec: 360 },
       // A reward that arrives just after the advert closes still counts, if it comes within this time.
       lateRewardMs: 1500,
       // How long a tap on an advert button waits for an advert to load before saying none is available.

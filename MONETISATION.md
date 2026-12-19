@@ -56,8 +56,8 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
 6. **Bought and advert laurels go only to the spendable balance.** They never count towards lifetime
    laurels, the laurel awards (Plutus' Fortune and the 5,000-laurel award) or ranks.
 7. **Full-screen adverts, kept gentle:**
-   - none in a player's first 5 flights;
-   - at most one every 3 game overs and every 3 minutes;
+   - none in a player's first 10 flights;
+   - at most one every 6 game overs and every 6 minutes (made rarer by the owner, 19 December 2026);
    - never during a flight, or right after a new record, an artefact or an unlock.
 8. **A one-off "remove adverts" purchase.**
 9. **Where players buy laurels.** The shop is the **Laurels** tab of The Stables: the four packs, the daily

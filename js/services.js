@@ -232,7 +232,7 @@
     async maybeInterstitial({ flights, gameOvers, calm, removeAds, skip }) {
       const A = this.plugin(), r = this.cfg() && this.cfg().interstitial;
       if (!A || !r || !this.started() || !this.ready || !this.interLoaded || !this.allowed() || removeAds || !calm || skip || this.showing) return false;
-      if (flights <= r.firstAfterFlights || gameOvers % r.everyGameOvers !== 0) return false;   // none in the first 5 flights
+      if (flights <= r.firstAfterFlights || gameOvers % r.everyGameOvers !== 0) return false;   // none in the first flights (config)
       if (Date.now() - this.lastInterAt < r.minGapSec * 1000) return false;
       this.interLoaded = false; this.lastInterAt = Date.now();
       const handles = []; let finish; const done = new Promise(res => { finish = res; });
