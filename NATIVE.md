@@ -18,8 +18,8 @@ What was set up:
 ## 1. The release build
 
 `node scripts/build.mjs` copies only the files the game needs into `dist/` (about 1.5 MB). It marks
-the copy as a release, which switches off the developer profile (`?dev`), test runs (the five taps on
-"A tale from the vase") and the diagnostics (`?diag`). It also checks that every file the game refers
+the copy as a release, which switches off the developer profile (`?dev`), test runs (five taps on
+the title) and the diagnostics (`?diag`). It also checks that every file the game refers
 to is present. `dist/` is not committed; Capacitor's `webDir` will point at it.
 
 ## 2. Building on a Mac

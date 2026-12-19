@@ -284,7 +284,7 @@
   const SCENES = {
     off: {},
     final: { wind: .06, rain: .06 },          // the gods hold their breath: the storm drops almost to silence
-    menu: { wind: .15, birds: 1 },
+    menu: { birds: 1 },                       // no wind away from flight: it belongs to the game itself
     calm: { wind: .16, birds: .4 },
     winds: { wind: .34, air: .04 },
     storm: { wind: .21, rain: .3, rumble: .1, distant: .6 },

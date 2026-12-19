@@ -38,7 +38,7 @@ Gravity, flap strength and the hitbox never change. All tuning is in `CFG` at th
 
 **Developer tools (never in the App Store build):** open the game with `?dev` for a separate developer
 profile with test tools (it never touches the real save or the leaderboard), or `?diag` for sound and
-frame diagnostics. Tapping "A tale from the vase" five times shows test starts at each milestone.
+frame diagnostics. Tapping the Amphora Flight title five times shows test starts at each milestone.
 
 ## Play offline on an iPhone
 

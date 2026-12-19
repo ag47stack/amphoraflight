@@ -197,7 +197,6 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
   <div id="cd" hidden aria-live="assertive"></div>
   <div id="title">
     <div class="crest">
-      <p class="over">A tale from the vase</p>
       <h2>Amphora<span>Flight</span></h2>
       <div class="key" aria-hidden="true"></div>
       <p class="tag">Ride the winged horse of Olympus</p>
@@ -1715,9 +1714,9 @@ if (DEVP) {
   for (const [t, f] of tools) { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = t; b.addEventListener('click', f); $('devt').append(b); }
 }
 CFG.devScores.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt'; b.textContent = n; b.addEventListener('click', () => start('free', n)); $('devb').append(b); });
-// Hidden: tap "A tale from the vase" five times quickly, or open the game with ?dev
+// Hidden: tap the title five times quickly, or open the game with ?dev
 let devTaps = [];
-if (!RELEASE) document.querySelector('.over').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
+if (!RELEASE) document.querySelector('#title h2').addEventListener('click', () => { const n = performance.now(); devTaps = devTaps.filter(x => n - x < 2500).concat(n); if (devTaps.length >= 5) { devTaps = []; $('devp').hidden = !$('devp').hidden; } });
 if (DEVP) { $('devp').hidden = false; window.__amphora = () => ({ mode, score, lvl, peg, cols, meteor, env, speed, dev, finalState, wreaths, windP, lastCause, ahead, nextIn, t, CFG, audio: AU.stats() }); window.__amphoraPress = press; window.__amphoraStart = (n) => start('free', n); window.__amphoraTaps = q => { devTapQ = q; }; }
 addEventListener('pointerdown', () => AU.unlock(), { passive: true });
 for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => AU.unlock(), { passive: true, capture: true });   // iPhone needs one of these
