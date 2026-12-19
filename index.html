@@ -1159,7 +1159,7 @@ const showFact = step => {
 };
 $('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
 showFact(1);
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = 'Daily Flight #' + d.n + ' · ' + (dl ? dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : 'flown today'); $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;   // no note once today's flights are used $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
