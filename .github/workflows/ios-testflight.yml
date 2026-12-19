@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       adverts:
-        description: "Adverts: test (first TestFlight builds) or live (the build for App Review)"
+        description: "Adverts: off (no adverts at all), test (test adverts) or live (the build for App Review)"
         required: true
-        default: test
+        default: "off"
         type: choice
-        options: [test, live]
+        options: ["off", test, live]
 
 permissions:
   contents: read
@@ -57,7 +57,12 @@ jobs:
           if [ "${{ inputs.adverts }}" = "live" ]; then
             sed -i '' "s/      testing: true,/      testing: false,/" js/config.js
           fi
-          grep -n "      testing:" js/config.js
+          if [ "${{ inputs.adverts }}" = "off" ]; then
+            # No advert settings in this build: no advert buttons, and LevelPlay is never started.
+            sed -i '' "s/^    ads: {/    adsOff: {/" js/config.js
+            grep -q "^    adsOff: {" js/config.js || { echo "::error::Could not turn adverts off"; exit 1; }
+          fi
+          grep -n "^    ads.*: {\|      testing:" js/config.js
 
       - name: Build the web game and copy it into the iOS app
         run: npm run ios:sync

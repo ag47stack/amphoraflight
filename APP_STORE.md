@@ -64,7 +64,8 @@ and **each run uploads one build to Apple**, so starting it is the go-ahead for 
    Monetization, the app's settings, Test mode: force test ads). Turn it off before the review build.
 
 **Each build:** GitHub, amphoraflight, Actions, "iOS: build and upload to TestFlight", Run workflow. Choose
-adverts `test` for TestFlight testing, `live` only for the build sent to App Review (separate go-ahead). The build
+adverts `off` for a build with no adverts at all (the first TestFlight builds, owner, 19 December 2026), `test` for
+test adverts, `live` only for the build sent to App Review (separate go-ahead). The build
 number is the run number, so every upload is new. The log lists every privacy manifest in the app, for section 6.
 After about 10 to 30 minutes of processing, the build appears in App Store Connect under TestFlight.
 
