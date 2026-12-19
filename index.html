@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
 #tlaur{position:absolute;top:calc(var(--oy,0px) + max(var(--sat), 22px) + 6px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:34px;margin:0;padding:0 3px 0 6px;border-radius:999px;background:#150d08e0;border:1.5px solid #e8b04a;box-shadow:none;color:var(--ink);font:700 16px Cinzel,serif;letter-spacing:.02em}
 #tlaur svg{width:26px;height:26px;flex:none;margin-left:-4px}#tlaur b{font:inherit;min-width:1ch}#tlaur .pl{width:26px;height:26px;margin-left:2px;border-radius:50%;background:#e8b04a;color:#150d08;font:800 20px/1 Cinzel,serif;display:grid;place-items:center;padding-bottom:2px}
-#tlaur:active{transform:scale(.97)}
+#tlaur:active{transform:scale(.97)}#tlaur .pl[hidden]{display:none}
 #sbal .bw{position:relative;display:inline-block}#sbal .plus{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 0 0 8px;padding:0 0 2px;border-radius:50%;background:#e8b04a;color:#150d08;border:0;box-shadow:none;font:800 19px/1 Cinzel,serif;vertical-align:middle}
 .stabs.four button{font-size:12.5px;letter-spacing:.05em}.stabs.four{width:min(350px,100%)}
 section.shop.preview .pack{opacity:.75}
@@ -1375,7 +1375,7 @@ const showFact = step => {
 };
 $('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
 showFact(1);
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;  /* no note once today's flights are used */ $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; const lb = SV() ? SV().laurels.balance : 0; const ls = lb.toLocaleString('en-GB'); $('tlaurn').textContent = ls; $('tlaur').setAttribute('aria-label', ls + ' laurels. Get more laurels'); };   // only the first-flight hint; scores are in Records
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;  /* no note once today's flights are used */ $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; const lb = SV() ? SV().laurels.balance : 0; const ls = lb.toLocaleString('en-GB'); $('tlaurn').textContent = ls; $('tlaur').querySelector('.pl').hidden = AmphoraPlatform.isNative() && !AmphoraStore.available(); $('tlaur').setAttribute('aria-label', ls + ' laurels. Get more laurels'); };   // only the first-flight hint; scores are in Records
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
@@ -1688,11 +1688,13 @@ const skinPreview = (z, w, h, dim) => {
 // ---- The laurel shop, in the Stables (App Store build only: StoreKit packs and the daily advert gift) ----
 let shopMsg = '', shopBusy = false;
 const shopHTML = s => {
-  if (!NATIVE || !AmphoraStore.available()) return '';
+  if (!NATIVE) return '';
+  const shop = AmphoraStore.available();   // false in a build without the shop (AMPHORA_CONFIG.shop): only the daily advert gift
   const St = AmphoraStore, gift = PR.canTakeAdGift(s), adOk = AmphoraAdverts.canOffer();
   let h = '<section class="shop" aria-label="Get laurels"><h2>Get laurels</h2>';
   const aoff = AmphoraAdverts.blockedByChoice();
   h += '<button type="button" class="alt gift" id="sgift"' + (gift && (adOk || aoff) && !shopBusy ? '' : ' disabled') + '>' + (gift ? (shopBusy === 'gift' ? 'Loading advert…' : 'Watch an advert: +' + PR.AD_GIFT + ' laurels') : 'Today\'s gift is taken. Back tomorrow') + '</button>';
+  if (!shop) return h + '<p class="note" id="shopmsg" aria-live="polite">' + esc(shopMsg) + '</p><p class="note">Laurels are earned in flight, by gathering the golden wreaths and scoring' + (adOk || aoff ? ', and once a day from the advert above' : '') + '.</p></section>';
   const packs = St.products.filter(p => p.laurels);
   if (St.state === 'ready' && packs.length) {
     h += '<div class="packs">' + packs.map(p => '<button type="button" class="pack" data-pid="' + esc(p.id) + '"' + (shopBusy ? ' disabled' : '') + '>' + (p.best ? '<span class="bv">Best value</span>' : '') + '<b>' + n0(p.laurels) + '</b><span>laurels</span><em>' + esc(p.price) + '</em></button>').join('') + '</div>';
@@ -1705,7 +1707,7 @@ const shopHTML = s => {
 };
 // The Laurels tab of the Stables: the shop in the App Store app; elsewhere a preview of the same packs, which can't be bought here.
 const laurelsHTML = s => {
-  if (NATIVE && AmphoraStore.available()) return shopHTML(s);
+  if (NATIVE) return shopHTML(s);
   const P = (window.AMPHORA_CONFIG && AMPHORA_CONFIG.products || []).filter(p => p.laurels);
   return '<section class="shop preview" aria-label="Get laurels"><h2>Get laurels</h2><div class="packs">' + P.map(p => '<button type="button" class="pack" disabled>' + (p.best ? '<span class="bv">Best value</span>' : '') + '<b>' + n0(p.laurels) + '</b><span>laurels</span><em>' + esc(p.price) + '</em></button>').join('') + '</div>'
     + '<p class="note">Laurels can be bought in the Amphora Flight app on the App Store. Here you earn them in flight, by gathering the golden wreaths and scoring.</p>'
@@ -1778,7 +1780,7 @@ $('ogiftb').addEventListener('click', () => { snd('stone'); stTab = 'gifts'; stF
 let stTab = 'skins';
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
-  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Give Pegasus a new look with colours and trails.' + (GIFTS_ON ? ' Unlock Gifts of the Gods at flight milestones and spend laurels to use them.' : '') + ' The rarest colours are earned through achievements.</p><p class="rank" id="sbal"><span class="bw">' + n0(s.laurels.balance) + ' laurels to spend' + (stTab === 'laurels' ? '' : '<button type="button" class="plus" id="sbalp" aria-label="Get more laurels">+</button>') + '</span></p></header>';
+  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Give Pegasus a new look with colours and trails.' + (GIFTS_ON ? ' Unlock Gifts of the Gods at flight milestones and spend laurels to use them.' : '') + ' The rarest colours are earned through achievements.</p><p class="rank" id="sbal"><span class="bw">' + n0(s.laurels.balance) + ' laurels to spend' + (stTab === 'laurels' || (NATIVE && !AmphoraStore.available()) ? '' : '<button type="button" class="plus" id="sbalp" aria-label="Get more laurels">+</button>') + '</span></p></header>';
   q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button>' + (GIFTS_ON ? '<button type="button" role="tab" data-tab="gifts" aria-selected="' + (stTab === 'gifts') + '"' + (stTab === 'gifts' ? ' class="on"' : '') + '>Gifts</button>' : '') + '<button type="button" role="tab" data-tab="laurels" aria-selected="' + (stTab === 'laurels') + '"' + (stTab === 'laurels' ? ' class="on"' : '') + '>Laurels</button></div>');
   if (GIFTS_ON) q.lastElementChild.classList.add('four');
   if (stTab === 'laurels') { q.insertAdjacentHTML('beforeend', laurelsHTML(s)); $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true }); return; }
@@ -1962,7 +1964,7 @@ const openSettings = () => {
     + tog('haptics', 'Vibration', canBuzz ? (NATIVE ? 'A light tap for laurels, milestones and crashes.' : 'A short buzz for laurels, milestones and crashes.') : 'This browser cannot vibrate. It works in the App Store version.') + '</ul>'
     + '<h2>Comfort</h2><ul class="setl">' + tog('reducedLightning', 'Reduced lightning', 'No white flash in the storm, and fainter bolts.')
     + tog('reducedParticles', 'Reduced particles', 'Less rain, dust and trail.') + '</ul>'
-    + (NATIVE ? '<h2>Purchases and adverts</h2><ul class="setl"><li><button type="button" class="alt mini" id="srestore">Restore purchases</button><span class="note" id="srestmsg">Brings back "Remove adverts" on a new phone. Laurel packs are used up when bought.</span></li>'
+    + (NATIVE ? (AmphoraStore.available() ? '<h2>Purchases and adverts</h2><ul class="setl" id="sadul"><li><button type="button" class="alt mini" id="srestore">Restore purchases</button><span class="note" id="srestmsg">Brings back "Remove adverts" on a new phone. Laurel packs are used up when bought.</span></li>' : '<h2>Adverts</h2><ul class="setl" id="sadul">')
       + adItems() + '</ul>' : '')
     + '<h2>About</h2><ul class="setl"><li><a class="lnk" href="privacy.html">Privacy</a><span class="note">No accounts and no tracking. Only your nickname and Daily Flight score are sent to the leaderboard' + (NATIVE ? '; adverts are shown by Unity without personalising them' : '') + '.</span></li>'
     + '<li><a class="lnk" href="support.html">Help and support</a><span class="note">Questions, or a name to remove from the leaderboard: <a class="lnk" href="mailto:amphoraflight@gmail.com">amphoraflight@gmail.com</a></span></li>'
@@ -1984,8 +1986,8 @@ const adItems = () => {
   return h;
 };
 const adSettingsUI = () => {
-  const r = $('srestore'); if ($('settings').hidden || !r) return;
-  const ul = r.closest('ul'), f = document.activeElement && document.activeElement.id;
+  const ul = $('sadul'); if ($('settings').hidden || !ul) return;
+  const f = document.activeElement && document.activeElement.id;
   ul.querySelectorAll('li.adi').forEach(li => li.remove()); ul.insertAdjacentHTML('beforeend', adItems());
   if (f && (f === 'sadpriv' || f === 'sadtest') && $(f)) $(f).focus({ preventScroll: true });
 };

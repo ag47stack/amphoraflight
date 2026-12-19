@@ -33,6 +33,12 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 
 **Done by the owner in App Store Connect (19 December 2026):** the age-rating questionnaire, subtitle and keywords.
 
+**Version 1.0 goes to App Review without the shop (owner, 19 December 2026).** The Paid Apps agreement waits on
+Apple updating the account's address, so `shop: false` in `js/config.js`: no StoreKit, no laurel packs or Remove
+Adverts, no "+" on the laurel badge, no Restore purchases; the Laurels tab keeps the daily advert gift. The five
+products are created and "Ready to Submit"; they are **not** attached to 1.0. The version that brings the shop sets
+`shop: true` and attaches them with Add for Review. EU storefronts are off for now (not a DSA trader).
+
 **Open items to clear before gate C** (the build can be tested on an iPhone and through TestFlight without them):
 
 | Item | Status | Where it's recorded |

@@ -11,7 +11,7 @@
 (function (root) {
   const P = root.AmphoraProgress, C = root.AMPHORA_CONFIG || { products: [] };
   const catalog = Object.fromEntries(C.products.map(p => [p.id, p]));
-  const plugin = () => (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform() && root.Capacitor.Plugins && root.Capacitor.Plugins.Purchases) || null;
+  const plugin = () => (C.shop !== false && root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform() && root.Capacitor.Plugins && root.Capacitor.Plugins.Purchases) || null;
   let queue = Promise.resolve();
 
   const Store = {

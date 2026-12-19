@@ -35,6 +35,10 @@
       loadWaitMs: 12000,
     },
 
+    // The shop (laurel packs and Remove Adverts). false for version 1.0, which goes to App Review before the
+    // Paid Apps agreement is active (owner, 19 December 2026): no StoreKit at all, and the Laurels tab keeps only
+    // the daily advert gift. Set true for the version that brings the shop, with the five products attached to it.
+    shop: false,
     // In-app purchases (StoreKit). Create products with exactly these IDs in App Store Connect.
     // Prices confirmed by the owner (19 December 2026; 900, 4500 and Remove Adverts changed the same day). They are set in App Store Connect; the game shows StoreKit's localised price, never a price of its own.
     products: [
