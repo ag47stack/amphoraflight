@@ -132,6 +132,14 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
+      - name: Check the Unity Ads adapter is in the app (LevelPlay finds it by name, so it needs -ObjC)
+        if: ${{ inputs.adverts != 'off' }}
+        run: |
+          A="$RUNNER_TEMP/App.xcarchive"; D="$A/dSYMs/App.app.dSYM/Contents/Resources/DWARF/App"
+          if ls "$A/Products/Applications/App.app/Frameworks" 2>/dev/null | grep -q ISUnityAdsAdapter; then echo "Adapter embedded as a framework"; exit 0; fi
+          if [ ! -f "$D" ]; then echo "::warning::No dSYM to check the Unity Ads adapter against"; exit 0; fi
+          if nm "$D" | grep -q 'OBJC_CLASS_\$_ISUnityAdsAdapter'; then echo "Unity Ads adapter linked into the app"; else echo "::error::The Unity Ads adapter is missing from the app: adverts would never fill"; exit 1; fi
+
       - name: List the privacy manifests in the app (for the App Store privacy answers)
         run: |
           find "$RUNNER_TEMP/App.xcarchive/Products/Applications" -name '*.xcprivacy' | while read f; do
