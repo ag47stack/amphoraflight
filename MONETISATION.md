@@ -9,9 +9,12 @@ the owner has reviewed V1.0.
 | Colour | How it is obtained | Casual player (scores ~25) | Skilled player (~60) |
 |---|---|---|---|
 | Classic | Free | — | — |
-| Midnight | 300 laurels | ~100 flights | ~43 |
-| Ocean | 750 laurels | ~250 | ~107 |
-| Crimson | 1,500 laurels | ~500 | ~215 |
+| Midnight | 250 laurels | ~83 flights | ~36 |
+| Ocean | 500 laurels | ~167 | ~71 |
+| Emerald | 750 laurels | ~250 | ~107 |
+| Amethyst | 1,000 laurels | ~333 | ~143 |
+| Bronze | 1,250 laurels | ~417 | ~179 |
+| Scarlet | 1,500 laurels | ~500 | ~215 |
 | Obsidian | 10,000 points in total, earned only | ~400 | ~170 |
 | Celestial | 20,000 points in total, earned only | ~800 | ~330 |
 | Immortal | Reach 300 in one flight, earned only | — | — |

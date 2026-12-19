@@ -117,8 +117,9 @@ test('all 31 achievements give the Eternal rank, with a rank-up reported', () =>
   assert.equal(P.unlockedCount(s), 30); assert.equal(P.rankOf(s).name, 'Olympian');   // Iris does not make up the 31st
   s.ach[P.CORE[30]] = { at: 1 }; const r = P.reconcile(s); assert.equal(P.rankOf(s).name, 'Eternal'); assert.ok(r.rankUp && r.rankUp.to === 6);
 });
-test('Midnight, Crimson and Ocean are bought with laurels and never unlock by themselves', () => {
-  for (const [id, cost] of [['midnight', 300], ['ocean', 750], ['crimson', 1500]]) {
+test('the six bought colours cost 250 to 1,500 laurels and never unlock by themselves', () => {
+  assert.deepEqual(D.SKINS.filter(k => k.kind === 'price').map(k => [k.id, k.cost]), [['midnight', 250], ['ocean', 500], ['emerald', 750], ['amethyst', 1000], ['bronze', 1250], ['crimson', 1500]]);
+  for (const [id, cost] of [['midnight', 250], ['ocean', 500], ['emerald', 750], ['amethyst', 1000], ['bronze', 1250], ['crimson', 1500]]) {
     const s = P.newSave(); s.stats.points = 1e6; s.laurels = { balance: cost - 1, lifetime: 5000 }; P.reconcile(s); assert.equal(s.skins.owned[id], undefined, id);
     assert.equal(P.buySkin(s, id), false, id); assert.equal(s.laurels.balance, cost - 1);
     s.laurels.balance = cost + 7; assert.equal(P.buySkin(s, id), true, id); assert.ok(s.skins.owned[id] !== undefined); assert.equal(s.laurels.balance, 7); assert.equal(s.laurels.lifetime, 5000);
@@ -221,7 +222,7 @@ test('a refunded pack that was never credited is finished without credit', () =>
 });
 test('bought laurels never expire: they survive spending on colours and a reload', () => {
   const s = P.newSave(); P.applyPurchase(s, tx('d1'), CAT, NOW); assert.ok(P.buySkin(s, 'midnight', NOW));
-  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.laurels.balance, 0); assert.equal(r.purchases.bought, 300); assert.ok(r.skins.owned.midnight !== undefined);
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.laurels.balance, 50); assert.equal(r.purchases.bought, 300); assert.ok(r.skins.owned.midnight !== undefined);
 });
 test('remove adverts: owned once bought or restored, removed if refunded', () => {
   const s = P.newSave();

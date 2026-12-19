@@ -1265,6 +1265,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; };
 
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
+const SECRET_PAL = { body: '#2a1a10', wing: '#2a1a10', inc: '#3d2818', eye: '#3d2818' };
 const skinPreview = (z, w, h) => {
   const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
   el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
@@ -1314,6 +1315,12 @@ const openStables = () => {
   const g = document.createElement('div'); g.className = 'stalls';
   for (const z of AMPHORA_DATA.SKINS) {
     const own = s.skins.owned[z.id] !== undefined, pr = PR.skinProgress(s, z), b = document.createElement('button');
+    if (!own && (z.kind === 'immortal' || z.kind === 'aether')) {   // secret colours: a shadow until earned, like the Greek Tragedies
+      b.type = 'button'; b.className = 'stall secret'; b.dataset.id = z.id; b.setAttribute('aria-label', 'Secret Pegasus, locked');
+      const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview({ ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL }, 120, 78)); b.append(pv);
+      b.insertAdjacentHTML('beforeend', '<span class="sn">?</span><span class="sd">A secret Pegasus. Some deeds are rewarded in ways no one tells you about.</span><span class="st lock">Secret</span>');
+      g.append(b); continue;
+    }
     b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : ''); b.dataset.id = z.id;
     b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
     const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(z, 120, 78)); b.append(pv);
