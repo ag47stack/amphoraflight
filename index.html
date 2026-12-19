@@ -46,7 +46,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3612}
 .btns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}.btns button{margin:0;width:100%}button.alt{background:transparent;color:var(--ink);border:2px solid var(--clay);box-shadow:none}#day{font:600 15px Cinzel,serif;color:var(--gold);margin:2px 0 0}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .keys{font-size:14px;color:#c9b38a}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--oy,0px) + var(--sat) + 44px) 22px calc(var(--oy,0px) + var(--sab) + 84px);text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--oy,0px) + var(--sat) + 78px) 22px calc(var(--oy,0px) + var(--sab) + 84px);text-align:center;border-radius:14px;background:linear-gradient(#150d0800 55%,#150d08b8 82%)}
 #title[hidden]{display:none}
 .crest{animation:drop .9s cubic-bezier(.2,.9,.3,1.25) both;padding-bottom:100px}   /* open sky for Pegasus above Play */
 .over{font:600 13px Cinzel,serif;letter-spacing:.42em;color:#150d08;margin:0 0 6px;padding-left:.42em}
@@ -61,6 +61,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row button{border-radius:6px}
 #tday{font:600 14px Cinzel,serif;color:var(--gold);margin:-2px 0 2px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
+#tlaur{position:absolute;top:calc(var(--oy,0px) + var(--sat) + 26px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:34px;margin:0;padding:0 3px 0 6px;border-radius:999px;background:#150d08e0;border:1.5px solid #e8b04a;box-shadow:none;color:var(--ink);font:700 16px Cinzel,serif;letter-spacing:.02em}
+#tlaur svg{width:26px;height:26px;flex:none;margin-left:-4px}#tlaur b{font:inherit;min-width:1ch}#tlaur .pl{width:26px;height:26px;margin-left:2px;border-radius:50%;background:#e8b04a;color:#150d08;font:800 20px/1 Cinzel,serif;display:grid;place-items:center;padding-bottom:2px}
+#tlaur:active{transform:scale(.97)}
+#sbal .plus{display:inline-grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 0 0 8px;padding:0 0 2px;border-radius:50%;background:#e8b04a;color:#150d08;border:0;box-shadow:none;font:800 19px/1 Cinzel,serif;vertical-align:middle}
+.stabs.four button{font-size:12.5px;letter-spacing:.05em}.stabs.four{width:min(350px,100%)}
+section.shop.preview .pack{opacity:.75}
 #tbest{margin:2px 0 0;font-size:14px;color:#c9b38a}#tbest[hidden]{display:none}
 .setl a.lnk{color:#f2c24f}.setl .note b{color:#f4e4c1;font-weight:400}
 .setl .note+.note{margin-top:6px}
@@ -74,9 +80,9 @@ section.shop .gift,section.shop #sremove{width:100%;margin:4px 0}section.shop .n
 button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto}
 #tfact{display:block;width:100%;margin:2px 0 0;padding:6px 10px;background:rgba(20,12,6,.45);border:1px solid rgba(201,179,138,.35);border-radius:10px;color:#f4e4c1;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none;min-height:0}
 #tfact b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e7b65a;margin-bottom:2px}
-@media (max-height:720px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 18px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 70px)}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
-@media (max-height:680px){.crest{padding-bottom:74px}}
-@media (max-height:620px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 22px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 54px)}.menu{gap:5px}#tfact small{display:none}#tfact b{display:inline;margin-right:4px}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
+@media (max-height:720px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 56px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 48px)}.menu{gap:6px}.crest{padding-bottom:84px}#title h2{font-size:44px}.over{margin-bottom:3px}}
+@media (max-height:680px){.crest{padding-bottom:72px}}
+@media (max-height:620px){#title{padding-top:calc(var(--oy,0px) + var(--sat) + 52px);padding-bottom:calc(var(--oy,0px) + var(--sab) + 50px)}.menu{gap:5px}#tfact{display:none}#title h2{font-size:40px}#play{padding-top:10px;padding-bottom:10px}}
 #tfact small:empty{display:none}
 #tfact small{display:block;margin-top:2px;font-size:10px;color:#c9b38a}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.9)}}
@@ -226,6 +232,7 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
       <div class="key" aria-hidden="true"></div>
       <p class="tag">Ride the winged horse of Olympus</p>
     </div>
+    <button id="tlaur" type="button" aria-label="Laurels. Get more laurels"><svg viewBox="-19 -19 38 38" aria-hidden="true"><circle cx="0" cy="0" r="19" fill="#c8642e"/><path d="M-5.448 10.692A12 12 0 1 1 5.448 10.692" fill="none" stroke="#150d08" stroke-width="2"/><g transform="rotate(126.00) translate(12 0) rotate(51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(162.00) translate(12 0) rotate(51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(198.00) translate(12 0) rotate(51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(234.00) translate(12 0) rotate(51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(270.00) translate(12 0) rotate(51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(306.00) translate(12 0) rotate(-51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(342.00) translate(12 0) rotate(-51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(378.00) translate(12 0) rotate(-51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g><g transform="rotate(414.00) translate(12 0) rotate(-51.57)"><ellipse rx="6" ry="2.6" fill="#150d08"/><path d="M-4 0H4" stroke="#c8642e" stroke-width=".8"/></g></svg><b id="tlaurn">0</b><span class="pl" aria-hidden="true">+</span></button>
     <div class="menu">
       <button id="play" type="button">Play</button>
       <p id="tday"></p>
@@ -488,7 +495,7 @@ const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
 let boltAt = -1e9, mode = 'ready', peg, cols, ahead, wreaths, dust, flaps = [], pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
-let gift = null, giftUsed = false, giftGrace = 0, giftSlow = 0, zbolts = [], shards = [];   // Gifts of the Gods, this flight
+let gift = null, giftUsed = false, giftGrace = 0, giftSlow = 0, zbolts = [], shards = [], rubble = [], feathers = [];   // Gifts of the Gods, this flight
 let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0, finalState = 0, flightBest = 0, pbDone = false;
 const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
 // Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
@@ -502,7 +509,7 @@ const homeY = () => {
 };
 const reset = () => {
   peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; flaps = []; pops = []; trail = [];
-  gift = null; giftUsed = false; giftGrace = 0; giftSlow = 0; zbolts = []; shards = [];
+  gift = null; giftUsed = false; giftGrace = 0; giftSlow = 0; zbolts = []; shards = []; rubble = []; feathers = [];
   score = 0; colIdx = 0; speed = CFG.base.speed; nextIn = .6; lvl = 0; meteor = null; bolt = null; ann = null; unlockedNow = false; finalState = 0; pbDone = false;
   const k = skinChosen() ? 1 : 0;
   env = { speedMul: 1, speedTo: 1, wind: 0, windTo: 0, storm: 0, stormTo: 0, stormRate: 1 / CFG.storm.fadeSec, part: 0, partTo: 0, gold: 0, goldTo: 0, asc: 0, ascTo: 0, skin: k, skinTo: k, beamT: 0, flash: 0, nextBolt: 3, nextMeteor: Infinity };
@@ -787,6 +794,9 @@ const die = cause => {
 // Using one makes the flight Blessed (fl.blessed): from then on it earns nothing but laurels and a Blessed score.
 // Test runs (dev) may use every Gift free, at any score up to 289, and record nothing.
 const GIFTS = AMPHORA_DATA.GIFTS, GR = AMPHORA_DATA.GIFT_RULES;
+const GIFT_IMG = {};
+document.querySelectorAll('#gifts .gic').forEach(el => { const id = el.closest('button').dataset.g, im = new Image();
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(el.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"')); GIFT_IMG[id] = im; });
 const giftWhy = id => {   // '' when it can be used now, otherwise why not: used, late, locked, empty, poor
   if (giftUsed) return 'used';
   if (score > GR.lastScore) return 'late';
@@ -836,27 +846,44 @@ const giftAbsorb = what => {
 };
 // Zeus: each of the next three gates is struck about 0.6 s before Pegasus reaches it and shatters. A shattered gate
 // cannot be hit and still gives its point. Never while the Final Meteor is in the sky.
+// A shattered gate breaks into its drums: stone blocks that tumble and fall, those nearest the strike first.
+const crumble = (c, hitY) => {
+  const iw = c.w - 8, red = SET().reducedParticles;
+  const seg = (y0, y1, capY) => { for (let y = y0; y < y1;) { const h = Math.min(y1 - y, rnd(18, 28)); const cap = Math.abs(y + h / 2 - capY) < 16;
+      const parts = red ? 1 : 2, pw = (cap ? c.w : iw) / parts;
+      for (let k = 0; k < parts; k++) { const x = (cap ? c.x : c.x + 4) + k * pw, cy = y + h / 2;
+        rubble.push({ x: x + pw / 2, y: cy, w: pw - 1, h: h - 1, vx: rnd(-50, 50) + (k ? 18 : -18), vy: rnd(-90, 10), r: 0, vr: rnd(-4, 4), d: Math.abs(cy - hitY) / 700, l: 1 }); }
+      y += h; } };
+  seg(TOPB - 4, c.top, c.top); seg(c.top + c.gap, H - BAND + 4, c.top + c.gap);
+};
 const zStrike = c => {
   c.broken = t; gift.left--;
   const x0 = c.x + c.w / 2, end = c.top + c.gap + 8, pts = [[x0 + rnd(-20, 20), TOPB + 4]];
   for (let y = TOPB + 4; y < end;) { y = Math.min(end, y + rnd(22, 36)); pts.push([clamp(pts[pts.length - 1][0] + rnd(-16, 16), c.x - 6, c.x + c.w + 6), y]); }
   const forks = [1, 2].map(() => { const i = 1 + Math.floor(Math.random() * Math.max(1, pts.length - 3)), fp = [pts[i]], dir = Math.random() < .5 ? -1 : 1; for (let k = 0; k < 3; k++) { const q = fp[fp.length - 1]; fp.push([q[0] + dir * rnd(8, 20), q[1] + rnd(14, 24)]); } return fp; });
-  zbolts.push({ pts, forks, l: 1, age: 0, re: !!SET().reducedLightning });
-  const n = SET().reducedParticles ? 12 : 26;
+  zbolts.push({ pts, forks, l: 1, age: 0, dur: .6, gold: true, re: !!SET().reducedLightning });
+  crumble(c, end);
+  const n = SET().reducedParticles ? 14 : 34;
   for (let i = 0; i < n; i++) { const up = i % 2 === 0, y = up ? rnd(TOPB, c.top) : rnd(c.top + c.gap, H - BAND);
     dust.push({ x: c.x + rnd(0, c.w), y, vx: rnd(-90, 60) - speed * .35, vy: rnd(-80, 120), l: 1 }); }
-  if (!SET().reducedLightning) { env.flash = Math.max(env.flash, .12); shake = Math.max(shake, .25); }
+  for (let i = 0; i < n / 2; i++) { const a = rnd(0, TAU), v = rnd(60, 220); dust.push({ x: x0, y: end, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: 1, ember: true }); }
+  if (!SET().reducedLightning) { env.flash = Math.max(env.flash, .22); shake = Math.max(shake, .5); }
   snd('thunder'); buzz(30);
 };
 const giftStep = dt => {
   giftGrace = Math.max(0, giftGrace - dt);
-  zbolts.forEach(b => { b.age += dt; b.l -= dt / CFG.storm.boltSec; }); zbolts = zbolts.filter(b => b.l > 0);
+  zbolts.forEach(b => { b.age += dt; b.l -= dt / (b.dur || CFG.storm.boltSec); }); zbolts = zbolts.filter(b => b.l > 0);
+  rubble.forEach(p => { p.x -= speed * dt; if (p.d > 0) { p.d -= dt; return; } p.vy += 980 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.y > H - BAND) p.l -= dt * 3; });
+  rubble = rubble.filter(p => p.l > 0 && p.y < H + 40 && p.x > -60);
+  feathers.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt; f.l -= dt / 1.3; }); feathers = feathers.filter(f => f.l > 0);
+  if (carrying() && !SET().reducedParticles && (gift.fe = (gift.fe || 0) - dt) <= 0) { gift.fe = .07;
+    feathers.push({ x: peg.x - 14 + rnd(-6, 6), y: peg.y + 10 + rnd(-4, 4), vx: -speed * .5 - rnd(10, 50), vy: rnd(-20, 30), r: rnd(0, TAU), vr: rnd(-3, 3), l: 1 }); }
   shards.forEach(p => { p.r += p.v * dt; p.l -= dt * 2.2; }); shards = shards.filter(p => p.l > 0);
   if (!gift) return;
   if (gift.id === 'hermes' && gift.out > 0) gift.out = Math.max(0, gift.out - dt);
   if (gift.id === 'zeus' && gift.left > 0) {
     env.nextBolt = Math.max(env.nextBolt, 2);   // the storm's own lightning waits for Zeus's strikes
-    if (!(meteor && meteor.final)) { const c = cols.find(k => !k.passed && k.broken === undefined && !k.zskip && k.x > peg.x + peg.r); if (c && (c.x - peg.x - peg.r) / speed <= .6) zStrike(c); }
+    if (!(meteor && meteor.final)) { const c = cols.find(k => !k.passed && k.broken === undefined && !k.zskip && k.x > peg.x + peg.r); if (c) { const tt = (c.x - peg.x - peg.r) / speed; if (tt <= 1.05 && c.zaim === undefined) c.zaim = t; if (tt <= .6) zStrike(c); } }
   }
 };
 // the in-flight buttons: one reason at a time, in order of importance
@@ -1169,13 +1196,13 @@ const drawBolt = bolt => {   // the storm's lightning, and Zeus's strikes (the s
   const a0 = Math.min(1, bolt.l * 1.6) * flick * CFG.storm.boltAlpha * (red ? .45 : 1);
   const path = pts => { cx.beginPath(); pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); };
   cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
-  [[18, .1, CREAM], [8, .3, CREAM], [3, 1, '#fffdf4']].forEach(([lw, a, col]) => {
+  (bolt.gold ? [[30, .18, '#ffc94a'], [14, .45, '#ffe08a'], [5, 1, '#fffdf4']] : [[18, .1, CREAM], [8, .3, CREAM], [3, 1, '#fffdf4']]).forEach(([lw, a, col]) => {
     cx.globalAlpha = a0 * a; cx.strokeStyle = col; cx.lineWidth = lw; path(bolt.pts);
     cx.lineWidth = lw * .55; bolt.forks.forEach(path);
   });
-  const [ex, ey] = bolt.pts[bolt.pts.length - 1], g = cx.createRadialGradient(ex, ey, 0, ex, ey, 34);   // where it strikes
+  const [ex, ey] = bolt.pts[bolt.pts.length - 1], g = cx.createRadialGradient(ex, ey, 0, ex, ey, bolt.gold ? 60 : 34);   // where it strikes
   g.addColorStop(0, 'rgba(255,250,230,' + (.55 * a0).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,250,230,0)');
-  cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(ex - 34, ey - 34, 68, 68);
+  cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(ex - 60, ey - 60, 120, 120);
   cx.restore();
 };
 
@@ -1186,8 +1213,17 @@ const draw = () => {
   cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
   if (shake) cx.translate(rnd(-4, 4) * shake, rnd(-4, 4) * shake);
   sky();
-  cols.forEach(c => { const a = c.broken === undefined ? 1 : 1 - (t - c.broken) / .3; if (a <= 0) return; cx.globalAlpha = a;   // a gate shattered by Zeus
-    column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); cx.globalAlpha = 1; });
+  cols.forEach(c => { if (c.broken !== undefined) return;   // a gate shattered by Zeus is now rubble
+    column(c.x, -20, c.w, c.top + 20, 'bottom'); column(c.x, c.top + c.gap, c.w, H, 'top'); });
+  rubble.forEach(p => { cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, p.l)); cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = BLACK; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.strokeStyle = CLAY; cx.lineWidth = 1.2;
+    for (let k = 1; k < 3; k++) { const x = -p.w / 2 + k * p.w / 3; cx.beginPath(); cx.moveTo(x, -p.h / 2 + 1); cx.lineTo(x, p.h / 2 - 1); cx.stroke(); }
+    cx.globalAlpha *= .8; cx.strokeStyle = '#3a1c0c'; cx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+  cols.forEach(c => { if (c.zaim === undefined || c.broken !== undefined) return;   // Zeus takes aim: his bolt gathers in the sky above the gate
+    const k = Math.min(1, (t - c.zaim) / .45), x = c.x + c.w / 2, y = TOPB + 34, r = 12 + 26 * k;
+    const g = cx.createRadialGradient(x, y, 0, x, y, r * 1.8); g.addColorStop(0, 'rgba(255,240,190,' + (.75 * k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,200,90,0)');
+    cx.fillStyle = g; cx.fillRect(x - r * 1.8, y - r * 1.8, r * 3.6, r * 3.6);
+  });
   wreaths.forEach(wreath);
   if (bolt) drawBolt(bolt);   // in front of the pillars, behind Pegasus
   zbolts.forEach(drawBolt);
@@ -1220,19 +1256,39 @@ const draw = () => {
   if (meteor && meteor.live && meteor.final) drawMeteor(meteor); // the Final Meteor passes behind Pegasus
   const hg = !gift || gift.id !== 'hermes' ? 0 : carrying() ? Math.min(1, gift.t / .3) : gift.out / .6;
   if (hg > 0) {   // Hermes carries him: a soft silver-gold light and two small winged motes at his heels
-    const g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 46); g.addColorStop(0, 'rgba(255,246,214,.5)'); g.addColorStop(1, 'rgba(255,246,214,0)');
-    cx.globalAlpha = hg; cx.fillStyle = g; cx.fillRect(peg.x - 46, peg.y - 46, 92, 92);
-    cx.fillStyle = '#fff6d6'; for (let k = 0; k < 2; k++) { const a = t * 9 + k * Math.PI; cx.beginPath(); cx.arc(peg.x - 16 + Math.cos(a) * 4, peg.y + 12 + Math.sin(a) * 3, 1.8, 0, TAU); cx.fill(); }
-    cx.globalAlpha = 1;
+    const g = cx.createRadialGradient(peg.x, peg.y, 4, peg.x, peg.y, 58); g.addColorStop(0, 'rgba(255,226,140,.6)'); g.addColorStop(1, 'rgba(255,214,110,0)');
+    cx.globalAlpha = hg * (.85 + .15 * Math.sin(t * 6)); cx.fillStyle = g; cx.fillRect(peg.x - 58, peg.y - 58, 116, 116); cx.globalAlpha = 1;
   }
+  feathers.forEach(f => { cx.save(); cx.globalAlpha = Math.max(0, f.l) * .9; cx.translate(f.x, f.y); cx.rotate(f.r); cx.fillStyle = f.l > .5 ? '#fff3c4' : '#f2c14e';
+    cx.beginPath(); cx.moveTo(-5, 0); cx.quadraticCurveTo(0, -2.6, 5, 0); cx.quadraticCurveTo(0, 2.6, -5, 0); cx.fill(); cx.restore(); });
   if (giftGrace > 0) cx.globalAlpha = .55 + .45 * Math.cos(t * 30);
   pegasus(); cx.globalAlpha = 1;
-  if (gift && gift.id === 'athena' && gift.shield) {   // the Aegis: a thin golden sphere, nearly clear, so Pegasus and the gap stay in view
-    const r = 30 + Math.sin(t * 3) * 1.2, g = cx.createRadialGradient(peg.x, peg.y, r * .6, peg.x, peg.y, r);
-    g.addColorStop(0, 'rgba(255,214,120,0)'); g.addColorStop(1, 'rgba(255,214,120,.16)');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r, 0, TAU); cx.fill();
-    cx.strokeStyle = 'rgba(255,222,140,.75)'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r, 0, TAU); cx.stroke();
-    cx.strokeStyle = 'rgba(255,248,220,.6)'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(peg.x, peg.y - 2, r - 3, -2.4, -1.5); cx.stroke();
+  if (hg > 0) {   // Hermes' winged sandals: small golden wings beating at each hoof
+    cx.save(); cx.translate(peg.x, peg.y); cx.rotate(Math.max(-.45, Math.min(.7, peg.vy / 800))); cx.globalAlpha = hg;
+    cx.fillStyle = '#f6d77a'; cx.strokeStyle = '#3a2208'; cx.lineWidth = .9; cx.lineJoin = 'round';
+    [[18, 12, 0], [-18, 11, 1.6]].forEach(([hx, hy, ph]) => {
+      const f = .5 + .5 * Math.sin(t * 20 + ph); cx.save(); cx.translate(hx - 3, hy - 1); cx.rotate(-.15 - .5 * f); cx.scale(1.5, 1.5);
+      cx.beginPath(); cx.moveTo(1, 0); cx.bezierCurveTo(-2, -8, -8, -12, -16, -12); cx.quadraticCurveTo(-14, -9.6, -11.6, -9); cx.quadraticCurveTo(-14.6, -7.4, -15, -5.8);
+      cx.quadraticCurveTo(-11.4, -6, -9.4, -5.4); cx.quadraticCurveTo(-11.6, -3.4, -11.6, -1.8); cx.quadraticCurveTo(-8, -2.4, -6, -1.8); cx.quadraticCurveTo(-6.6, .2, -6, 1.4); cx.quadraticCurveTo(-2.4, 1.6, 1, 0); cx.closePath(); cx.fill(); cx.stroke();
+      cx.strokeStyle = '#9c6a1e'; cx.lineWidth = .6; cx.beginPath(); cx.moveTo(-1, -1.4); cx.quadraticCurveTo(-6, -6, -12, -9); cx.moveTo(-1.6, 0); cx.quadraticCurveTo(-5.4, -2.6, -9.4, -5.4); cx.stroke(); cx.strokeStyle = '#3a2208'; cx.lineWidth = .9;
+      cx.restore(); });
+    cx.restore(); }
+  if (gift && gift.id === 'zeus' && gift.left > 0 && GIFT_IMG.zeus && GIFT_IMG.zeus.complete) {   // Zeus's bolt, carried at Pegasus's side and crackling
+    cx.save(); cx.translate(peg.x, peg.y); cx.rotate(Math.max(-.45, Math.min(.7, peg.vy / 800)));
+    const fl = .7 + .3 * Math.sin(t * 40), g = cx.createRadialGradient(2, 4, 0, 2, 4, 22); g.addColorStop(0, 'rgba(255,236,160,' + (.55 * fl).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,214,110,0)');
+    cx.fillStyle = g; cx.fillRect(-20, -18, 44, 44); cx.rotate(.15); cx.drawImage(GIFT_IMG.zeus, -12, -8, 28, 28);
+    if (Math.sin(t * 13) > .55) { cx.strokeStyle = '#fff6d6'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(12, -4); cx.lineTo(16, -8); cx.lineTo(15, -11); cx.lineTo(19, -14); cx.stroke(); }
+    cx.restore(); }
+  if (gift && gift.id === 'athena' && gift.shield) {   // the Aegis: a golden orb around Pegasus, clear enough to see him and the gap
+    const x = peg.x, y = peg.y - 2, r = 31 + Math.sin(t * 3) * 1.2, g = cx.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
+    g.addColorStop(0, 'rgba(255,248,214,.30)'); g.addColorStop(.55, 'rgba(255,214,110,.16)'); g.addColorStop(.88, 'rgba(242,186,70,.34)'); g.addColorStop(1, 'rgba(255,226,140,.62)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.fill();
+    const h = cx.createRadialGradient(x, y, r * .9, x, y, r * 1.35); h.addColorStop(0, 'rgba(255,214,110,.35)'); h.addColorStop(1, 'rgba(255,214,110,0)');
+    cx.fillStyle = h; cx.beginPath(); cx.arc(x, y, r * 1.35, 0, TAU); cx.arc(x, y, r, 0, TAU, true); cx.fill();
+    cx.strokeStyle = 'rgba(255,232,160,.95)'; cx.lineWidth = 1.8; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.stroke();
+    cx.strokeStyle = 'rgba(255,252,236,.85)'; cx.lineWidth = 2.2; cx.lineCap = 'round'; cx.beginPath(); cx.arc(x, y, r - 4, -2.5, -1.6); cx.stroke();
+    cx.fillStyle = 'rgba(255,252,236,.8)'; cx.beginPath(); cx.arc(x - r * .42, y - r * .52, 2.2, 0, TAU); cx.fill();
+    cx.save(); cx.globalAlpha = .7; cx.strokeStyle = '#fff1c0'; cx.lineWidth = 1; for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * TAU / 3; cx.beginPath(); cx.arc(x, y, r - 1, a, a + .5); cx.stroke(); } cx.restore(); cx.lineCap = 'butt';
   }
   if (shards.length) { cx.strokeStyle = '#ffde8c'; cx.lineWidth = 1.6; shards.forEach(p => { cx.globalAlpha = Math.max(0, p.l); cx.beginPath(); cx.arc(peg.x, peg.y - 2, p.r, p.a - .12, p.a + .12); cx.stroke(); }); cx.globalAlpha = 1; }
   if (meteor && meteor.live && !meteor.final) drawMeteor(meteor);
@@ -1305,7 +1361,7 @@ const showFact = step => {
 };
 $('tfact').addEventListener('click', e => { e.stopPropagation(); showFact(1); snd('tap'); });
 showFact(1);
-const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;  /* no note once today's flights are used */ $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; };   // only the first-flight hint; scores are in Records
+const info = () => { const d = today(); $('day').textContent = 'Daily Flight #' + d.n + ' · ' + d.label; const dl = SV() ? PR.dailyLeft(SV()) : 3; $('tday').textContent = dl ? 'Daily Flight #' + d.n + ' · ' + dl + (dl === 1 ? ' flight' : ' flights') + ' left today' : ''; $('tday').hidden = !dl;  /* no note once today's flights are used */ $('tbest').textContent = best ? '' : 'Tap to beat your wings. Fly between the columns.'; $('tbest').hidden = !!best; const lb = SV() ? SV().laurels.balance : 0; const ls = lb.toLocaleString('en-GB'); $('tlaurn').textContent = ls; $('tlaur').setAttribute('aria-label', ls + ' laurels. Get more laurels'); };   // only the first-flight hint; scores are in Records
 info();
 const URL_ = 'https://ag47stack.github.io/amphoraflight/';
 
@@ -1633,6 +1689,14 @@ const shopHTML = s => {
   h += '<p class="note">Laurels you buy go to your laurels to spend and never expire. They don\'t count towards ranks or the laurel artefacts. Payment is handled by Apple.</p></section>';
   return h;
 };
+// The Laurels tab of the Stables: the shop in the App Store app; elsewhere a preview of the same packs, which can't be bought here.
+const laurelsHTML = s => {
+  if (NATIVE && AmphoraStore.available()) return shopHTML(s);
+  const P = (window.AMPHORA_CONFIG && AMPHORA_CONFIG.products || []).filter(p => p.laurels);
+  return '<section class="shop preview" aria-label="Get laurels"><h2>Get laurels</h2><div class="packs">' + P.map(p => '<button type="button" class="pack" disabled>' + (p.best ? '<span class="bv">Best value</span>' : '') + '<b>' + n0(p.laurels) + '</b><span>laurels</span><em>' + esc(p.price) + '</em></button>').join('') + '</div>'
+    + '<p class="note">Laurels can be bought in the Amphora Flight app on the App Store. Here you earn them in flight, by gathering the golden wreaths and scoring.</p>'
+    + '<p class="note">Laurels you buy go to your laurels to spend and never expire. They don\'t count towards ranks or the laurel artefacts. Payment is handled by Apple.</p></section>';
+};
 const reStables = () => { if ($('stables').hidden) return; const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; };
 AmphoraStore.onChange = reStables;
 AmphoraStore.onCredit = (res, tx, source) => {   // purchases approved later (Ask to Buy) or recovered after an interruption
@@ -1700,8 +1764,10 @@ $('ogiftb').addEventListener('click', () => { snd('stone'); stTab = 'gifts'; stF
 let stTab = 'skins';
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
-  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Buy colours with the laurels you gather in flight; the rarest are earned only by deeds.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend</p></header>' + shopHTML(s);
-  q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button>' + (GIFTS_ON ? '<button type="button" role="tab" data-tab="gifts" aria-selected="' + (stTab === 'gifts') + '"' + (stTab === 'gifts' ? ' class="on"' : '') + '>Gifts</button>' : '') + '</div>');
+  q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Colours and trails for Pegasus (every one flies the same)' + (GIFTS_ON ? ', and the Gifts of the Gods' : '') + '. Spend the laurels you gather in flight, or get more under Laurels. The rarest colours are earned only by deeds.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend' + (stTab === 'laurels' ? '' : '<button type="button" class="plus" id="sbalp" aria-label="Get more laurels">+</button>') + '</p></header>';
+  q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button>' + (GIFTS_ON ? '<button type="button" role="tab" data-tab="gifts" aria-selected="' + (stTab === 'gifts') + '"' + (stTab === 'gifts' ? ' class="on"' : '') + '>Gifts</button>' : '') + '<button type="button" role="tab" data-tab="laurels" aria-selected="' + (stTab === 'laurels') + '"' + (stTab === 'laurels' ? ' class="on"' : '') + '>Laurels</button></div>');
+  if (GIFTS_ON) q.lastElementChild.classList.add('four');
+  if (stTab === 'laurels') { q.insertAdjacentHTML('beforeend', laurelsHTML(s)); $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true }); return; }
   if (stTab === 'gifts' && GIFTS_ON) { q.insertAdjacentHTML('beforeend', giftsHTML(s)); $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true }); return; }
   const g = document.createElement('div'); g.className = 'stalls';
   if (stTab === 'trails') {
@@ -1735,12 +1801,14 @@ const openStables = () => {
   q.append(g);
   $('title').hidden = true; $('stables').hidden = false; $('sback').focus({ preventScroll: true });
 };
-const closeStables = () => { $('stables').hidden = true; giftMsg = '';
+const closeStables = () => { $('stables').hidden = true; giftMsg = ''; info();
   if (stFrom === 'over') { stFrom = ''; if (mode === 'over') { $('panel').hidden = false; dblUI(); return $('again').focus({ preventScroll: true }); } }
   $('title').hidden = false; $('tstab').focus({ preventScroll: true }); };
-$('tstab').addEventListener('click', () => { openStables(); $('stables').scrollTop = 0; snd('stone'); });
+$('tlaur').addEventListener('click', () => { stTab = 'laurels'; stFrom = ''; openStables(); $('stables').scrollTop = 0; snd('stone'); });
+$('tstab').addEventListener('click', () => { if (stTab === 'laurels') stTab = 'skins'; openStables(); $('stables').scrollTop = 0; snd('stone'); });
 $('stables').addEventListener('click', async e => {
   if (e.target.closest('#sback')) return closeStables();
+  if (e.target.closest('#sbalp')) { snd('tap'); stTab = 'laurels'; openStables(); $('stables').scrollTop = 0; return; }
   const pk = e.target.closest('.pack, #sremove'); if (pk) return shopBuy(pk.dataset.pid);
   if (e.target.closest('#sretry')) return AmphoraStore.load();
   const gr = e.target.closest('[data-grefill]'); if (gr) return giftRefill(gr.dataset.grefill, 'laurels');

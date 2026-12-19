@@ -60,6 +60,10 @@ The model is a long grind with paid and advert shortcuts, as in Bike Race.
    - at most one every 3 game overs and every 3 minutes;
    - never during a flight, or right after a new record, an artefact or an unlock.
 8. **A one-off "remove adverts" purchase.**
+9. **Where players buy laurels.** The shop is the **Laurels** tab of The Stables: the four packs, the daily
+   advert gift and "Remove adverts". The home screen shows a laurel badge with the balance and a **+**, and the
+   Stables balance line has a **+**; both open the Laurels tab. Outside the App Store app (the web game) the tab
+   shows the same packs greyed out, with a note that laurels can be bought in the App Store app.
 
 ## Decided (18 December 2026)
 
