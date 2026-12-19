@@ -23,6 +23,18 @@ the owner has reviewed V1.0.
 Flight counts are estimates. They assume about one laurel for every 9 points, from a laurel in one gap
 in four and roughly 60% of laurels caught. They are not measured from real players.
 
+Trails (a second tab in The Stables) use the same prices for the first four:
+
+| Trail | How it is obtained |
+|---|---|
+| Classic Flecks | Free |
+| Hippocrene Drops | 250 laurels |
+| Daphne's Laurels | 500 laurels |
+| Orpheus's Echo | 750 laurels |
+| Prometheus's Embers | 1,000 laurels |
+| Ichor | Reach 300 in one flight, earned only |
+| Threads of Moira | Every Greek Tragedy, earned only |
+
 The model is a long grind with paid and advert shortcuts, as in Bike Race.
 
 ## App Store build (not built yet)

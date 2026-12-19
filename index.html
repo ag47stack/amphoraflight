@@ -93,7 +93,12 @@ button.mini{min-height:0;padding:6px 10px;font-size:12px;margin:4px 0;width:auto
 #arts{margin-top:8px;padding:8px;border:1px solid #e8b04a88;border-radius:8px;font:15px Marcellus,serif;color:var(--ink)}#arts[hidden]{display:none}#arts b{color:var(--gold);font:600 13px Cinzel,serif;letter-spacing:.1em;display:block;margin-bottom:2px}#arts p{margin:2px 0 0}
 .stall .st.buy{background:#e9b545;color:#150d08;border-radius:999px;padding:3px 12px;letter-spacing:.08em}.stall[data-confirm="1"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.stall{margin:0;padding:10px 8px 12px;min-height:0;border-radius:12px;background:#24150c;border:1px solid #c8642e55;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;cursor:pointer}.stall:active{transform:translateY(1px);box-shadow:none}
-.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{filter:saturate(.35) brightness(.72)}
+.stall .pv{width:120px;height:78px;border-radius:40px;background:radial-gradient(ellipse at 50% 60%,#d47a42,#a9501f);display:grid;place-items:center;overflow:hidden}.stall .pv canvas{background:none;border-radius:0;cursor:inherit;touch-action:auto}.stall:not(.own) .pv{background:radial-gradient(ellipse at 50% 60%,#d08a5c,#a5603a)}.stall:not(.own) .pv canvas{opacity:.88;filter:saturate(.8)}
+.stall.solo{grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
+.stabs{display:flex;gap:6px;margin:16px auto 0;width:min(260px,100%);padding:4px;border-radius:999px;background:#24150c;border:1px solid #c8642e55}.stabs button{flex:1;margin:0;min-height:38px;padding:0;border-radius:999px;background:transparent;box-shadow:none;border:0;color:#d9c49b;font:700 14px Cinzel,serif;letter-spacing:.1em}.stabs button.on{background:var(--clay);color:#150d08}
+.stall.secret .pv{position:relative;background:radial-gradient(ellipse at 50% 60%,#b9734a,#8e4f2e)}.stall.secret .pv canvas{opacity:1;filter:none}
+.stall.secret .pv::after{content:'?';position:absolute;right:10px;top:6px;width:20px;height:20px;border-radius:50%;background:#150d08cc;border:1px solid #e8b04a99;color:var(--gold);font:700 13px/19px Cinzel,serif;text-align:center}
+.stall .st.mys{color:var(--gold);letter-spacing:.06em}
 .stall .sn{margin-top:6px;font:700 15px Cinzel,serif}.stall .sd{font-size:12.5px;line-height:1.3;color:#c9b38a;text-align:center;min-height:2.6em}.stall .st{margin-top:4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:#e3cfa6}.stall .st.on{color:#150d08;background:var(--gold);border-radius:999px;padding:3px 10px}.stall .st.lock{color:#c9b38a;letter-spacing:.04em}
 .stall.on{border:2px solid var(--gold);background:#2e1b0e}.stall .pb{width:90px;height:4px;border-radius:2px;background:#3a2516;overflow:hidden;margin-top:4px}.stall .pb i{display:block;height:100%;background:#c18b2c}.stall.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #adc{position:absolute;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;padding:18px;background:#150d08e8;border-radius:14px}#adc[hidden]{display:none}#adc .card{background:#150d08;position:relative;text-align:left;width:min(330px,100%)}#adc h1{font-size:21px;line-height:1.15;text-align:center;margin:0 22px 6px}#adc p{font-size:14.5px;line-height:1.4}.adcb{display:flex;gap:10px;margin-top:16px}.adcb button{flex:1;margin:0;min-height:48px;padding:0 8px}.adcx{position:absolute;top:6px;right:6px;margin:0;min-height:40px;width:40px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink);font-size:24px;line-height:1}.adcl{text-align:center;margin-top:10px}.adcnow{color:var(--gold);text-align:center}#adc .card:focus{outline:none}
@@ -171,6 +176,15 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
 #rwx b{font:800 44px/1 Cinzel,serif}#rwx span{font:400 28px/1 Marcellus,serif;color:#d9c49b}#rwx small{font:600 14px Cinzel,serif;letter-spacing:.1em;color:#d9c49b;align-self:center}
 #rwmsg{margin:12px 0 0;font-size:14px;color:#d9c49b}#rwmsg[hidden]{display:none}
 #rw .btns{margin-top:20px;gap:0}#rwyes{min-height:56px}
+#au{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d08e6;border-radius:14px}#au[hidden]{display:none}
+#au .card{position:relative;width:min(300px,100%);padding:30px 22px 18px;border:0;background:#1a100b;box-shadow:0 0 0 1px #e8b04a77,0 10px 30px #150d0899;animation:rise .45s ease-out both}#au .card:focus{outline:none}
+#auk{margin:4px 0 0;font:600 12px Cinzel,serif;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+#auart{margin:12px auto 0;width:150px;height:166px;border-radius:75px 75px 10px 10px;background:linear-gradient(#3a2516,#24150c);box-shadow:inset 0 0 0 3px #e8b04a99,inset 0 10px 24px #0008;display:grid;place-items:center}
+#auh{margin:14px 0 0;font:800 24px/1.15 Cinzel,serif;color:var(--ink)}
+#aun{margin:6px 0 0;font:600 14px Cinzel,serif;letter-spacing:.06em;color:var(--clay)}
+#auc{margin:8px 0 0;font-size:13px;color:#c9b38a}#auc[hidden]{display:none}
+#au .btns{margin-top:18px;gap:0}#auview{min-height:54px}
+@media (max-height:620px){#auart{width:120px;height:132px}#auh{font-size:21px}}
 </style>
 </head>
 <body>
@@ -283,6 +297,14 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
     <p id="rwmsg" aria-live="polite" hidden></p>
     <div class="btns"><button id="rwyes" type="button">Watch ad</button><button id="rwno" type="button" class="txt">No thanks</button></div>
   </div></div>
+  <div id="au" hidden role="dialog" aria-modal="true" aria-labelledby="auh"><div class="card" tabindex="-1">
+    <p id="auk">Artefact Unlocked</p>
+    <div id="auart" class="alcbig got"></div>
+    <h1 id="auh"></h1>
+    <p id="aun"></p>
+    <p id="auc" hidden></p>
+    <div class="btns"><button id="auview" type="button">View Artefact</button><button id="aucont" type="button" class="txt">Continue</button></div>
+  </div></div>
 </main>
 <script src="js/data.js"></script>
 <script src="js/progress.js"></script>
@@ -316,8 +338,9 @@ const CFG = {
     { at: 250, name: 'The Ascent' },
     { at: 300, name: 'Immortality' },
   ],
-  // The game's original curve, unchanged: faster and narrower until about 30 points.
-  base: { speed: 150, speedPerPoint: 3, speedMax: 235, gap: 172, gapPerPoint: 1.4, gapMin: 132, spacing: 220 },
+  // Speed rises until about 30 points. The gap stays the same width from the start until Narrow Passage at 100
+  // (the owner's rule, Dec 2026); spacing between pillars widened from 220.
+  base: { speed: 150, speedPerPoint: 3, speedMax: 235, gap: 150, gapPerPoint: 0, gapMin: 150, spacing: 236 },
   physics: { flap: -390, gravity: 1300, maxFall: 590 },
   wreaths: { chance: 0.25, points: 2 },                                   // share of gaps with a laurel wreath
   winds: { speedMul: 1.05, rampSec: 4, particles: 18, streakSpeed: [330, 470] }, // 25: streaks overtake Pegasus from behind (a tailwind)
@@ -421,7 +444,7 @@ const rngIn = (a, b) => a + rng() * (b - a);
 const hills = Array.from({ length: 5 }, (_, i) => ({ x: i * 130, w: rnd(150, 220), h: rnd(50, 90), temple: Math.random() < .6 }));
 const birds = Array.from({ length: 3 }, () => ({ x: rnd(0, W), y: rnd(80, 260), p: rnd(0, 6) }));
 
-let mode = 'ready', peg, cols, ahead, wreaths, dust, pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
+let mode = 'ready', peg, cols, ahead, wreaths, dust, flaps = [], pops, trail, score, t = 0, speed, nextIn, overAt = 0, flapT = 0, shake = 0, bandX = 0, colIdx = 0;
 let lvl = 0, env, meteor, bolt, ann, dev = false, unlockedNow = false, trailIn = 0, finalState = 0, flightBest = 0, pbDone = false;
 const baseSpeed = () => Math.min(CFG.base.speedMax, CFG.base.speed + score * CFG.base.speedPerPoint);
 // Everything a run changes goes back to the start here: difficulty, weather, skin, meteors.
@@ -433,7 +456,7 @@ const homeY = () => {
   return clamp((a + (b - a) * .6 - r.top) * H / r.height, TOPB + 40, H - BAND - 40);   // a little low: the wings rise above the body
 };
 const reset = () => {
-  peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; pops = []; trail = [];
+  peg = { x: 100, y: H / 2 - 40, vy: 0, r: 15 }; cols = []; ahead = []; wreaths = []; dust = []; flaps = []; pops = []; trail = [];
   score = 0; colIdx = 0; speed = CFG.base.speed; nextIn = .6; lvl = 0; meteor = null; bolt = null; ann = null; unlockedNow = false; finalState = 0; pbDone = false;
   const k = skinChosen() ? 1 : 0;
   env = { speedMul: 1, speedTo: 1, wind: 0, windTo: 0, storm: 0, stormTo: 0, stormRate: 1 / CFG.storm.fadeSec, part: 0, partTo: 0, gold: 0, goldTo: 0, asc: 0, ascTo: 0, skin: k, skinTo: k, beamT: 0, flash: 0, nextBolt: 3, nextMeteor: Infinity };
@@ -466,8 +489,31 @@ const start = (m = run, devScore) => {
   mode = 'play'; $('panel').hidden = true; $('title').hidden = true; $('hud').hidden = false; $('devtag').hidden = !dev; $('mute').hidden = false; $('pause').hidden = false; paused = false; counting = 0;
   flap();
 };
-const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); for (let i = 0; i < 4; i++) dust.push({ x: peg.x - 8, y: peg.y - 4, vx: rnd(-80, -30), vy: rnd(10, 70), l: 1 }); };
-const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden || !$('adc').hidden || !$('rw').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'over' && performance.now() - overAt > 450) playAgain(); else if (mode === 'ready') start(); };
+// Flap trails (The Stables): Classic is the original black-figure flecks; the others live 0.4 to 0.8 s, drawn behind Pegasus.
+const trailNow = () => { const sv = SV(); return sv && sv.trails && sv.trails.owned[sv.trails.equipped] !== undefined ? sv.trails.equipped : 'classic'; };
+const spawnTrail = (id, x, y, out, R = rnd) => {
+  const few = SET().reducedParticles ? .5 : 1, n = k => Math.max(1, Math.round(k * few)), P = o => out.push(Object.assign({ l: 1, rot: 0, spin: 0, g: 0 }, o));
+  if (id === 'hippocrene') for (let i = 0; i < n(6); i++) P({ ty: id, x, y, vx: R(-90, -30), vy: R(-20, 50), g: 260, life: R(.45, .65), r: R(1.2, 2.2), c: i % 3 ? '#bfe6ff' : '#ffffff' });
+  else if (id === 'daphne') for (let i = 0; i < n(3); i++) P({ ty: id, x, y, vx: R(-70, -30), vy: R(0, 40), g: 90, life: R(.6, .8), r: R(3.2, 4.2), rot: R(0, 6), spin: R(-7, 7), c: i % 2 ? '#7d8a3a' : '#c9a54a' });
+  else if (id === 'orpheus') { P({ ty: id, x, y, vx: -40, vy: 0, life: .6, r: 3, c: '#f0c45a' }); P({ ty: id, x: x - 4, y, vx: -40, vy: 0, life: .45, r: 1.5, c: '#fff1c4' }); }
+  else if (id === 'prometheus') for (let i = 0; i < n(6); i++) { const ember = i % 2 === 0; P({ ty: id, x, y, vx: R(-80, -30), vy: ember ? R(-60, -25) : R(0, 40), g: ember ? 180 : 240, life: ember ? R(.5, .7) : R(.4, .55), r: ember ? R(1, 1.6) : R(1.2, 2), c: ember ? '#ffb347' : '#2a2420', glow: ember }); }
+  else if (id === 'ichor') for (let i = 0; i < n(5); i++) P({ ty: id, x, y, vx: R(-70, -30), vy: R(20, 70), g: 300, life: R(.45, .65), r: R(1.3, 2.1), c: i % 3 === 2 ? '#fff6dc' : '#f5c542', glow: true });
+  else if (id === 'moira') for (let i = 0; i < n(3); i++) P({ ty: id, x, y, vx: R(-50, -20), vy: R(10, 35), g: 40, life: R(.65, .8), r: R(7, 11), rot: R(0, 6), spin: R(-3, 3), c: i % 2 ? '#f6e7b8' : '#e8c56a' });
+  else for (let i = 0; i < 4; i++) dust.push({ x, y, vx: R(-80, -30), vy: R(10, 70), l: 1 });   // classic
+};
+const stepTrail = (list, dt) => { for (const f of list) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.g * dt; f.rot += f.spin * dt; f.l -= dt / f.life; } };
+const drawTrail = (c, f) => {
+  const a = Math.max(0, f.l); c.globalAlpha = a * .9; c.fillStyle = c.strokeStyle = f.c;
+  if (f.glow) { c.shadowColor = f.c; c.shadowBlur = 4; }
+  if (f.ty === 'daphne') { c.save(); c.translate(f.x, f.y); c.rotate(f.rot); c.beginPath(); c.ellipse(0, 0, f.r, f.r * .42, 0, 0, 7); c.fill(); c.restore(); }
+  else if (f.ty === 'orpheus') { c.lineWidth = 1.4 * a + .4; c.beginPath(); c.arc(f.x, f.y, f.r + (1 - a) * 16, -1.2, 1.2); c.stroke(); c.beginPath(); c.arc(f.x, f.y, f.r + (1 - a) * 16, Math.PI - 1.2, Math.PI + 1.2); c.stroke(); }
+  else if (f.ty === 'moira') { c.lineWidth = .9; c.save(); c.translate(f.x, f.y); c.rotate(f.rot); c.beginPath(); c.moveTo(-f.r, 0); c.bezierCurveTo(-f.r / 2, -f.r / 2, f.r / 2, f.r / 2, f.r, 0); c.stroke(); c.restore(); }
+  else if (f.ty === 'ichor') { const st = 1 + Math.min(2, Math.abs(f.vy) / 120); c.beginPath(); c.ellipse(f.x, f.y, f.r, f.r * st, 0, 0, 7); c.fill(); }
+  else { c.beginPath(); c.arc(f.x, f.y, f.r * (.6 + .4 * a), 0, 7); c.fill(); }
+  c.shadowBlur = 0; c.globalAlpha = 1;
+};
+const flap = () => { peg.vy = CFG.physics.flap; flapT = 1; snd('flap'); spawnTrail(trailNow(), peg.x - 8, peg.y - 4, flaps); };
+const press = () => { AU.unlock(); if (story) return storyTap(); if (!$('namegate').hidden || paused || counting) return; if (!$('treasury').hidden || !$('stables').hidden || !$('records').hidden || !$('settings').hidden || !$('dlim').hidden || !$('adc').hidden || !$('rw').hidden || !$('au').hidden || !$('tdetail').hidden) return; if (mode === 'play') flap(); else if (!$('title').hidden) beginDaily(); else if (mode === 'over' && performance.now() - overAt > 450) playAgain(); else if (mode === 'ready') start(); };
 
 // Columns are planned a few ahead when meteors need to know where the next gaps are.
 // The random numbers are drawn in the same order as before, so the Daily Flight stays the same for everyone.
@@ -565,6 +611,7 @@ const showArts = res => {
     if (ids.length > 3) out.push('<p>and ' + (ids.length - 3) + ' more</p>');
   }
   if (res && res.skins && res.skins.length) { const z = AMPHORA_DATA.SKINS.filter(k => res.skins.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New Pegasus skins' : 'New Pegasus') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); snd('skin'); }
+  if (res && res.trails && res.trails.length) { const z = AMPHORA_DATA.TRAILS.filter(k => res.trails.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New trails' : 'New trail') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); }
   if (res && res.rankUp) { out.push('<b>New rank: ' + AMPHORA_DATA.RANKS[res.rankUp.to].name + '</b>'); snd('rank'); }
   box.innerHTML = out.join(''); box.hidden = !out.length;
   fl = null;
@@ -626,6 +673,24 @@ $('rwyes').addEventListener('click', async () => {
   rwUI(); $('rwyes').focus({ preventScroll: true });
 });
 addEventListener('keydown', e => { if ($('rw').hidden || !$('adc').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); rwClose(); } }, true);
+// ---- Artefact Unlocked: one pop-up per artefact earned in the flight, queued, each shown once ----
+let auQ = [], auI = 0, auOn = false;
+const auShow = () => {
+  const id = auQ[auI], a = ACH.find(x => x.id === id); if (!a) return auDone();
+  const art = $('auart'); art.textContent = ''; art.append(artCanvas(id, 128, 'painted'));
+  $('auh').textContent = a.artefact; $('aun').textContent = a.name;
+  $('auc').hidden = auQ.length < 2; $('auc').textContent = (auI + 1) + ' of ' + auQ.length;
+  $('aucont').textContent = auI + 1 < auQ.length ? 'Next' : 'Continue';
+  $('au').hidden = false; auOn = true; $('au').querySelector('.card').focus({ preventScroll: true }); snd('gold');
+};
+const auStart = ids => { auQ = ids.filter((id, i) => ids.indexOf(id) === i && ACH.some(a => a.id === id)); auI = 0; if (auQ.length) auShow(); else auDone(); };
+const auDone = () => { $('au').hidden = true; auOn = false; auQ = []; if (mode === 'over' && !$('panel').hidden) $('again').focus({ preventScroll: true }); };
+const auNext = () => { auI++; if (auI < auQ.length && mode === 'over') auShow(); else auDone(); };
+$('aucont').addEventListener('click', () => { snd('tap'); auNext(); });
+$('auview').addEventListener('click', () => { snd('tap'); $('au').hidden = true; auView = true; openArtefact(auQ[auI]); });   // the artefact's own page in the Treasury
+let auView = false;
+const auBack = () => { if (!auView) return false; auView = false; auNext(); return true; };   // closing that page moves on to the next award
+addEventListener('keydown', e => { if ($('au').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); auNext(); } }, true);
 const die = cause => {
   const ended = cause === 'ended';   // the player ended the flight from the pause screen: no crash, and no Greek Tragedy
   if (ended && fl) fl.died = false;
@@ -659,7 +724,8 @@ const die = cause => {
   if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) autoPost(riderName());
   againUI();
   info(); skinUI();
-  setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('again').focus({ preventScroll: true }); } }, 380);
+  const earned = dev ? [] : [...flAch, ...(res && res.ach ? res.ach : [])];
+  setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('again').focus({ preventScroll: true }); if (earned.length) setTimeout(() => { if (mode === 'over') auStart(earned); }, 450); } }, 380);
 };
 
 const step = dt => {
@@ -689,6 +755,7 @@ const step = dt => {
   if (trType && mode !== 'over' && (trailIn -= dt) <= 0) { trailIn = (SET().reducedParticles ? .07 : .03) * (trType === 'gold' ? 1 : 1.6); trail.push({ x: peg.x - 14, y: peg.y + rnd(-6, 6), vx: -(v * .6 + 40), vy: rnd(-20, 20), l: 1, ty: trType }); }
   trail.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.5; }); trail = trail.filter(p => p.l > 0);
   dust.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 2; });
+  stepTrail(flaps, dt); flaps = flaps.filter(f => f.l > 0);
   pops.forEach(p => { p.y -= 40 * dt; p.l -= dt * 1.4; });
   dust = dust.filter(s => s.l > 0); pops = pops.filter(p => p.l > 0);
   if (mode === 'ready') { const hm = !$('title').hidden; peg.y = homeY() + Math.sin(t * 2.6) * (hm ? 7 : 12); peg.vy = Math.cos(t * 2.6) * (hm ? 24 : 40); return; }
@@ -866,6 +933,7 @@ const drawPegasus = (c, o) => {
     c.strokeStyle = INC; c.lineWidth = 1;
     [[-1, -6, -18, -8], [-2, -12, -20, -17], [-4, -19, -19, -26], [-6, -26, -15, -33]].forEach(([a1, b1, a2, b2]) => { c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke(); });
     c.beginPath(); c.arc(-2, -6, 5, Math.PI * .9, Math.PI * 1.8); c.stroke();
+    if (pal.kintsugi && !k) { c.strokeStyle = '#f0c45a'; c.lineWidth = .9; c.beginPath(); c.moveTo(-2, -4); c.lineTo(-7, -11); c.lineTo(-6, -17); c.lineTo(-12, -27); c.moveTo(-7, -11); c.lineTo(-14, -13); c.stroke(); }
     if (pal.stars && !k) { c.fillStyle = '#fffbe8'; [[-12, -30, 1.1], [-17, -21, .9], [-9, -14, 1], [-19, -11, .8], [-6, -24, .8]].forEach(([sx, sy, r]) => { c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fill(); }); }
     c.restore();
   };
@@ -886,6 +954,11 @@ const drawPegasus = (c, o) => {
   c.beginPath(); c.ellipse(21, -19, 6.5, 4, .5, 0, 7); fo();
   c.beginPath(); c.ellipse(26.5, -14.5, 4, 2.8, .75, 0, 7); fo();
   c.beginPath(); c.moveTo(17, -22); c.lineTo(18, -28); c.lineTo(21, -22); fo();
+  if (pal.kintsugi && !k) {   // Obsidian: golden kintsugi seams across the body and neck
+    c.save(); c.strokeStyle = '#f0c45a'; c.lineWidth = 1; c.shadowColor = 'rgba(255,200,90,.8)'; c.shadowBlur = 3;
+    c.beginPath(); c.moveTo(-13, 0); c.lineTo(-7, 3); c.lineTo(-3, -2); c.lineTo(3, 3); c.lineTo(9, -1); c.moveTo(-3, -2); c.lineTo(-1, -6);
+    c.moveTo(10, -2); c.lineTo(13, -9); c.lineTo(12, -13); c.lineTo(17, -18); c.stroke(); c.restore();
+  }
   // incised detail: mane, eye, bridle, chest
   c.strokeStyle = INC; c.lineWidth = 1;
   for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(9 + j * 2.2, -6 - j * 3.4); c.lineTo(12 + j * 2.2, -8 - j * 3.4); c.stroke(); }
@@ -958,6 +1031,7 @@ const draw = () => {
   }
   if (meteor && !meteor.live) drawMeteorWarning(meteor);
   dust.forEach(s => { cx.globalAlpha = Math.max(0, s.l) * .8; cx.fillStyle = s.ember ? (s.l > .5 ? '#ffd36b' : '#ff8a24') : s.fire ? '#ffb13b' : BLACK; cx.beginPath(); const er = s.ember ? 1.6 * s.l + .4 : 3 * s.l + .5; cx.ellipse(s.x, s.y, er, s.fire ? er : 1.2, -.5, 0, 7); cx.fill(); });
+  flaps.forEach(f => drawTrail(cx, f));
   cx.globalAlpha = 1;
   // golden trail, divine beam and aura
   const TRC = { gold: ['#fff3c4', '#f2c14e'], embers: ['#ffd08a', '#ff6a1a'], stars: ['#ffffff', '#b9a8ff'] };
@@ -1125,7 +1199,7 @@ $('panel').addEventListener('pointerdown', e => { if (!e.target.closest('.card')
 // Leaving the game-over screen: a gentle full-screen advert first, now and then (App Store build only).
 const afterOver = async go => {
   if (NATIVE && mode === 'over' && SV()) { const s = SV(); try { await AmphoraAdverts.maybeInterstitial({ flights: s.stats.flights, gameOvers: overCount, calm: overCalm, removeAds: s.purchases.removeAds, skip: !!(overRes && overRes.tried) }); } catch (e) {} }
-  $('rw').hidden = true;
+  $('rw').hidden = true; $('au').hidden = true; auOn = false; auQ = []; auView = false;
   go();
 };
 $('again').addEventListener('click', playAgain);
@@ -1227,12 +1301,12 @@ const openArtefact = id => {
 $('ttreas').addEventListener('click', openTreasury);
 $('treasury').addEventListener('click', e => { if (e.target.closest('#tback')) return closeTreasury(); const b = e.target.closest('.alc'); if (b) openArtefact(b.dataset.id); });
 let lastArt = '';
-$('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) $('tdetail').hidden = true; else if (!$('treasury').hidden) closeTreasury(); });
+$('tdetail').addEventListener('click', e => { if (e.target.closest('#dback')) { $('tdetail').hidden = true; if (auBack()) return; const b = $('treasury').querySelector('[data-id="' + lastArt + '"]'); if (b) b.focus({ preventScroll: true }); } });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('tdetail').hidden) { $('tdetail').hidden = true; auBack(); } else if (!$('treasury').hidden) closeTreasury(); });
 
 let swapWaiting = false;
 const swapReload = () => { if (mode === 'ready' && !$('title').hidden) location.reload(); else swapWaiting = true; };
-const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); if (swapWaiting) location.reload(); };
+const toMenu = () => { meteor = null; reset(); mode = 'ready'; $('mute').hidden = true; $('pause').hidden = true; skinUI(); $('panel').hidden = true; $('panel').classList.remove('board', 'over'); $('rw').hidden = true; $('au').hidden = true; auQ = []; auView = false; $('tdetail').hidden = true; $('hud').hidden = true; info(); showFact(1); $('title').hidden = false; $('play').focus({ preventScroll: true }); if (swapWaiting) location.reload(); };
 $('play').addEventListener('click', () => beginDaily());
 $('tfree').addEventListener('click', () => start('free'));
 $('menu').addEventListener('click', () => afterOver(toMenu));
@@ -1265,6 +1339,28 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const skinUI = () => { if (mode === 'ready') env.skin = env.skinTo = skinChosen() ? 1 : 0; };
 
 // ---- the Stables: choose a Pegasus. Every skin flies the same; only the colours change. ----
+// A trail card's picture: Pegasus with that trail scattered behind him (a still frame, the same every time).
+const trailPreview = (t, w, h, hide) => {
+  const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
+  el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + 'px'; el.style.height = h + 'px';
+  const c = el.getContext('2d'); c.scale(d, d);
+  const sc = h / 62, px = w / 2 + 14 * sc, py = h / 2 + 6 * sc;
+  if (!hide) {   // five flaps' worth, as if he had just flown left to right, drawn a little larger than in flight
+    let seed = 7; const R = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (b - a) * seed / 233280; };
+    const dl = dust, list = [];
+    c.save(); c.translate(px - 8 * sc, py - 4 * sc); c.scale(1.5 * sc, 1.5 * sc);
+    for (let k = 4; k >= 0; k--) {
+      const age = .06 + k * .11, part = []; dust = [];
+      spawnTrail(t.id, -k * 13, (k % 2 ? 3 : -2), part, R); stepTrail(part, age);
+      part.forEach(f => drawTrail(c, f));
+      for (const q of dust) { const l = 1 - age * 1.6; if (l <= 0) continue; c.globalAlpha = l * .85; c.fillStyle = BLACK; c.beginPath(); c.ellipse(q.x + q.vx * age, q.y + q.vy * age, 2.4 * l + .6, 1.1, -.5, 0, 7); c.fill(); c.globalAlpha = 1; }
+    }
+    dust = dl; c.restore();
+  }
+  c.translate(px, py); c.scale(sc, sc);
+  drawPegasus(c, { x: 0, y: 0, vy: -60, flapA: .95, gal: .4, pal: hide ? SECRET_PAL : AMPHORA_DATA.SKINS[0].pal, k: 0, dead: false });
+  return el;
+};
 const SECRET_PAL = { body: '#2a1a10', wing: '#2a1a10', inc: '#3d2818', eye: '#3d2818' };
 const skinPreview = (z, w, h) => {
   const d = Math.min(window.devicePixelRatio || 1, 2), el = document.createElement('canvas');
@@ -1309,20 +1405,38 @@ const shopBuy = async id => {
   if (r.status === 'success') snd('gold');
   info(); reStables();
 };
+let stTab = 'skins';
 const openStables = () => {
   const s = SV() || PR.newSave(), q = $('sq'), eq = s.skins.equipped;
   q.innerHTML = '<header><button class="x" type="button" id="sback" aria-label="Back">‹</button><h1><small>THE STABLES OF</small>Olympus</h1><p class="blurb" style="text-align:center;margin-top:8px">Every Pegasus flies the same. Buy colours with the laurels you gather in flight; the rarest are earned only by deeds.</p><p class="rank" id="sbal">' + n0(s.laurels.balance) + ' laurels to spend</p></header>' + shopHTML(s);
+  q.insertAdjacentHTML('beforeend', '<div class="stabs" role="tablist"><button type="button" role="tab" data-tab="skins" aria-selected="' + (stTab === 'skins') + '"' + (stTab === 'skins' ? ' class="on"' : '') + '>Skins</button><button type="button" role="tab" data-tab="trails" aria-selected="' + (stTab === 'trails') + '"' + (stTab === 'trails' ? ' class="on"' : '') + '>Trails</button></div>');
   const g = document.createElement('div'); g.className = 'stalls';
-  for (const z of AMPHORA_DATA.SKINS) {
+  if (stTab === 'trails') {
+    const te = s.trails.equipped;
+    for (const t of AMPHORA_DATA.TRAILS) {
+      const own = s.trails.owned[t.id] !== undefined, pr = PR.trailProgress(s, t), hide = !own && t.kind !== 'price' && t.kind !== 'free', b = document.createElement('button');
+      b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (t.id === te ? ' on' : '') + (t.kind === 'free' ? ' solo' : '') + (hide ? ' secret' : ''); b.dataset.trail = t.id;
+      b.setAttribute('aria-label', t.name + (t.id === te ? ', equipped' : own ? ', tap to equip' : ', locked'));
+      const pv = document.createElement('div'); pv.className = 'pv'; pv.append(trailPreview(t, 120, 78, hide)); b.append(pv);
+      b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(t.name) + '</span><span class="sd">' + esc(hide ? t.req : t.sub) + '</span>'
+        + (t.id === te ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
+          : t.kind === 'price' && s.laurels.balance >= t.cost ? '<span class="st buy">Buy · ' + n0(t.cost) + ' laurels</span>'
+          : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + (t.kind === 'price' ? ' laurels' : '') + '</span>' : '')
+        + (hide ? '<span class="st mys">Mystery reward · unlock to reveal</span>' : ''));
+      g.append(b);
+    }
+  }
+  else for (const z of AMPHORA_DATA.SKINS) {
     const own = s.skins.owned[z.id] !== undefined, pr = PR.skinProgress(s, z), b = document.createElement('button');
-    b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : ''); b.dataset.id = z.id;
-    b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
     const hide = !own && (z.kind === 'immortal' || z.kind === 'aether');   // the two rarest keep their look a surprise until earned
+    b.type = 'button'; b.className = 'stall' + (own ? ' own' : '') + (z.id === eq ? ' on' : '') + (z.kind === 'free' ? ' solo' : '') + (hide ? ' secret' : ''); b.dataset.id = z.id;
+    b.setAttribute('aria-label', z.name + (z.id === eq ? ', equipped' : own ? ', tap to equip' : ', locked. ' + z.req));
     const pv = document.createElement('div'); pv.className = 'pv'; pv.append(skinPreview(hide ? { ...z, id: 'secret', kind: 'secret', pal: SECRET_PAL } : z, 120, 78)); b.append(pv);
     b.insertAdjacentHTML('beforeend', '<span class="sn">' + esc(z.name) + '</span><span class="sd">' + esc(own ? z.desc : z.req) + '</span>'
       + (z.id === eq ? '<span class="st on">Equipped</span>' : own ? '<span class="st">Tap to equip</span>'
         : z.kind === 'price' && s.laurels.balance >= z.cost ? '<span class="st buy">Buy · ' + n0(z.cost) + ' laurels</span>'
-        : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + (z.kind === 'price' ? ' laurels' : '') + '</span>' : '<span class="st lock">Locked</span>'));
+        : pr ? '<span class="pb"><i style="width:' + Math.round(100 * Math.min(1, pr.cur / pr.goal)) + '%"></i></span><span class="st lock">' + pr.cur.toLocaleString('en-GB') + ' / ' + pr.goal.toLocaleString('en-GB') + (z.kind === 'price' ? ' laurels' : '') + '</span>' : '<span class="st lock">Locked</span>')
+      + (hide ? '<span class="st mys">Mystery reward · unlock to reveal</span>' : ''));
     g.append(b);
   }
   q.append(g);
@@ -1342,6 +1456,21 @@ $('stables').addEventListener('click', async e => {
     shopMsg = ok ? '+' + PR.AD_GIFT + ' laurels added.' : r === 'notFinished' ? 'The advert did not finish, so no laurels were added.' : r === 'failed' ? 'No advert could be loaded just now. Try again with an internet connection.' : '';
     if (ok) { try { AmphoraSave.persist(); } catch (e2) {} snd('laurel'); info(); }
     return reStables();
+  }
+  const tb = e.target.closest('.stabs button'); if (tb) { if (stTab !== tb.dataset.tab) { stTab = tb.dataset.tab; snd('tap'); const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; } return; }
+  const tr = e.target.closest('.stall[data-trail]');
+  if (tr) {
+    const s = SV(), id = tr.dataset.trail, t = AMPHORA_DATA.TRAILS.find(k => k.id === id), redo = () => { const y = $('stables').scrollTop; openStables(); $('stables').scrollTop = y; };
+    if (s && t && t.kind === 'price' && s.trails.owned[id] === undefined && s.laurels.balance >= t.cost) {
+      const st = tr.querySelector('.st.buy');   // two taps to buy, as with colours
+      if (tr.dataset.confirm !== '1') { $('stables').querySelectorAll('.stall[data-confirm="1"]').forEach(o => { o.dataset.confirm = ''; const x = o.querySelector('.st.buy'); if (x) x.textContent = x.dataset.label; });
+        tr.dataset.confirm = '1'; st.dataset.label = st.textContent; st.textContent = 'Tap again to buy'; snd('tap'); return; }
+      if (PR.buyTrail(s, id)) { s.trails.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} snd('skin'); redo(); }
+      return;
+    }
+    if (!s || s.trails.owned[id] === undefined) { snd('stone'); tr.classList.remove('nope'); void tr.offsetWidth; tr.classList.add('nope'); return; }
+    if (s.trails.equipped !== id) { s.trails.equipped = id; try { AmphoraSave.persist(); } catch (e2) {} snd('gold'); redo(); }
+    return;
   }
   const b = e.target.closest('.stall'); if (!b) return;
   const s = SV(), id = b.dataset.id;

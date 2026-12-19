@@ -42,6 +42,7 @@
     history: [],
     ach: {},                       // id -> { at: ms, retro?: true }
     skins: { owned: { classic: 0 }, equipped: 'classic' },
+    trails: { owned: { classic: 0 }, equipped: 'classic' },   // flap trails, bought or earned in The Stables
     rank: 0,
     settings: { ...DEFAULT_SETTINGS },
     tutorialDone: false,
@@ -93,6 +94,11 @@
       if (raw.skins.owned && typeof raw.skins.owned === 'object') for (const k of D.SKINS.map(x => x.id)) if (typeof raw.skins.owned[k] === 'number') s.skins.owned[k] = raw.skins.owned[k];
       s.skins.owned.classic = s.skins.owned.classic || 0;
       if (s.skins.owned[raw.skins.equipped] !== undefined) s.skins.equipped = raw.skins.equipped;
+    }
+    if (raw.trails && typeof raw.trails === 'object') {
+      if (raw.trails.owned && typeof raw.trails.owned === 'object') for (const k of (D.TRAILS || []).map(x => x.id)) if (typeof raw.trails.owned[k] === 'number') s.trails.owned[k] = raw.trails.owned[k];
+      s.trails.owned.classic = s.trails.owned.classic || 0;
+      if (s.trails.owned[raw.trails.equipped] !== undefined) s.trails.equipped = raw.trails.equipped;
     }
     s.rank = Math.floor(num(raw.rank, 0));
     if (raw.settings && typeof raw.settings === 'object') for (const k of Object.keys(DEFAULT_SETTINGS)) {
@@ -215,6 +221,16 @@
     if (k.kind === 'aether') return { cur: STANDARD.filter(id => s.ach[id]).length, goal: STANDARD.length };
     return null;
   };
+  const TRAGEDIES = D.ACHIEVEMENTS.filter(a => a.cat === 'tragedies').map(a => a.id);
+  const trailMet = (s, t) => t.kind === 'free' || (t.kind === 'immortal' && (s.best >= 300 || !!s.ach.immortality)) || (t.kind === 'tragedies' && TRAGEDIES.every(id => s.ach[id]));
+  const trailProgress = (s, t) => t.kind === 'price' ? { cur: Math.min(t.cost, s.laurels.balance), goal: t.cost }
+    : t.kind === 'immortal' ? { cur: Math.min(300, s.best), goal: 300 } : t.kind === 'tragedies' ? { cur: TRAGEDIES.filter(id => s.ach[id]).length, goal: TRAGEDIES.length } : null;
+  const checkTrails = (s, now = Date.now()) => { const out = []; for (const t of D.TRAILS || []) if (s.trails.owned[t.id] === undefined && trailMet(s, t)) { s.trails.owned[t.id] = now; out.push(t.id); } return out; };
+  const buyTrail = (s, id, now = Date.now()) => {
+    const t = (D.TRAILS || []).find(z => z.id === id);
+    if (!t || t.kind !== 'price' || s.trails.owned[id] !== undefined || s.laurels.balance < t.cost) return false;
+    s.laurels.balance -= t.cost; s.trails.owned[id] = now; return true;
+  };
   const checkSkins = (s, now = Date.now()) => {
     const out = [];
     for (const k of D.SKINS) if (s.skins.owned[k.id] === undefined && skinMet(s, k)) { s.skins.owned[k.id] = now; out.push(k.id); }
@@ -284,9 +300,10 @@
     const ach = [];
     for (const a of D.ACHIEVEMENTS) if (!s.ach[a.id] && totalsMet(s, a)) unlock(s, a.id, now, ach);
     const skins = checkSkins(s, now);
+    const trails = checkTrails(s, now);
     const before = s.rank, after = rankIndex(unlockedCount(s));
     s.rank = Math.max(before, after);
-    return { ach, skins, rankUp: after > before ? { from: before, to: after } : null };
+    return { ach, skins, trails, rankUp: after > before ? { from: before, to: after } : null };
   };
 
   // A completed flight. f: { id, legit, score, laurels, available, missed, bestStreak, pillars, gates, meteors,
@@ -326,7 +343,7 @@
     sec.lastZero = score === 0;
 
     const r = reconcile(s, now);
-    return { ach: ach.concat(r.ach), skins: r.skins, rankUp: r.rankUp, newBest, todayBest, recorded: true };
+    return { ach: ach.concat(r.ach), skins: r.skins, trails: r.trails, rankUp: r.rankUp, newBest, todayBest, recorded: true };
   };
 
   // What the Treasury may show for an achievement. Nothing is spoiled: until an award is unlocked its name,
@@ -342,7 +359,7 @@
   const visitRecords = (s, now = Date.now()) => { s.stats.visits++; return reconcile(s, now); };
 
   const api = { SAVE_VERSION, CORE, STANDARD, MILESTONES, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
-    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
+    progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, trailMet, trailProgress, checkTrails, buyTrail, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

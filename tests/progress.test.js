@@ -291,5 +291,24 @@ test('pre-1.0 web saves: Trials only at the scores they had then, never Iris', (
   const t2 = P.fromLegacy({ best: 40 }); assert.ok(!has(t2, 'hermes'));
 });
 
+test('no artefact repeats its "Did you know?" in the myth', () => {
+  const STOP = new Set('that with from they were their this when each into have them time back would also there been could which what your about after before only once over said says some than then these very where while ever more most other such made make like just greek myth story called'.split(' '));
+  const words = t => new Set((t || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.has(w)));
+  for (const a of D.ACHIEVEMENTS) {
+    const lore = words(a.lore), fact = [...words(a.fact)], shared = fact.filter(w => lore.has(w));
+    assert.ok(shared.length / Math.max(1, fact.length) < 0.4, a.id + ' shares: ' + shared.join(' '));
+  }
+});
+test('trails: Classic by default; four bought 250 to 1,000; Ichor at 300; Threads of Moira for every Greek Tragedy', () => {
+  assert.deepEqual(D.TRAILS.filter(t => t.kind === 'price').map(t => [t.id, t.cost]), [['hippocrene', 250], ['daphne', 500], ['orpheus', 750], ['prometheus', 1000]]);
+  const s = P.newSave(); assert.equal(s.trails.equipped, 'classic'); assert.ok(s.trails.owned.classic !== undefined);
+  s.laurels = { balance: 260, lifetime: 900 }; assert.equal(P.buyTrail(s, 'daphne'), false); assert.equal(P.buyTrail(s, 'hippocrene'), true); assert.equal(s.laurels.balance, 10); assert.equal(s.laurels.lifetime, 900);
+  assert.equal(P.buyTrail(s, 'hippocrene'), false); assert.equal(P.buyTrail(s, 'ichor'), false);
+  P.reconcile(s); assert.equal(s.trails.owned.ichor, undefined); s.best = 300; assert.deepEqual(P.reconcile(s).trails, ['ichor']);
+  for (const a of D.ACHIEVEMENTS.filter(a => a.cat === 'tragedies').slice(1)) s.ach[a.id] = { at: 1 }; P.reconcile(s); assert.equal(s.trails.owned.moira, undefined);
+  s.ach[D.ACHIEVEMENTS.find(a => a.cat === 'tragedies').id] = { at: 1 }; P.reconcile(s); assert.ok(s.trails.owned.moira !== undefined);
+  s.trails.equipped = 'hippocrene'; const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(r.trails.equipped, 'hippocrene'); assert.ok(r.trails.owned.moira !== undefined);
+  const bad = P.repair({ trails: { owned: { hippocrene: 'x', bogus: 1 }, equipped: 'daphne' } }); assert.deepEqual(Object.keys(bad.trails.owned), ['classic']); assert.equal(bad.trails.equipped, 'classic');
+});
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
