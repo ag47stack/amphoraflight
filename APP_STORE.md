@@ -52,6 +52,11 @@ products are created and "Ready to Submit"; they are **not** attached to 1.0. Th
 | App Privacy answers | Checked against Unity's table on 19 December 2026; LevelPlay's own entries to add from Xcode's privacy report at the first archive | Section 6 |
 | SKU | Assumed AMPHORA-FLIGHT-IOS | Section 1 |
 
+**Xcode 27 by April 2027.** Apple's notice ITMS-90725 (on build 21, 20 December 2026) is a warning, not a
+rejection: builds made with the iOS 26.5 SDK (Xcode 26) are accepted until April 2027, after which uploads and
+submissions need the iOS 27 SDK (Xcode 27). Before then, switch the workflow's Xcode check from 26 to 27 once
+GitHub's macOS runners have Xcode 27, and test one TestFlight build.
+
 ## Building without a Mac: GitHub Actions
 
 The owner has no Mac, so the app is built and uploaded by the workflow `.github/workflows/ios-testflight.yml`
