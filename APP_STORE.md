@@ -33,7 +33,7 @@ owner's Mac with Xcode and the iPhone attached, so it can't run from this cloud 
 
 **Done by the owner in App Store Connect (19 December 2026):** the age-rating questionnaire, subtitle and keywords.
 
-**Submitted to App Review on 19 December 2026: version 1.0, build 20 (live adverts, no shop).** Unity Ad Controls, Age Settings: "Do not show ads rated 13+" (set by the owner the same day). Unity payouts are on hold until the payout profile is done.
+**Submitted to App Review on 19 December 2026: version 1.0, build 20 (live adverts, no shop); withdrawn on 20 December for build 21 (the same, plus the crash fixes and Gifts at 10 / 15 / 50).** Unity Ad Controls, Age Settings: "Do not show ads rated 13+" (set by the owner the same day). Unity payouts are on hold until the payout profile is done.
 
 **Version 1.0 goes to App Review without the shop (owner, 19 December 2026).** The Paid Apps agreement waits on
 Apple updating the account's address, so `shop: false` in `js/config.js`: no StoreKit, no laurel packs or Remove
