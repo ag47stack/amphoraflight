@@ -292,7 +292,7 @@ button.txt:active{transform:none;box-shadow:none;color:var(--ink)}
     <p class="sl">Now, the heavens await another.</p>
     <p class="sl">Seven trials stand between you and immortality.</p>
     <p class="sl gold">How far will you fly?</p>
-    <p class="how">Tap anywhere to beat Pegasus's wings.<br>Fly through the gaps between the columns and gather the laurels.<span id="howgift" hidden><br>Reach 75 and the gods begin to offer their Gifts, in The Stables.</span></p>
+    <p class="how">Tap anywhere to beat Pegasus's wings.<br>Fly through the gaps between the columns and gather the laurels.</p>
     <p id="stap">Tap to fly</p>
   </div>
   <div id="panel" hidden>
@@ -1482,7 +1482,6 @@ const storyStep = () => {
   } else $('stap').classList.add('on');
 };
 const showStory = first => {
-  $('howgift').hidden = !GIFTS_ON;
   const b = $('story'); b.hidden = false; b.classList.remove('flash'); $('stap').classList.remove('on');
   const lines = [...b.querySelectorAll('.sl'), b.querySelector('.how')]; lines.forEach(x => x.classList.remove('on'));
   story = { i: 0, lines, first: !!first, tm: setTimeout(() => storyStep(), 500) };
