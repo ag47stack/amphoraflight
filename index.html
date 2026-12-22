@@ -2033,7 +2033,12 @@ $('dlad').addEventListener('click', async () => {
   const b = $('dlad'); if (b.disabled) return; if (AmphoraAdverts.blockedByChoice()) return adOffPop(); b.disabled = true; b.textContent = 'Loading advert…'; $('dln').textContent = '';
   let r = 'failed'; try { r = await AmphoraAdverts.watchRewarded('dailyExtra', () => !$('dlim').hidden); } catch (e) {}
   b.disabled = false; b.textContent = 'Watch an advert for one more';
-  if (r === 'rewarded' && SV() && PR.addDailyTry(SV())) { try { AmphoraSave.persist(); } catch (e) {} start('daily'); return; }
+  if (r === 'rewarded' && SV() && PR.addDailyTry(SV())) {   // the extra flight waits for the player's own tap on the Daily Flight button (owner, 22 December 2026)
+    try { AmphoraSave.persist(); } catch (e) {} snd('gold');
+    $('dlim').hidden = true; info();
+    if (mode === 'over' && !$('panel').hidden) { againUI(); $('again').focus({ preventScroll: true }); } else $('play').focus({ preventScroll: true });
+    return;
+  }
   if ($('dlim').hidden) return;
   dlUI();
   if (r === 'notFinished') $('dln').textContent = 'The advert did not finish, so no flight was added.';
