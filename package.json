@@ -1,6 +1,6 @@
 {
   "name": "amphora-flight",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Amphora Flight: the web game and its iOS app (Capacitor).",
   "scripts": {

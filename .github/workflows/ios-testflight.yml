@@ -171,7 +171,7 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
-          echo "Uploaded build 1.0 (${{ github.run_number }}), adverts: ${{ inputs.adverts }}"
+          echo "Uploaded build 1.0.1 (${{ github.run_number }}), adverts: ${{ inputs.adverts }}"
 
       - name: Remove the key
         if: always()
