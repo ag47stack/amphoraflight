@@ -380,5 +380,16 @@ test('Daily bonus: +25 spendable laurels once a day, when the third Daily Flight
   assert.equal(P.finishFlight(s, f(5), day + 4).dailyBonus, 0, 'once a day');
   assert.equal(P.finishFlight(s, f(6), day + 864e5).dailyBonus, 0);
 });
+test('Gifts: a newly unlocked Gift arrives full and its first fill is free; then each use costs laurels', () => {
+  const s = P.newSave(); s.best = 130; s.laurels = { balance: 0, lifetime: 0 };
+  assert.deepEqual(P.newGifts(s), ['hermes', 'zeus']);
+  assert.equal(P.giftFree(s, 'hermes'), 2); assert.equal(P.giftState(s, 'hermes'), 'ready', 'free uses need no laurels');
+  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 0); assert.equal(P.giftFree(s, 'hermes'), 1);
+  assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 0); assert.equal(P.giftState(s, 'hermes'), 'empty');
+  s.laurels.balance = 30; assert.equal(P.refillGift(s, 'hermes', 'laurels'), true); assert.equal(s.laurels.balance, 20);
+  assert.equal(P.giftFree(s, 'hermes'), 0, 'a refill is not free'); assert.equal(P.useGift(s, 'hermes'), true); assert.equal(s.laurels.balance, 10);
+  const r = P.repair(JSON.parse(JSON.stringify(s))); assert.equal(P.giftFree(r, 'zeus'), 2, 'free uses survive a reload');
+  const old = P.newSave(); old.best = 130; old.gifts.seen = { hermes: true }; P.newGifts(old); assert.equal(P.giftFree(old, 'hermes'), 0, 'a Gift already unlocked before keeps paid uses');
+});
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

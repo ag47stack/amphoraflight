@@ -94,7 +94,11 @@ has tested them; the App Store build sets `AMPHORA_GIFTS` once they are approved
 | Athena's Aegis | 175 | 50 laurels | 1 | A shield that takes one crash, then a brief recovery |
 
 - One Gift per flight, in Free or Daily Flight, and none from 290 (the Final Meteor and Immortality are untouched).
-- A use takes the laurels and one charge together. An empty Gift is refilled between flights, to full, with
+- **The first fill is the god's gift** (owner, 23 December 2026). When a Gift is first unlocked it arrives full,
+  with its own "A Gift of the Gods" pop-up after the flight (emblem, the god's grant, what it does, "Your first two
+  are a gift"), and those first uses cost no laurels. After that the Gifts are a luxury: every use costs laurels.
+  Players who unlocked a Gift before this keep paid uses. Refills are never free.
+- A paid use takes the laurels and one charge together. An empty Gift is refilled between flights, to full, with
   laurels (the price of one use) or one rewarded advert (one advert refills one Gift). No free refills.
 - A flight with a Gift is **Blessed**: it counts only for the Blessed best (Records: "Mortal" and "Blessed") and
   the Blessed board in The Pantheon ("Mortal · Blessed"). Artefacts earned before the Gift in that flight stay;

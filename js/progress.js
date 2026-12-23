@@ -52,7 +52,7 @@
     pending: [],                   // leaderboard scores waiting for a connection
     lastFlightId: 0,
     // Gifts of the Gods: charges left for each unlocked Gift (missing: full), and which unlocks were announced.
-    gifts: { charges: {}, seen: {} },
+    gifts: { charges: {}, seen: {}, free: {} },   // free: uses still free from the first fill, given when the Gift is first unlocked
     // Blessed flights (a Gift was used): their own best, today's best and count. They never touch best or stats.
     blessed: { best: 0, flights: 0, today: { key: 0, best: 0 } },
     dailyDone: { key: 0, n: 0, paid: false },   // Daily Flights finished today; +25 laurels once all three are flown
@@ -124,6 +124,8 @@
       const c = raw.gifts.charges && raw.gifts.charges[g.id];
       if (typeof c === 'number' && c >= 0) s.gifts.charges[g.id] = Math.min(g.max, Math.floor(c));
       if (raw.gifts.seen && raw.gifts.seen[g.id] === true) s.gifts.seen[g.id] = true;
+      const fr = raw.gifts.free && raw.gifts.free[g.id];
+      if (typeof fr === 'number' && fr > 0) s.gifts.free[g.id] = Math.min(g.max, Math.floor(fr));
     }
     if (raw.blessed && typeof raw.blessed === 'object') s.blessed = { best: Math.floor(num(raw.blessed.best, 0)), flights: Math.floor(num(raw.blessed.flights, 0)),
       today: raw.blessed.today && typeof raw.blessed.today === 'object' ? { key: num(raw.blessed.today.key, 0), best: num(raw.blessed.today.best, 0) } : { key: 0, best: 0 } };
@@ -375,10 +377,14 @@
   // Unlocked by the Mortal best (the best single flight with no Gift used), so a player who already flew that far has it.
   const giftUnlocked = (s, id) => { const g = GIFT(id); return !!g && s.best >= g.at; };
   const giftCharges = (s, id) => { const g = GIFT(id); if (!g) return 0; const c = s.gifts.charges[id]; return typeof c === 'number' ? c : g.max; };
+  // The first fill is the god's gift (owner, 23 December 2026): those uses cost no laurels. Never more than the charges left.
+  const giftFree = (s, id) => { const g = GIFT(id); if (!g || !s.gifts.free) return 0; const f = s.gifts.free[id]; return typeof f === 'number' && f > 0 ? Math.min(Math.floor(f), giftCharges(s, id)) : 0; };
   // 'locked' | 'empty' | 'poor' (not enough laurels) | 'ready', in that order of importance
-  const giftState = (s, id) => { const g = GIFT(id); if (!g || !giftUnlocked(s, id)) return 'locked'; if (giftCharges(s, id) <= 0) return 'empty'; if (s.laurels.balance < g.cost) return 'poor'; return 'ready'; };
+  const giftState = (s, id) => { const g = GIFT(id); if (!g || !giftUnlocked(s, id)) return 'locked'; if (giftCharges(s, id) <= 0) return 'empty'; if (!giftFree(s, id) && s.laurels.balance < g.cost) return 'poor'; return 'ready'; };
   // A use: the laurels and one charge together, or nothing at all.
-  const useGift = (s, id) => { const g = GIFT(id); if (giftState(s, id) !== 'ready') return false; s.laurels.balance -= g.cost; s.gifts.charges[id] = giftCharges(s, id) - 1; return true; };
+  const useGift = (s, id) => { const g = GIFT(id); if (giftState(s, id) !== 'ready') return false;
+    const fr = giftFree(s, id); if (fr) s.gifts.free[id] = fr - 1; else s.laurels.balance -= g.cost;
+    s.gifts.charges[id] = giftCharges(s, id) - 1; return true; };
   // Refill an empty Gift to its full charges, between flights: with laurels (the price of one use) or one rewarded advert.
   const canRefillGift = (s, id) => giftUnlocked(s, id) && giftCharges(s, id) <= 0;
   const refillGift = (s, id, how) => {
@@ -388,7 +394,9 @@
     s.gifts.charges[id] = g.max; return true;
   };
   // Gifts unlocked but not yet announced (marked as announced now).
-  const newGifts = s => { const out = []; for (const g of D.GIFTS || []) if (giftUnlocked(s, g.id) && !s.gifts.seen[g.id]) { s.gifts.seen[g.id] = true; out.push(g.id); } return out; };
+  // A new Gift arrives full, and that first fill is free.
+  const newGifts = s => { const out = []; for (const g of D.GIFTS || []) if (giftUnlocked(s, g.id) && !s.gifts.seen[g.id]) {
+    s.gifts.seen[g.id] = true; s.gifts.charges[g.id] = g.max; if (!s.gifts.free) s.gifts.free = {}; s.gifts.free[g.id] = g.max; out.push(g.id); } return out; };
 
   // Three Daily Flights flown today: +25 spendable laurels, once a day. Returns the laurels given (0 or 25).
   const dailyFinished = (s, now = Date.now()) => {
@@ -429,7 +437,7 @@
 
   const api = { SAVE_VERSION, CORE, STANDARD, MILESTONES, DEFAULT_SETTINGS, dayKey, newSave, repair, fromLegacy, unlockedCount, rankIndex, rankOf,
     progressOf, display, checkLive, finishFlight, reconcile, visitRecords, skinMet, skinProgress, checkSkins, buySkin, trailMet, trailProgress, checkTrails, buyTrail, grantLaurels, doubleFlight, flightDoubled, applyPurchase, AD_GIFT, canTakeAdGift, takeAdGift, DAILY_TRIES, DAILY_EXTRA_MAX, dailyLeft, useDailyTry, canAddDailyTry, addDailyTry,
-    giftUnlocked, giftCharges, giftState, useGift, canRefillGift, refillGift, newGifts, dailyFinished, finishBlessed };
+    giftUnlocked, giftCharges, giftFree, giftState, useGift, canRefillGift, refillGift, newGifts, dailyFinished, finishBlessed };
   root.AmphoraProgress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

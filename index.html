@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row{display:flex;gap:10px}.row button{flex:1;padding:0 8px;font-size:16px;background:#150d08e6}
 #tlaur{position:absolute;top:calc(var(--oy,0px) + max(var(--sat), 22px) + 6px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;width:auto;min-width:0;min-height:34px;margin:0;padding:0 3px 0 6px;border-radius:999px;background:#150d08e0;border:1.5px solid #e8b04a;box-shadow:none;color:var(--ink);font:700 16px Cinzel,serif;letter-spacing:.02em}
 #tlaur svg{width:26px;height:26px;flex:none;margin-left:-4px}#tlaur b{font:inherit;min-width:1ch}#tlaur .pl{width:26px;height:26px;margin-left:2px;border-radius:50%;background:#e8b04a;color:#150d08;font:800 20px/1 Cinzel,serif;display:grid;place-items:center;padding-bottom:2px}
-#tlaur:active{transform:scale(.97)}#tlaur .pl[hidden]{display:none}
+#tlaur:active{transform:scale(.97)}#tlaur .pl[hidden]{display:none}#au.gift #auart svg{width:120px;height:120px;filter:drop-shadow(0 0 14px #e8b04a99);animation:gglow 1.6s ease-in-out infinite alternate}#au.gift #auart svg.g-athena{width:132px;height:132px}#au.gift #aun{font:15px/1.45 Marcellus,Georgia,serif;letter-spacing:normal;text-transform:none;color:#e8d9b0}#au.gift .gfree{display:block;margin-top:10px;font:700 15px Cinzel,serif;letter-spacing:.04em;color:var(--gold)}@keyframes gglow{from{filter:drop-shadow(0 0 6px #e8b04a66)}to{filter:drop-shadow(0 0 18px #e8b04acc)}}@media (prefers-reduced-motion:reduce){#au.gift #auart svg{animation:none}}
 #sbal .bw{position:relative;display:inline-block}#sbal .plus{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 0 0 8px;padding:0 0 2px;border-radius:50%;background:#e8b04a;color:#150d08;border:0;box-shadow:none;font:800 19px/1 Cinzel,serif;vertical-align:middle}
 .stabs.four button{font-size:12.5px;letter-spacing:.05em}.stabs.four{width:min(350px,100%)}
 section.shop.preview .pack{opacity:.75}
@@ -674,7 +674,7 @@ const showArts = res => {
   if (res && res.skins && res.skins.length) { const z = AMPHORA_DATA.SKINS.filter(k => res.skins.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New Pegasus skins' : 'New Pegasus') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); snd('skin'); }
   if (res && res.trails && res.trails.length) { const z = AMPHORA_DATA.TRAILS.filter(k => res.trails.includes(k.id)).map(k => k.name); out.push('<b>' + (z.length > 1 ? 'New trails' : 'New trail') + '</b><p>' + z.join(', ') + '. Equip it in The Stables.</p>'); }
   if (res && res.rankUp) { out.push('<b>New rank: ' + AMPHORA_DATA.RANKS[res.rankUp.to].name + '</b>'); snd('rank'); }
-  if (GIFTS_ON && res && res.gifts && res.gifts.length) { const z = GIFTS.filter(g => res.gifts.includes(g.id)); out.push('<b>' + (z.length > 1 ? 'Gifts of the Gods' : 'A gift from ' + z[0].god) + '</b><p>' + z.map(g => g.name).join(', ') + '. Find ' + (z.length > 1 ? 'them' : 'it') + ' in The Stables.</p>'); }
+  if (GIFTS_ON && res && res.gifts && res.gifts.length) { const z = GIFTS.filter(g => res.gifts.includes(g.id)); out.push('<b>' + (z.length > 1 ? 'Gifts of the Gods' : 'A gift from ' + z[0].god) + '</b><p>' + z.map(g => g.name).join(', ') + '. ' + (z.length > 1 ? 'Their' : 'Its') + ' first uses are free.</p>'); }
   if (res && res.dailyBonus) out.push('<b>+' + res.dailyBonus + ' laurels</b><p>For flying all three Daily Flights today.</p>');
   box.innerHTML = out.join(''); box.hidden = !out.length;
   fl = null;
@@ -739,15 +739,26 @@ $('rwyes').addEventListener('click', async () => {
 addEventListener('keydown', e => { if ($('rw').hidden || !$('adc').hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); rwClose(); } }, true);
 // ---- Artefact Unlocked: one pop-up per artefact earned in the flight, queued, each shown once ----
 let auQ = [], auI = 0, auOn = false;
+const GIFT_GRANT = { hermes: ['Hermes grants you his Sandals', 'The messenger of the gods lends you his winged sandals.'],
+  zeus: ['Zeus lends you his Bolt', 'The king of the gods lets you hurl his thunderbolt.'],
+  athena: ['Athena raises her Aegis over you', 'The goddess of wisdom shields you with her aegis.'] };
 const auShow = () => {
-  const id = auQ[auI], a = ACH.find(x => x.id === id); if (!a) return auDone();
-  const art = $('auart'); art.textContent = ''; art.append(artCanvas(id, 128, 'painted'));
+  const id = auQ[auI], gid = id.startsWith('gift:') ? id.slice(5) : '', g = gid && GIFTS.find(x => x.id === gid), a = !gid && ACH.find(x => x.id === id); if (!a && !g) return auDone();
+  const art = $('auart'); art.textContent = ''; $('au').classList.toggle('gift', !!g); $('auview').hidden = !!g;
+  if (g) {   // a Gift of the Gods, the first time it is unlocked: its emblem, the god's grant, what it does, and the free first fill
+    art.innerHTML = GIFT_ICON(g.id); $('auk').textContent = 'A Gift of the Gods';
+    $('auh').textContent = GIFT_GRANT[g.id][0];
+    $('aun').innerHTML = esc(GIFT_GRANT[g.id][1]) + ' ' + esc(g.text) + '<b class="gfree">' + (g.max === 1 ? 'Your first one is a gift.' : 'Your first ' + (g.max === 2 ? 'two' : g.max) + ' are a gift.') + '</b>';
+  } else {
+  $('auk').textContent = 'Artefact Unlocked';
+  art.append(artCanvas(id, 128, 'painted'));
   $('auh').textContent = a.artefact; $('aun').textContent = a.name;
+  }
   $('auc').hidden = auQ.length < 2; $('auc').textContent = (auI + 1) + ' of ' + auQ.length;
   $('aucont').textContent = auI + 1 < auQ.length ? 'Next' : 'Continue';
   $('au').hidden = false; auOn = true; $('au').querySelector('.card').focus({ preventScroll: true }); snd('gold');
 };
-const auStart = ids => { auQ = ids.filter((id, i) => ids.indexOf(id) === i && ACH.some(a => a.id === id)); auI = 0; if (auQ.length) auShow(); else auDone(); };
+const auStart = ids => { auQ = ids.filter((id, i) => ids.indexOf(id) === i && (ACH.some(a => a.id === id) || (id.startsWith('gift:') && GIFTS.some(g => 'gift:' + g.id === id)))); auI = 0; if (auQ.length) auShow(); else auDone(); };
 const auDone = () => { $('au').hidden = true; auOn = false; auQ = []; if (mode === 'over' && !$('panel').hidden) $('again').focus({ preventScroll: true }); };
 const auNext = () => { auI++; if (auI < auQ.length && mode === 'over') auShow(); else auDone(); };
 $('aucont').addEventListener('click', () => { snd('tap'); auNext(); });
@@ -795,7 +806,7 @@ const die = cause => {
   if (!dev && !DEVP && run === 'daily' && score >= 1 && riderName() && SET().autoPost) autoPost(riderName(), blessed);
   againUI();
   info(); skinUI();
-  const earned = dev ? [] : [...flAch, ...(res && res.ach ? res.ach : [])];
+  const earned = dev ? [] : [...flAch, ...(res && res.ach ? res.ach : []), ...(GIFTS_ON && res && res.gifts ? res.gifts.map(id => 'gift:' + id) : [])];   // a new Gift gets its own pop-up, after the artefacts
   setTimeout(() => { if (mode === 'over') { $('panel').hidden = false; $('again').focus({ preventScroll: true }); if (earned.length) setTimeout(() => { if (mode === 'over') auStart(earned); }, 450); } }, 380);
 };
 
@@ -908,7 +919,7 @@ const giftUI = () => {
     const i = b.querySelector('i'); i.hidden = st === 'locked';
     i.innerHTML = st === 'poor' ? GIFT_LEAF + g.cost : String(n);
     b.disabled = !!why;
-    b.setAttribute('aria-label', g.name + (st === 'locked' ? ', locked until you reach ' + g.at : st === 'empty' ? ', empty' : st === 'poor' ? ', costs ' + g.cost + ' laurels' : ', ' + n + (n === 1 ? ' charge' : ' charges') + ', ' + g.cost + ' laurels'));
+    b.setAttribute('aria-label', g.name + (st === 'locked' ? ', locked until you reach ' + g.at : st === 'empty' ? ', empty' : st === 'poor' ? ', costs ' + g.cost + ' laurels' : ', ' + n + (n === 1 ? ' charge' : ' charges') + ', ' + (!dev && s && PR.giftFree(s, g.id) ? 'free' : g.cost + ' laurels')));
   }
 };
 
@@ -1738,7 +1749,8 @@ const giftsHTML = s => {
     h += '<h3>' + esc(g.name) + '</h3><p>' + esc(g.text) + '</p>';
     if (lock) { const cur = Math.min(g.at, s.best); h += '<p class="gm">Reach ' + g.at + ' in one flight without a Gift</p><span class="pb"><i style="width:' + Math.round(100 * cur / g.at) + '%"></i></span><p class="gm" style="margin-top:4px">' + cur + ' / ' + g.at + '</p>'; }
     else {
-      h += '<p class="gm">' + g.cost + ' laurels a use · ' + n + ' of ' + g.max + ' <span class="gc">' + Array.from({ length: g.max }, (_, i) => '<b' + (i < n ? ' class="f"' : '') + '></b>').join('') + '</span></p>';
+      const fr = PR.giftFree(s, g.id);
+      h += '<p class="gm">' + (fr ? (fr === n ? 'Free, a gift of the god' : fr + ' free, then ' + g.cost + ' laurels a use') : g.cost + ' laurels a use') + ' · ' + n + ' of ' + g.max + ' <span class="gc">' + Array.from({ length: g.max }, (_, i) => '<b' + (i < n ? ' class="f"' : '') + '></b>').join('') + '</span></p>';
       if (n <= 0) {
         h += '<div class="gb"><button type="button" class="alt" data-grefill="' + g.id + '"' + (s.laurels.balance >= g.cost && !giftBusy ? '' : ' disabled') + '>Refill · ' + g.cost + ' laurels</button>';
         if (NATIVE) h += '<button type="button" class="alt" data-gad="' + g.id + '"' + ((AmphoraAdverts.canOffer() || AmphoraAdverts.blockedByChoice()) && !giftBusy ? '' : ' disabled') + '>' + (giftBusy === g.id ? 'Loading advert…' : 'Watch ad to refill') + '</button>';
